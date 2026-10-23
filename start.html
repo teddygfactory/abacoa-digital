@@ -786,6 +786,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
         </p>
       </form>
 
+      <p id="deliveryNotice" role="status" hidden style="margin:20px 0;color:var(--text-dim)">The form could not confirm delivery. If an email draft opened, review it and send it yourself. Otherwise email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>, or try again. Your form details remain above.</p>
       <!-- Success state -->
       <div class="success" id="success">
         <div class="success-icon">
@@ -1062,10 +1063,14 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
     const body = encodeURIComponent(buildEmailBody(data));
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
     trackEvent('consultation_mailto_fallback', { plan: data.plan, term: data.term });
-    setTimeout(showSuccess, 400);
+    // Opening an email app does not prove delivery.
+    btnSubmit.disabled = false;
+    btnSubmitLabel.textContent = 'Try sending again';
+    document.getElementById('deliveryNotice').hidden = false;
   }
 
   function showSuccess() {
+    document.getElementById('deliveryNotice').hidden = true;
     form.style.display = 'none';
     actions.style.display = 'none';
     const consent = document.querySelector('.consent');
