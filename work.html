@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<script>
+  // Apply the saved choice before the page paints; storage may be unavailable.
+  try {
+    const choice = localStorage.getItem('abacoa-theme');
+    if (choice === 'light' || choice === 'dark') document.documentElement.dataset.theme = choice;
+  } catch (_) {}
+</script>
+<title>Independent work | Abacoa Digital</title>
+<meta name="description" content="Explore Briar, Bramble and Polish, independent software products from Abacoa Digital.">
+<meta property="og:title" content="Independent work | Abacoa Digital">
+<meta property="og:description" content="Explore Briar, Bramble and Polish, independent software products from Abacoa Digital.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abacoadigital.com/work">
+<meta property="og:image" content="https://abacoadigital.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Abacoa Digital. AI systems that work. For businesses that ship.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Independent work | Abacoa Digital">
+<meta name="twitter:description" content="Explore Briar, Bramble and Polish, independent software products from Abacoa Digital.">
+<meta name="twitter:image" content="https://abacoadigital.com/og.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/page-base.css"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&amp;display=swap" rel="stylesheet">
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,&lt;svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'&gt;&lt;rect%20width='40'%20height='40'%20rx='8'%20fill='%230e1218'/&gt;&lt;g%20stroke='%23d4af37'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20fill='none'&gt;&lt;path%20d='M5%2032%20L17%208%20L29%2032'/&gt;&lt;path%20d='M10%2023%20L24%2023'/&gt;&lt;path%20d='M17%208%20Q34%208%2034%2020%20Q34%2032%2029%2032'/&gt;&lt;/g&gt;&lt;/svg&gt;">
+
+<!-- Meta Pixel Code — set FB_PIXEL_ID to your Meta Pixel ID to activate (inert until then) -->
+<script>
+(function () {
+  var FB_PIXEL_ID = 'FB_PIXEL_ID'; /* ← replace with your numeric Pixel ID, e.g. '123456789012345' */
+  if (!/^\d+$/.test(FB_PIXEL_ID)) return; /* stays inert until a real ID is set */
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', FB_PIXEL_ID);
+  fbq('track', 'PageView');
+})();
+</script>
+<!-- End Meta Pixel Code -->
+<link href="obsidian.css" rel="stylesheet">
+<link href="assets/business-stories.css?v=documentary-20261014-2" rel="stylesheet">
+<link href="assets/owner-paths.css" rel="stylesheet">
+<link href="assets/studio-experience.css?v=people-static-20261015" rel="stylesheet">
+<link href="assets/software-scenes.css?v=workflow-static-20261015" rel="stylesheet">
+<link href="assets/launch-focus.css" rel="stylesheet">
+<link href="assets/connected-background.css?v=automation-story-2" rel="stylesheet">
+<link href="assets/automation-story.css?v=documentary-20261014" rel="stylesheet">
+<meta name="robots" content="index,follow">
+<link rel="stylesheet" href="assets/site-pages.css"><link rel="canonical" href="https://abacoadigital.com/work">
+</head>
+
+<body data-site-page="work">
+<div class="connected-background" id="connectedBackground" aria-hidden="true">
+  <div class="connected-atmosphere"></div>
+  <svg class="connected-contours" viewbox="0 0 1440 1000" preserveaspectratio="xMidYMid slice" focusable="false">
+    <path d="M-230 60C210-120 390 110 300 350S140 690 460 860S1260 970 1640 650"></path>
+    <path d="M-245 80C225-100 415 120 324 360S164 714 480 878S1280 990 1650 678"></path>
+    <path d="M-260 100C240-80 440 130 348 370S188 738 500 896S1300 1010 1660 706"></path>
+    <path class="cool-contour" d="M1550-150C1000-60 1160 220 960 360S520 510 680 760S1330 1000 1540 1160"></path>
+    <path class="cool-contour" d="M1570-128C1025-40 1180 235 983 380S540 530 702 780S1350 1020 1560 1180"></path>
+  </svg>
+  <canvas id="connectedField"></canvas>
+</div>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="/" class="logo" aria-label="Abacoa Digital home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewbox="0 0 40 40" fill="none">
+          <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">Abacoa <span>Digital</span></span>
+    </a>
+    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work" aria-current="page">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li></ul>
+    <div class="nav-actions">
+<button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-controls="mainNavLinks" aria-expanded="false">Menu</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+        <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+        <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
+      </button>
+<a href="tel:+15615897339" class="btn btn-primary nav-cta">Call Elliot</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main"><header class="page-intro container"><span class="section-num">Independent work</span><h1>Ideas built<br><em>into useful software.</em></h1><p>Briar, Bramble and Polish are our own product explorations. They show the craft behind the work; they are not HVAC client testimonials.</p></header><section id="work">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-num">03 · Work</span>
+      <div>
+        <h2 class="section-title">What we've <em>shipped.</em></h2>
+        <p class="section-lede">Independent products, built and funded by us. Explore the thinking, care, and working software behind the studio.</p>
+      </div>
+    </div>
+    <div class="cap-grid reveal-stagger">
+      <article class="cap">
+        <div class="cap-num">01</div>
+        <div class="work-surface"><div class="surface-top"><span>BRIAR</span><span>01 / FINTECH</span></div><div class="surface-title">Your money, together.</div><div class="surface-line"><span>Cards &amp; balances</span><b>Organized</b></div><div class="surface-line"><span>Statements &amp; rewards</span><b>Connected</b></div></div>
+        <h3><a href="/briar" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">Briar <span style="color:#d4af37;font-weight:400;font-size:0.8em;">↗</span></a></h3>
+        <p>A product preview for organizing the credit cards you carry: balances, limits, due dates, rewards and statements in one place. Ask us about current availability.</p>
+        <p class="work-takeaway"><span>The business idea:</span> scattered information, brought into one useful view.</p>
+      </article>
+      <article class="cap">
+        <div class="cap-num">02</div>
+        <div class="work-surface"><div class="surface-top"><span>BRAMBLE</span><span>02 / PROPTECH</span></div><div class="surface-title">From approved to home.</div><div class="surface-line"><span>Lease &amp; documents</span><b>One place</b></div><div class="surface-line"><span>Move-in checklist</span><b>Next steps</b></div></div>
+        <h3><a href="/bramble" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">Bramble <span style="color:#d4af37;font-weight:400;font-size:0.8em;">↗</span></a></h3>
+        <p>A product preview for the messy middle between "you're approved" and "here are your keys": status, documents, lease details, insurance and move-in tasks. Ask us about current availability.</p>
+        <p class="work-takeaway"><span>The business idea:</span> a complex customer journey with clear next steps.</p>
+      </article>
+      <article class="cap">
+        <div class="cap-num">03</div>
+        <div class="work-surface"><div class="surface-top"><span>POLISH</span><span>03 / AI</span></div><div class="surface-title">Trust what you send.</div><div class="surface-line"><span>AI meeting notes</span><b>Cross-checked</b></div><div class="surface-line"><span>Transcript evidence</span><b>Traceable</b></div></div>
+        <h3><a href="https://codex-challenge-mvp.vercel.app/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">Polish <span style="color:#d4af37;font-weight:400;font-size:0.8em;">↗</span></a></h3>
+        <p>A product in development for checking AI meeting notes against the original transcript. Explore the preview and waitlist for its current status.</p>
+        <p class="work-takeaway"><span>The business idea:</span> useful AI with evidence people can review.</p>
+      </article>
+    </div>
+    <div class="section-action"><p>The same thinking can shape your customer portal, internal workspace or next product.</p><a class="text-action" href="/#contact" data-agent-topic="operations">Discuss something built for you <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section></main>
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="logo" aria-label="Abacoa Digital">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewbox="0 0 40 40" fill="none">
+          <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">Abacoa <span>Digital</span></span>
+    </div>
+    <div class="footer-meta">
+      <span>© 2026 Abacoa Digital</span>
+      <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>
+      <a href="tel:+15615897339">Try our AI receptionist</a>
+      <a href="/#contact" data-agent-topic="client">Client help</a>
+      <a href="/pay">Pay an invoice</a>
+      <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/about#feedback">Feedback</a>
+      <a href="/about#partners">Partners</a>
+      <a href="/contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<dialog class="agent-dialog" id="elliotDialog" aria-labelledby="agentDialogTitle" aria-describedby="agentDialogIntro">
+  <div class="agent-dialog-head"><div class="agent-identity"><span class="studio-avatar" aria-hidden="true">AD</span><div><strong>Abacoa Digital</strong><small>Let’s build something useful together</small></div></div><button class="agent-dialog-close" id="agentDialogClose" type="button" aria-label="Close conversation options">×</button></div>
+  <div class="agent-dialog-body">
+    <h2 id="agentDialogTitle">Start with what you want to fix.</h2><p class="agent-dialog-intro" id="agentDialogIntro">Tell us about your business and the work you want to make easier. Share a brief with the team, or call our AI receptionist to talk it through.</p>
+    <label for="agentTopic">What would you like to discuss?</label><select id="agentTopic"><option value="general">Explore a project</option><option value="calls">Answer more customer calls</option><option value="followup">Follow up with leads</option><option value="operations">Connect the work and information</option><option value="website">Build a website that does more</option><option value="pricing">Find the right starting scope</option><option value="client">Help with an existing project</option></select>
+    <div class="agent-brief-label"><label for="agentBrief">An opening note · make it yours</label><button type="button" id="agentCopy">Copy note</button></div><textarea id="agentBrief" maxlength="2500" aria-describedby="agentBriefHelp">I would like to talk about where AI or custom software could help my business. The part I want to improve is…</textarea>
+    <p class="agent-connect-note" id="agentBriefHelp">Share this with our team by email, or use it when you call. Your note is not sent automatically.</p>
+    <div class="agent-connect-options"><a class="btn btn-primary" id="agentCall" href="tel:+15615897339">Call our AI receptionist <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" id="agentEmail" href="mailto:hello@abacoadigital.com">Email our team <span aria-hidden="true">↗</span></a></div>
+    <p class="agent-connect-note">(561) 589-7339 · Opens your calling app.<br>Email opens a draft for you to review and send.</p>
+    <p class="agent-dialog-status" id="agentDialogStatus" role="status" aria-live="polite"></p>
+    <p class="agent-dialog-secondary">Prefer a form? <a href="/contact">Send a project inquiry</a>. <a href="/privacy">Privacy policy</a>.</p>
+  </div>
+</dialog>
+
+
+<script>
+  // Optional analytics: set POSTHOG_KEY to enable. Empty disables.
+  const POSTHOG_KEY = '';
+  const POSTHOG_HOST = 'https://us.i.posthog.com';
+  if (POSTHOG_KEY) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://cdn.jsdelivr.net/npm/posthog-js@1/dist/array.js';
+    s.onload = () => { window.posthog.init(POSTHOG_KEY, { api_host: POSTHOG_HOST, person_profiles: 'identified_only' }); };
+    document.head.appendChild(s);
+    window.posthog = window.posthog || [];
+  }
+
+  const nav = document.getElementById('nav');
+  const onScroll = () => {
+    if (window.scrollY > 24) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => io.observe(el));
+</script>
+<script src="assets/neural-renderer.js" defer></script><script src="obsidian.js" defer></script><script src="assets/owner-paths.js" defer></script><script src="assets/launch-focus.js" defer></script><script src="assets/connected-background.js" defer></script><script src="assets/page-navigation.js" defer></script></body>
+</html>

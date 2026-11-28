@@ -43,7 +43,7 @@
   let selectedRoute = 'calls', returnFocus = null, activeTopic = 'general';
   const drafts = new Map();
   function setRoute(key) {
-    if (!routes[key]) return;
+    if (!routes[key] || !byId('futurePanel')) return;
     selectedRoute = key;
     const route = routes[key];
     routeTabs.forEach(tab => {

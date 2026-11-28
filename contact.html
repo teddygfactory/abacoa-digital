@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Start a project — Abacoa Digital</title>
-<meta name="description" content="Tell us about your project. We'll get back within one business day." />
+<meta name="description" content="Tell us about your project. We aim to reply within two business days." />
 <meta name="robots" content="noindex" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -581,6 +581,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
 })();
 </script>
 <!-- End Meta Pixel Code -->
+<style>.bar{top:0}.page-head{overflow:hidden}</style><link rel="canonical" href="https://abacoadigital.com/contact">
 </head>
 
 <body>
@@ -620,7 +621,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
     </div>
     <h1 class="page-title">Tell us what you'd <em>fix.</em></h1>
     <p class="page-sub">
-      One minute. Your name, the best way to reach you, and the main thing you'd want handled. We'll get back within one business day with a concrete next step.
+      One minute. Your name, the best way to reach you, and the main thing you'd want handled. We aim to reply within two business days with a useful next step.
     </p>
   </div>
 </section>
@@ -681,7 +682,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
           </button>
         </div>
         <p class="consent">
-          By submitting, you agree to be contacted by phone, email, or text. Reply STOP to opt out. See our <a href="/privacy.html">Privacy Policy</a>.
+          By submitting, you ask us to reply about your inquiry by email or phone. This does not opt you into marketing texts. See our <a href="/privacy">Privacy Policy</a>.
         </p>
       </form>
 
@@ -693,7 +694,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
         </div>
         <h2>Got it. <em>Talk soon.</em></h2>
         <p>
-          Your project details are with us. We'll get back within one business day with a concrete next step, usually a 30-minute discovery call on a calendar link.
+          Your project details are with us. We aim to reply within two business days. We will agree the next step with you.
         </p>
         <p style="margin-bottom: 36px;">
           If anything is urgent, you can reach us directly at <a href="mailto:hello@abacoadigital.com" style="color: var(--gold);">hello@abacoadigital.com</a>.
@@ -713,7 +714,9 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
 
 <footer class="foot">
   <div class="container">
-    © 2026 Abacoa Digital LLC · Jupiter, FL · <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms</a>
+    © 2026 Abacoa Digital · Jupiter, FL · <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a> · <a href="/privacy">Privacy Policy</a> · <a href="/pay">Pay an invoice</a>
+      <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
+      <a href="/terms">Terms</a> · <a href="/about">About &amp; feedback</a>
   </div>
 </footer>
 
@@ -757,7 +760,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
   const STORAGE_KEY = 'abacoa-theme';
   const root = document.documentElement;
   const toggle = document.getElementById('themeToggle');
-  const stored = localStorage.getItem(STORAGE_KEY);
+  let stored; try { stored = localStorage.getItem(STORAGE_KEY); } catch (_) {}
   if (stored === 'light' || stored === 'dark') {
     root.setAttribute('data-theme', stored);
   } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
@@ -766,11 +769,15 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
   toggle.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
-    localStorage.setItem(STORAGE_KEY, next);
+    try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
   });
 
   // Single-step submit controller
   const form = document.getElementById('contactForm');
+  const topicNotes = {feedback:'Feedback on my experience with Mike / Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n'};
+  const note = topicNotes[new URLSearchParams(location.search).get('topic')];
+  const detailsField = document.getElementById('details');
+  if (note && !detailsField.value) detailsField.value = note;
   const actions = document.getElementById('actions');
   const success = document.getElementById('success');
   const btnSubmit = document.getElementById('btnSubmit');
@@ -888,7 +895,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
     const body = encodeURIComponent(buildEmailBody(data));
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
     trackEvent('lead_mailto_fallback', { budget: data.budget });
-    // Opening an email app does not prove delivery.
+    // Opening an email app does not prove that a message was sent.
     btnSubmit.disabled = false;
     btnSubmitLabel.textContent = 'Try sending again';
     document.getElementById('deliveryNotice').hidden = false;

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<script>
+  // Apply the saved choice before the page paints; storage may be unavailable.
+  try {
+    const choice = localStorage.getItem('abacoa-theme');
+    if (choice === 'light' || choice === 'dark') document.documentElement.dataset.theme = choice;
+  } catch (_) {}
+</script>
+<title>See it work | Abacoa Digital</title>
+<meta name="description" content="Explore illustrative business stories, workspaces, intake and chat demos from Abacoa Digital.">
+<meta property="og:title" content="See it work | Abacoa Digital">
+<meta property="og:description" content="Explore illustrative business stories, workspaces, intake and chat demos from Abacoa Digital.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abacoadigital.com/see-it-work">
+<meta property="og:image" content="https://abacoadigital.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Abacoa Digital. AI systems that work. For businesses that ship.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="See it work | Abacoa Digital">
+<meta name="twitter:description" content="Explore illustrative business stories, workspaces, intake and chat demos from Abacoa Digital.">
+<meta name="twitter:image" content="https://abacoadigital.com/og.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/page-base.css"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&amp;display=swap" rel="stylesheet">
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,&lt;svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'&gt;&lt;rect%20width='40'%20height='40'%20rx='8'%20fill='%230e1218'/&gt;&lt;g%20stroke='%23d4af37'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20fill='none'&gt;&lt;path%20d='M5%2032%20L17%208%20L29%2032'/&gt;&lt;path%20d='M10%2023%20L24%2023'/&gt;&lt;path%20d='M17%208%20Q34%208%2034%2020%20Q34%2032%2029%2032'/&gt;&lt;/g&gt;&lt;/svg&gt;">
+
+<!-- Meta Pixel Code — set FB_PIXEL_ID to your Meta Pixel ID to activate (inert until then) -->
+<script>
+(function () {
+  var FB_PIXEL_ID = 'FB_PIXEL_ID'; /* ← replace with your numeric Pixel ID, e.g. '123456789012345' */
+  if (!/^\d+$/.test(FB_PIXEL_ID)) return; /* stays inert until a real ID is set */
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', FB_PIXEL_ID);
+  fbq('track', 'PageView');
+})();
+</script>
+<!-- End Meta Pixel Code -->
+<link href="obsidian.css" rel="stylesheet">
+<link href="assets/business-stories.css?v=documentary-20261014-2" rel="stylesheet">
+<link href="assets/owner-paths.css" rel="stylesheet">
+<link href="assets/studio-experience.css?v=people-static-20261015" rel="stylesheet">
+<link href="assets/software-scenes.css?v=workflow-static-20261015" rel="stylesheet">
+<link href="assets/launch-focus.css" rel="stylesheet">
+<link href="assets/connected-background.css?v=automation-story-2" rel="stylesheet">
+<link href="assets/automation-story.css?v=documentary-20261014" rel="stylesheet">
+<meta name="robots" content="index,follow">
+<link rel="stylesheet" href="assets/site-pages.css"><link rel="canonical" href="https://abacoadigital.com/see-it-work">
+</head>
+
+<body data-site-page="see-it-work">
+<div class="connected-background" id="connectedBackground" aria-hidden="true">
+  <div class="connected-atmosphere"></div>
+  <svg class="connected-contours" viewbox="0 0 1440 1000" preserveaspectratio="xMidYMid slice" focusable="false">
+    <path d="M-230 60C210-120 390 110 300 350S140 690 460 860S1260 970 1640 650"></path>
+    <path d="M-245 80C225-100 415 120 324 360S164 714 480 878S1280 990 1650 678"></path>
+    <path d="M-260 100C240-80 440 130 348 370S188 738 500 896S1300 1010 1660 706"></path>
+    <path class="cool-contour" d="M1550-150C1000-60 1160 220 960 360S520 510 680 760S1330 1000 1540 1160"></path>
+    <path class="cool-contour" d="M1570-128C1025-40 1180 235 983 380S540 530 702 780S1350 1020 1560 1180"></path>
+  </svg>
+  <canvas id="connectedField"></canvas>
+</div>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="/" class="logo" aria-label="Abacoa Digital home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewbox="0 0 40 40" fill="none">
+          <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">Abacoa <span>Digital</span></span>
+    </a>
+    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work" aria-current="page">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li></ul>
+    <div class="nav-actions">
+<button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-controls="mainNavLinks" aria-expanded="false">Menu</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+        <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+        <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
+      </button>
+<a href="tel:+15615897339" class="btn btn-primary nav-cta">Call Elliot</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main"><header class="page-intro container"><span class="section-num">See it work</span><h1>Keep the possibilities<br><em>in view.</em></h1><p>Try the workspaces, follow an inquiry and explore what connected software could do. These are illustrative examples. Booking, CRM and other integrations are separate from the receptionist offer.</p><nav class="demo-index" aria-label="Demo collection"><a href="#system-film">Business stories</a><a href="#owner-dashboard">Owner workspace</a><a href="#connected-tools">Six-tool workbench</a><a href="#start-here">Call story</a><a href="#approach">Choose a starting point</a><a href="#assistant-demo">Chat example</a></nav></header><section id="system-film" class="business-stories">
+  <div class="container">
+    <div class="story-heading">
+      <div><span class="section-num">Built for the way business happens</span><h2 class="section-title">Life happens.<br><em>Keep things moving.</em></h2></div>
+      <p>A ringing phone. An after-hours booking. A new project inquiry. Explore how connected software can turn each one into a clear next step.</p>
+    </div>
+    <div class="story-tabs" role="tablist" aria-label="Choose a business example">
+      <button type="button" role="tab" id="storyTabHome" aria-selected="true" aria-controls="storyPanel" data-story="home"><span>01</span>Home services<small>From the call to the crew</small></button>
+      <button type="button" role="tab" id="storyTabAppointments" aria-selected="false" aria-controls="storyPanel" tabindex="-1" data-story="appointments"><span>02</span>Appointments<small>Booked while you're busy</small></button>
+      <button type="button" role="tab" id="storyTabProfessional" aria-selected="false" aria-controls="storyPanel" tabindex="-1" data-story="professional"><span>03</span>Professional services<small>Every inquiry in its place</small></button>
+    </div>
+    <div id="storyPanel" class="story-panel" role="tabpanel" aria-labelledby="storyTabHome" tabindex="0">
+      <div class="story-copy">
+        <span id="storyCategory" class="story-eyebrow">Home services</span>
+        <h3 id="storyTitle">A busy shop.<br>A call that matters.</h3>
+        <p id="storyDescription">The owner is juggling staff and deliveries. Maya is at home with a broken AC and two hot, restless children. She needs help today.</p>
+        <div class="story-request"><div><span id="storyInitials" class="customer-initials" aria-hidden="true">M</span><span><strong id="storyCustomer">Maya</strong><small id="storyChannel">Incoming call · Jupiter, FL</small></span></div><p id="storyQuote">“Our AC is broken. Can someone come today?”</p></div>
+        <div class="story-outcome"><span>What changes</span><h4 id="storyOutcome">A booked job. A ready team.</h4><p id="storyValue">Elliot captures the urgency and confirms 3 PM. The owner gets the details needed to send the crew.</p></div>
+        <a class="story-desk-link" href="#owner-dashboard">See what reaches the owner <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="story-media">
+        <div id="storyHomeMedia">
+    <figure class="brand-film">
+      <div class="film-stage">
+      <video id="elliotFilm" class="brand-film-video" controls playsinline preload="none" poster="assets/elliot-emergency-poster.webp" aria-label="Abacoa Digital: Elliot answers, books the urgent job, and keeps the team informed. A 40-second illustrative film." aria-describedby="brandFilmCaption">
+        <source src="assets/elliot-emergency-web.mp4" type="video/mp4"></source>
+        <track kind="descriptions" src="assets/elliot-emergency.vtt" srclang="en" label="English scene descriptions"></track>
+        Your browser cannot play this video. <a href="assets/elliot-emergency-web.mp4">Watch Elliot in action</a>.
+      </video>
+      <button class="film-play" id="filmPlay" type="button" aria-controls="elliotFilm" hidden><span class="film-play-icon" aria-hidden="true"><svg viewbox="0 0 24 24" fill="currentColor"><path d="m9 5 11 7-11 7z"></path></svg></span><span><strong id="filmPlayLabel">Watch Elliot in action</strong><small>40 seconds · Watch with sound</small></span></button>
+      </div>
+      <figcaption id="brandFilmCaption"><span><span class="film-caption-dot" aria-hidden="true"></span>Abacoa Digital · From the call to the crew</span><span>40 seconds · Voices &amp; sound</span></figcaption>
+    </figure>
+
+          <details class="story-film-extras"><summary>Film chapters &amp; the full story <span aria-hidden="true">+</span></summary>
+    <div class="film-chapters" role="group" aria-label="Jump to a chapter in the film" hidden>
+      <button type="button" data-film-seek="0" aria-controls="elliotFilm"><span class="film-chapter-index">01 <small>00:00</small></span><span>A busy business</span><span class="film-chapter-arrow" aria-hidden="true">↗</span></button>
+      <button type="button" data-film-seek="4.667" aria-controls="elliotFilm"><span class="film-chapter-index">02 <small>00:05</small></span><span>Elliot takes the call</span><span class="film-chapter-arrow" aria-hidden="true">↗</span></button>
+      <button type="button" data-film-seek="25.333" aria-controls="elliotFilm"><span class="film-chapter-index">03 <small>00:25</small></span><span>A booked job. A ready team.</span><span class="film-chapter-arrow" aria-hidden="true">↗</span></button>
+    </div>
+    <div class="film-notes"><p>Illustrative scenario · Sample appointment and customer details.</p><details class="film-transcript"><summary>Read the story</summary><p>An HVAC owner is juggling staff, deliveries, and a ringing phone. At home, Maya is hot and upset because the AC is broken and her children need help. Elliot, the AI receptionist, answers her call, offers an available 3 PM appointment, and confirms it with her. He flags the job as urgent and captures the details. When the owner checks his system, the appointment is already booked. He reviews the urgency and sends his team the job information so they can get rolling. Abacoa Digital: You do the work. We connect the rest.</p></details></div>
+
+          </details>
+        </div>
+        <figure id="storyPhotoMedia" class="story-photo" hidden><img id="storyPhoto" src="assets/scenario-appointments-documentary.webp" alt="A stylist listening to a seated customer during a consultation in a neighborhood salon." width="1672" height="941" loading="lazy"><figcaption><span id="storyPhotoCaption">Stay with the customer. Keep the next inquiry moving.</span><span>Illustrative business scene</span></figcaption><div class="story-product"><div><span class="story-product-label">The system handles the details</span><strong id="storyProductTitle">Nina · Haircut &amp; finish</strong><p id="storyProductStatus">Tomorrow · 2:30 PM · Reminder scheduled</p><a id="storyOpenRecord" href="#deskPanel">Explore this record <span aria-hidden="true">↗</span></a></div><div class="story-human-focus"><span class="story-product-label">You stay focused on</span><strong id="storyPeopleFocus">The person in your chair.</strong></div></div></figure>
+      </div>
+    </div>
+    <div class="story-workflow">
+      <div class="story-flow-heading"><span>Follow the work</span><button id="storyPlay" type="button" class="story-run" hidden><span aria-hidden="true">▶</span> Play the workflow</button></div>
+      <ol class="story-steps" aria-label="Example workflow">
+        <li><button type="button" data-story-step="0" aria-current="false"><span>01</span><strong id="storyStep0">The call comes in</strong><small id="storyStepCopy0">Maya needs urgent AC help.</small></button></li>
+        <li><button type="button" data-story-step="1" aria-current="false"><span>02</span><strong id="storyStep1">Elliot captures the details</strong><small id="storyStepCopy1">The need, location and urgency.</small></button></li>
+        <li><button type="button" data-story-step="2" aria-current="false"><span>03</span><strong id="storyStep2">The appointment is booked</strong><small id="storyStepCopy2">3 PM, accepted by Maya.</small></button></li>
+        <li><button type="button" data-story-step="3" aria-current="step"><span>04</span><strong id="storyStep3">The owner has the next step</strong><small id="storyStepCopy3">An urgent brief, ready for the crew.</small></button></li>
+      </ol>
+      <p id="storyStatus" class="story-status" role="status" aria-live="polite">Explore the completed example, or play the workflow step by step.</p>
+    </div>
+  </div>
+</section><section id="owner-dashboard" class="owner-section">
+  <div class="container">
+    <div class="story-heading owner-screen-heading">
+      <div><span class="section-num">The owner's side of the story</span><h2 class="section-title">The details.<br><em>Already together.</em></h2><p>The call, the customer record and the next step, connected in one workspace. Your team gets the context. You decide how to help.</p></div>
+      <figure class="owner-system-scene">
+        <a href="assets/abacoa-workflow-overview.svg" target="_blank" rel="noopener" aria-label="Enlarge the illustrative Abacoa Digital dashboard and workflow"><img src="assets/abacoa-workflow-overview.svg" width="1040" height="700" loading="lazy" alt="Abacoa Digital dashboard: an incoming call becomes an AI intake, Maya's urgent AC lead and 3 PM appointment, with a brief ready for the owner to review and assign."></a>
+        <figcaption><span>Illustrative AD workspace · Select image to enlarge</span><a href="#deskPanel" data-story-link="home">Explore the customer record <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+    </div>
+    <div class="owner-console">
+      <div class="owner-toolbar"><div class="owner-brand"><span aria-hidden="true">a.</span><div>Abacoa <strong>Workspace</strong><small id="deskBusiness">Home services · Example workspace</small></div></div><div class="owner-toolbar-actions"><label><span class="sr-only">Choose a business example</span><select id="deskScenario"><option value="home">Home services</option><option value="appointments">Appointments</option><option value="professional">Professional services</option></select></label><span class="demo-pill">Interactive demo</span></div></div>
+      <div class="owner-layout">
+        <div class="owner-sidebar" role="tablist" aria-label="Workspace views" aria-orientation="vertical">
+          <button id="deskTabLeads" type="button" role="tab" aria-controls="deskPanel" aria-selected="true" data-desk-view="leads"><span aria-hidden="true">↳</span>Leads <small>1</small></button>
+          <button id="deskTabCalendar" type="button" role="tab" aria-controls="deskPanel" aria-selected="false" tabindex="-1" data-desk-view="calendar"><span aria-hidden="true">▦</span>Calendar</button>
+          <button id="deskTabConversations" type="button" role="tab" aria-controls="deskPanel" aria-selected="false" tabindex="-1" data-desk-view="conversations"><span aria-hidden="true">☷</span>Conversations</button>
+          <button id="deskTabTeam" type="button" role="tab" aria-controls="deskPanel" aria-selected="false" tabindex="-1" data-desk-view="team"><span aria-hidden="true">↗</span>Team</button>
+        </div>
+        <div id="deskPanel" class="owner-main" role="tabpanel" aria-labelledby="deskTabLeads" tabindex="0">
+          <div class="desk-heading"><div><span id="deskEyebrow">Customer overview</span><h3 id="deskTitle">One call. The full picture.</h3></div><span id="deskStage" class="desk-stage">Ready for the team</span></div>
+          <div id="deskContent"></div>
+          <noscript><p class="desk-fallback">Maya's urgent AC request is recorded, her 3 PM appointment is confirmed, and Elliot's brief is ready for the owner. Enable JavaScript to explore the workspace views.</p></noscript>
+        </div>
+      </div>
+      <div class="owner-footer"><span>Illustrative workflow · Sample customer data</span><a href="/#contact" data-agent-topic="operations">Talk about your own workspace <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <details class="workflow-trial"><summary>Explore a business intake example <span aria-hidden="true">↗</span></summary><p class="workflow-trial-intro">In this separate example, a business asks Abacoa for help. Change the inquiry to see how its assessment and suggested reply change.</p>
+    <div class="workflow-console">
+      <div class="workflow-toolbar"><span class="workflow-label"><span class="workflow-dot" aria-hidden="true"></span>Intake → assessment → reply</span><span class="workflow-disclosure">Interactive simulation · sample rules</span></div>
+      <ol id="workflowSteps" class="workflow-steps" aria-label="Workflow stages"><li><span>01</span> Read inquiry</li><li><span>02</span> Assess intent</li><li><span>03</span> Suggest next step</li><li><span>04</span> Draft reply</li></ol>
+      <div class="workflow-workbench">
+        <form id="workflowForm" class="workflow-input-panel" novalidate>
+          <div class="workflow-panel-heading"><h3>The inquiry</h3><span>Input</span></div>
+          <div class="workflow-samples" role="group" aria-label="Sample inquiries"><button type="button" data-scenario="calls" aria-pressed="true">Missed calls</button><button type="button" data-scenario="followup" aria-pressed="false">Lead follow-up</button><button type="button" data-scenario="knowledge" aria-pressed="false">Private AI</button></div>
+          <label for="workflowInput">Edit the message</label>
+          <textarea id="workflowInput" rows="10" maxlength="1800" aria-describedby="workflowHint workflowError" spellcheck="false">Name: Maya
+Email: maya@example.com
+We miss customer calls while we're out on jobs. I need a voice agent that answers common questions and captures callback requests.
+Budget: $3,000
+Timeline: within 2 weeks</textarea>
+          <p id="workflowHint" class="workflow-hint">Try removing the budget or changing the request. Use “Budget:” and “Timeline:” for those fields.</p>
+          <p id="workflowError" class="workflow-error" role="alert"></p>
+          <button id="workflowRun" class="btn btn-primary" type="submit">Run example</button>
+          <p class="workflow-note">Uses demo rules, not a live AI model. Nothing is sent or saved.</p>
+          <noscript><p class="workflow-error">Enable JavaScript to try the interactive workflow. The film above is also available.</p></noscript>
+        </form>
+        <div class="workflow-output-panel">
+          <div class="workflow-panel-heading"><h3>The work</h3><span>Output</span></div>
+          <p id="workflowStatus" class="workflow-status" role="status" aria-live="polite">Ready for an inquiry</p>
+          <div id="workflowEmpty" class="workflow-empty"><span class="workflow-empty-mark" aria-hidden="true">↗</span><h4>See what changes.</h4><p>Run the example to turn this inquiry into a lead assessment and a response draft.</p><div class="workflow-preview-tags"><span>Lead details</span><span>Next step</span><span>Reply draft</span></div></div>
+          <div id="workflowOutput" hidden>
+            <div class="workflow-result-head"><span id="workflowBadge" class="workflow-badge"></span><span class="workflow-result-label">Lead preview</span></div>
+            <p id="workflowSummary" class="workflow-summary"></p>
+            <dl class="workflow-fields"><div><dt>Name</dt><dd id="workflowName"></dd></div><div><dt>Email</dt><dd id="workflowEmail"></dd></div><div><dt>Service</dt><dd id="workflowService"></dd></div><div><dt>Budget</dt><dd id="workflowBudget"></dd></div><div><dt>Timeline</dt><dd id="workflowTimeline"></dd></div></dl>
+            <div class="workflow-decision"><span>Suggested next step</span><h4 id="workflowNext"></h4><p id="workflowReason"></p><p id="workflowMissing"></p></div>
+            <div class="workflow-draft-head"><h4>Reply draft</h4><span>Ready for review</span></div>
+            <p id="workflowSubject" class="workflow-subject"></p><div id="workflowDraft" class="workflow-draft"></div>
+          </div>
+          <button id="workflowCopy" class="workflow-copy" type="button" disabled>Copy draft</button>
+        </div>
+      </div>
+    </div>
+    </details>
+
+  </div>
+</section><section id="connected-tools"><div class="container"><span class="section-num">Connected tools</span><h2 class="section-title">An inquiry.<br><em>Across the tools you know.</em></h2><details class="workspace-library" open=""><summary>Explore an inquiry across six connected tools <span aria-hidden="true">+</span></summary>
+<div class="app-workbench" id="app-workbench">
+      <div class="app-workbench-heading"><div><span class="small-eyebrow">Familiar tools. A connected working day.</span><h3>The work between the apps.</h3><p>Follow one inquiry from an email to the information your team needs. The tools can look familiar. The connection is what changes the day.</p></div><span class="sample-label">Interactive example · Sample data</span></div>
+      <div class="app-switcher" role="tablist" aria-label="Explore the connected workspaces">
+        <button type="button" role="tab" id="appEmailTab" data-workspace="email" aria-selected="true" aria-controls="workspacePanel"><span aria-hidden="true">✉</span>Email</button>
+        <button type="button" role="tab" id="appSheetTab" data-workspace="sheet" aria-selected="false" aria-controls="workspacePanel" tabindex="-1"><span aria-hidden="true">▦</span>Spreadsheet</button>
+        <button type="button" role="tab" id="appCrmTab" data-workspace="crm" aria-selected="false" aria-controls="workspacePanel" tabindex="-1"><span aria-hidden="true">◉</span>CRM</button>
+        <button type="button" role="tab" id="appNotesTab" data-workspace="notes" aria-selected="false" aria-controls="workspacePanel" tabindex="-1"><span aria-hidden="true">▤</span>Team notes</button>
+        <button type="button" role="tab" id="appProjectsTab" data-workspace="projects" aria-selected="false" aria-controls="workspacePanel" tabindex="-1"><span aria-hidden="true">☷</span>Project board</button>
+        <button type="button" role="tab" id="appReportsTab" data-workspace="reports" aria-selected="false" aria-controls="workspacePanel" tabindex="-1"><span aria-hidden="true">▥</span>Reporting</button>
+      </div>
+      <div class="connected-desktop">
+        <div class="workspace-window" id="workspacePanel" role="tabpanel" aria-labelledby="appEmailTab" tabindex="0"><div class="workspace-titlebar"><span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span><span id="workspaceName">Business inbox</span><span class="workspace-example">Example workspace</span></div><div id="workspaceContent"><div class="workspace-noscript"><h4>A website inquiry from Sam</h4><p>The request for a second-location website connects to a lead row, customer record, team brief, project tasks and reporting.</p><noscript><p>Enable JavaScript to explore each workspace.</p></noscript></div></div></div>
+        <aside class="handoff-card"><span class="handoff-brand">Abacoa Digital <span aria-hidden="true">✧</span></span><span class="small-eyebrow">The connection</span><h4 id="handoffTitle">An inquiry comes in.</h4><p id="handoffCopy">Sam wants a website for a second location. Capture the request without losing the context in the inbox.</p><div class="handoff-payload"><span>Information that travels</span><p id="handoffData">Sam · New website · Second location</p></div><ol class="handoff-trail" aria-label="Example workflow"><li data-handoff-step="0">Inquiry</li><li data-handoff-step="1">Lead row</li><li data-handoff-step="2">CRM record</li><li data-handoff-step="3">Team brief</li><li data-handoff-step="4">Next task</li><li data-handoff-step="5">Visibility</li></ol><button class="text-action" id="workspacePlay" type="button"><span aria-hidden="true">▶</span> Play the handoff</button><p class="sr-only" id="workspaceStatus" role="status"></p></aside>
+      </div>
+      <div class="workbench-bottom"><p>Keep the tools that work for you. Let Abacoa Digital connect the missing handoffs.</p><a class="text-action" href="/#contact" data-agent-topic="operations">Connect our workflow <span aria-hidden="true">↗</span></a></div>
+    </div>
+    </details>
+<details class="system-explainer"><summary>Explore the systems behind these connections <span aria-hidden="true">+</span></summary>
+    <div class="system-map">
+      <div class="system-map-top"><span>The pieces, working together</span><span>Explore an example architecture</span></div>
+      <div class="system-nodes" role="tablist" aria-label="Explore the connected systems">
+        <button id="systemIntake" type="button" role="tab" data-system="intake" aria-selected="false" aria-controls="systemMapPanel" tabindex="-1"><span aria-hidden="true">↳</span>Website &amp; forms</button>
+        <button id="systemAssistant" type="button" role="tab" data-system="assistant" aria-selected="false" aria-controls="systemMapPanel" tabindex="-1"><span aria-hidden="true">✧</span>AI assistant</button>
+        <button id="systemCrm" type="button" role="tab" data-system="crm" aria-selected="true" aria-controls="systemMapPanel"><span aria-hidden="true">▤</span>Custom CRM</button>
+        <button id="systemCalendar" type="button" role="tab" data-system="calendar" aria-selected="false" aria-controls="systemMapPanel" tabindex="-1"><span aria-hidden="true">▦</span>Calendar &amp; tasks</button>
+        <button id="systemTeam" type="button" role="tab" data-system="team" aria-selected="false" aria-controls="systemMapPanel" tabindex="-1"><span aria-hidden="true">↗</span>Team &amp; customer</button>
+        <button id="systemInsights" type="button" role="tab" data-system="insights" aria-selected="false" aria-controls="systemMapPanel" tabindex="-1"><span aria-hidden="true">⌁</span>Activity &amp; insights</button>
+      </div>
+      <div class="system-map-detail" id="systemMapPanel" role="tabpanel" aria-labelledby="systemCrm" tabindex="0"><h3 id="systemMapTitle">Custom CRM</h3><p id="systemMapCopy">Bring the customer record, conversations and activity into a workspace built around the team’s actual day.</p><div class="system-data-note"><span>What moves through it</span><div id="systemMapData">One connected record for the people doing the work.</div></div></div>
+    </div>
+    </details>
+    </div></section><section id="start-here" class="automation-story" aria-labelledby="automationTitle">
+  <div class="container">
+    <div class="automation-heading"><div><span class="section-num">Automation with a purpose</span><h2 class="section-title" id="automationTitle">The busywork moves.<br><em>Your people move forward.</em></h2></div><p>Follow one call through the connections. An AI receptionist handles the intake. Your software organizes the details. Your people bring the judgment, care, and expertise.<br><a class="text-action" href="#automation-flow">Scroll through the story <span aria-hidden="true">↓</span></a></p></div>
+    <div class="automation-layout" id="automation-flow">
+      <ol class="automation-steps" aria-label="Follow the automation">
+        <li class="automation-step is-active" data-automation-step="0"><button type="button" aria-pressed="true" aria-controls="automationPanels"><small>01 · The call</small>A customer needs you.</button><p>Maya's AC has stopped working. The owner is already helping someone else. Her call can still reach a helpful first answer.</p></li>
+        <li class="automation-step" data-automation-step="1"><button type="button" aria-pressed="false" aria-controls="automationPanels"><small>02 · The connection</small>An answer. The right questions.</button><p>The AI receptionist answers, captures the problem and callback details, and identifies urgency using the business's rules.</p></li>
+        <li class="automation-step" data-automation-step="2"><button type="button" aria-pressed="false" aria-controls="automationPanels"><small>03 · The handoff</small>A lead, ready to act on.</button><p>The conversation becomes a customer record and a useful brief in the owner's workspace. No copying notes between systems.</p></li>
+        <li class="automation-step" data-automation-step="3"><button type="button" aria-pressed="false" aria-controls="automationPanels"><small>04 · The human part</small>Keep the work that needs you.</button><p>The owner prioritizes the job. The technician diagnoses the fault. Your team spends more attention on customers, relationships, and skilled work.</p></li>
+      </ol>
+      <div class="automation-machine" id="automationMachine" data-stage="0" role="group" aria-label="A call becomes a lead: illustrative workflow">
+        <div class="machine-top"><strong>Abacoa / Connected workflow</strong><span>Illustration · Sample customer</span></div>
+        <ol class="machine-flow" aria-label="Connection progress"><li class="is-current" data-machine-trail="0" aria-current="step"><span aria-hidden="true">01</span>Call</li><li data-machine-trail="1"><span aria-hidden="true">02</span>AI answers</li><li data-machine-trail="2"><span aria-hidden="true">03</span>Lead</li><li data-machine-trail="3"><span aria-hidden="true">04</span>People</li></ol>
+        <div class="machine-stage" id="automationPanels">
+          <svg class="machine-gears" viewbox="0 0 280 180" aria-hidden="true" focusable="false"><g class="machine-gear"><path d="M149.68 95.00 L149.63 97.17 L158.10 100.08 L157.82 102.61 L157.43 105.13 L156.94 107.62 L147.99 107.86 L147.38 109.94 L146.68 111.99 L145.90 114.01 L152.86 119.65 L151.73 121.93 L150.51 124.16 L149.19 126.34 L140.70 123.50 L139.41 125.24 L138.06 126.93 L136.63 128.56 L141.24 136.24 L139.40 138.00 L137.49 139.68 L135.50 141.27 L128.50 135.70 L126.69 136.90 L124.84 138.02 L122.94 139.07 L124.65 147.86 L122.32 148.88 L119.95 149.80 L117.54 150.62 L112.86 142.99 L110.75 143.50 L108.63 143.93 L106.48 144.25 L105.08 153.10 L102.54 153.26 L100.00 153.32 L97.46 153.26 L95.67 144.49 L93.52 144.25 L91.37 143.93 L89.25 143.50 L84.91 151.33 L82.46 150.62 L80.05 149.80 L77.68 148.88 L79.00 140.03 L77.06 139.07 L75.16 138.02 L73.31 136.90 L66.55 142.77 L64.50 141.27 L62.51 139.68 L60.60 138.00 L64.87 130.13 L63.37 128.56 L61.94 126.93 L60.59 125.24 L52.23 128.45 L50.81 126.34 L49.49 124.16 L48.27 121.93 L54.97 116.00 L54.10 114.01 L53.32 111.99 L52.62 109.94 L43.67 110.09 L43.06 107.62 L42.57 105.13 L42.18 102.61 L50.51 99.33 L50.37 97.17 L50.32 95.00 L50.37 92.83 L41.90 89.92 L42.18 87.39 L42.57 84.87 L43.06 82.38 L52.01 82.14 L52.62 80.06 L53.32 78.01 L54.10 75.99 L47.14 70.35 L48.27 68.07 L49.49 65.84 L50.81 63.66 L59.30 66.50 L60.59 64.76 L61.94 63.07 L63.37 61.44 L58.76 53.76 L60.60 52.00 L62.51 50.32 L64.50 48.73 L71.50 54.30 L73.31 53.10 L75.16 51.98 L77.06 50.93 L75.35 42.14 L77.68 41.12 L80.05 40.20 L82.46 39.38 L87.14 47.01 L89.25 46.50 L91.37 46.07 L93.52 45.75 L94.92 36.90 L97.46 36.74 L100.00 36.68 L102.54 36.74 L104.33 45.51 L106.48 45.75 L108.63 46.07 L110.75 46.50 L115.09 38.67 L117.54 39.38 L119.95 40.20 L122.32 41.12 L121.00 49.97 L122.94 50.93 L124.84 51.98 L126.69 53.10 L133.45 47.23 L135.50 48.73 L137.49 50.32 L139.40 52.00 L135.13 59.87 L136.63 61.44 L138.06 63.07 L139.41 64.76 L147.77 61.55 L149.19 63.66 L150.51 65.84 L151.73 68.07 L145.03 74.00 L145.90 75.99 L146.68 78.01 L147.38 80.06 L156.33 79.91 L156.94 82.38 L157.43 84.87 L157.82 87.39 L149.49 90.67 L149.63 92.83Z M137.26 95 A37.26 37.26 0 1 0 62.74 95 A37.26 37.26 0 1 0 137.26 95Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width=".8"></path><circle cx="100" cy="95" r="14.580000000000002" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M114.58 95L137.26 95" stroke="currentColor" stroke-width="6"></path><path d="M107.29 107.62665038717711L118.63 127.26810654500818" stroke="currentColor" stroke-width="6"></path><path d="M92.71000000000001 107.62665038717712L81.37 127.26810654500818" stroke="currentColor" stroke-width="6"></path><path d="M85.42 95L62.74 95" stroke="currentColor" stroke-width="6"></path><path d="M92.71 82.37334961282289L81.36999999999998 62.73189345499183" stroke="currentColor" stroke-width="6"></path><path d="M107.29 82.37334961282289L118.63 62.73189345499182" stroke="currentColor" stroke-width="6"></path></g><g class="machine-gear small"><path d="M223.12 95.00 L223.05 97.17 L228.55 100.07 L228.13 102.59 L227.56 105.06 L226.82 107.50 L220.60 107.67 L219.70 109.65 L218.68 111.56 L217.54 113.40 L220.85 118.67 L219.23 120.64 L217.49 122.49 L215.64 124.23 L210.16 121.28 L208.40 122.54 L206.56 123.68 L204.65 124.70 L204.88 130.92 L202.50 131.82 L200.06 132.56 L197.59 133.13 L194.32 127.84 L192.17 128.05 L190.00 128.12 L187.83 128.05 L184.93 133.55 L182.41 133.13 L179.94 132.56 L177.50 131.82 L177.33 125.60 L175.35 124.70 L173.44 123.68 L171.60 122.54 L166.33 125.85 L164.36 124.23 L162.51 122.49 L160.77 120.64 L163.72 115.16 L162.46 113.40 L161.32 111.56 L160.30 109.65 L154.08 109.88 L153.18 107.50 L152.44 105.06 L151.87 102.59 L157.16 99.32 L156.95 97.17 L156.88 95.00 L156.95 92.83 L151.45 89.93 L151.87 87.41 L152.44 84.94 L153.18 82.50 L159.40 82.33 L160.30 80.35 L161.32 78.44 L162.46 76.60 L159.15 71.33 L160.77 69.36 L162.51 67.51 L164.36 65.77 L169.84 68.72 L171.60 67.46 L173.44 66.32 L175.35 65.30 L175.12 59.08 L177.50 58.18 L179.94 57.44 L182.41 56.87 L185.68 62.16 L187.83 61.95 L190.00 61.88 L192.17 61.95 L195.07 56.45 L197.59 56.87 L200.06 57.44 L202.50 58.18 L202.67 64.40 L204.65 65.30 L206.56 66.32 L208.40 67.46 L213.67 64.15 L215.64 65.77 L217.49 67.51 L219.23 69.36 L216.28 74.84 L217.54 76.60 L218.68 78.44 L219.70 80.35 L225.92 80.12 L226.82 82.50 L227.56 84.94 L228.13 87.41 L222.84 90.68 L223.05 92.83Z M214.84 95 A24.839999999999996 24.839999999999996 0 1 0 165.16 95 A24.839999999999996 24.839999999999996 0 1 0 214.84 95Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width=".8"></path><circle cx="190" cy="95" r="9.72" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M199.72 95L214.84 95" stroke="currentColor" stroke-width="6"></path><path d="M194.86 103.41776692478474L202.42000000000002 116.51207103000544" stroke="currentColor" stroke-width="6"></path><path d="M185.14000000000001 103.41776692478474L177.58 116.51207103000546" stroke="currentColor" stroke-width="6"></path><path d="M180.28 95L165.16 95" stroke="currentColor" stroke-width="6"></path><path d="M185.14 86.58223307521526L177.57999999999998 73.48792896999456" stroke="currentColor" stroke-width="6"></path><path d="M194.86 86.58223307521526L202.42000000000002 73.48792896999456" stroke="currentColor" stroke-width="6"></path></g></svg>
+          <div class="machine-panel machine-call" data-automation-panel="0"><span class="machine-eyebrow">Incoming customer call</span><div class="machine-avatar" aria-hidden="true">M</div><h3>Maya needs AC help.</h3><p>Home services · Jupiter, Florida</p><div class="machine-request"><p>“Our AC is broken. Can someone help today?”</p></div><span class="machine-route"><i aria-hidden="true"></i>Routing to the AI receptionist</span></div>
+          <div class="machine-panel" data-automation-panel="1" hidden><span class="machine-eyebrow">AI receptionist · Call answered</span><div class="machine-agent-head"><h3>Elliot picks up.</h3><span class="machine-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="machine-bubble"><strong>Elliot · AI receptionist</strong><p>“I can help with that. Where is the property, and what's the best number to reach you?”</p></div><div class="machine-bubble customer"><strong>Maya</strong><p>“We're in Jupiter. It's getting really hot, and my kids are home.”</p></div><div class="machine-captured"><span>✓ Service needed</span><span>✓ Callback details</span><span>✓ Urgency captured</span></div></div>
+          <div class="machine-panel" data-automation-panel="2" hidden><span class="machine-eyebrow">Connected to the owner's dashboard</span><div class="machine-crm"><div class="machine-crm-head"><h3>Customer workspace</h3><span>+1 new lead</span></div><div class="machine-lead-row"><span aria-hidden="true">M</span><div><strong>Maya · AC not cooling</strong><small>Jupiter · Captured by the AI receptionist</small></div><b>Urgent</b></div><div class="machine-brief"><strong>AI handoff brief</strong><p>AC is not cooling. Children are at home. Needs help today. Customer and callback details are together for the team.</p><span>Next step: owner reviews and assigns the job.</span></div></div><div class="machine-captured"><span>✓ Customer record</span><span>✓ Call context</span><span>✓ Clear next action</span></div></div>
+          <div class="machine-panel" data-automation-panel="3" hidden><figure class="machine-people"><img src="assets/owner-customers-storefront.webp" width="1672" height="941" loading="lazy" alt="A shop owner and a couple smiling as they review a product brochure together in a bright storefront."><figcaption>Illustrative scene · More time for your customers</figcaption></figure><h3 class="machine-human-title">Less admin. More human.</h3><p>The details are ready. Your team brings the expertise.</p><div class="machine-human-work"><span>Customer care</span><span>Technical judgment</span><span>Team leadership</span></div></div>
+        </div>
+        <div class="machine-controls"><button type="button" id="automationPrevious" aria-label="Previous automation step" disabled>← Back</button><span id="automationCount">1 / 4 · Incoming call</span><button type="button" id="automationNext" aria-label="Next automation step">Next →</button></div>
+        <span class="sr-only" id="automationStatus" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="automation-outcome"><div><h3>Start with the call. Connect the rest.</h3><p>A useful first system can handle selected overflow calls and give your team a brief they can act on. Build the next connection around the work you actually do.</p></div><div class="launch-offer-actions"><a class="btn btn-primary" href="/contact">Plan my first system <span aria-hidden="true">↗</span></a><a class="text-action" href="tel:+15615897339">Try our AI receptionist <span aria-hidden="true">↗</span></a></div></div>
+    <p class="launch-scope">Illustrative workflow. We agree on routing, scope, price and the human handoff before building. CRM connections, booking and custom integrations are scoped separately.</p>
+  </div>
+</section><section id="software-in-use" class="software-scenes">
+  <div class="container">
+    <div class="software-scenes-heading"><div><span class="section-num">A connected business, on screen</span><h2>Your systems.<br><em>Working together.</em></h2></div><p>The customer conversation. The lead record. The next action. Software that puts the information where your people can use it.</p></div>
+    <figure class="software-scene"><a href="assets/software-in-use-office.webp" target="_blank" rel="noopener" aria-label="Open the office software scene at full size"><img src="assets/software-in-use-office.webp" width="1672" height="941" loading="lazy" alt="A business owner working at two monitors showing an unbranded customer pipeline and email inbox."></a><figcaption><span>Illustrative software in use · Unbranded interface concepts</span><a href="#app-workbench" data-workspace-link="crm">Explore the customer workspace <span aria-hidden="true">↗</span></a></figcaption></figure>
+    <div class="screen-outcomes">
+      <a href="#app-workbench" data-workspace-link="email"><span>01</span><h3>Every conversation, in context.</h3><p>An inquiry arrives with the customer’s question and the details your team needs.</p></a>
+      <a href="#app-workbench" data-workspace-link="crm"><span>02</span><h3>The right information, together.</h3><p>A customer record brings the request, its history and the next step into view.</p></a>
+      <a href="#app-workbench" data-workspace-link="projects"><span>03</span><h3>A clear place to act.</h3><p>The team sees what needs review and what should happen after it.</p></a>
+    </div>
+  </div>
+</section><section id="approach" class="future-section">
+  <div class="container">
+    <div class="future-intro screen-future-intro"><div><span class="section-num">04 · Your next chapter</span><h2 class="section-title">Start with one win.<br><em>Build toward what’s next.</em></h2></div><p>A shared lead tracker. A clear project board. The tools your team knows, connected to the next step. Choose a starting point to explore how the work could come together.</p><figure class="future-software-scene"><a href="assets/software-in-use-desk.webp" target="_blank" rel="noopener" aria-label="Open the spreadsheet and workflow scene at full size"><img src="assets/software-in-use-desk.webp" width="1672" height="941" loading="lazy" alt="A person using a laptop with an unbranded lead-tracking spreadsheet beside a tablet showing an inquiry, review and follow-up workflow."></a><figcaption>A lead tracker and a workflow board, in the same working day.<span>Illustrative software scene · Select the image for a closer look.</span></figcaption></figure></div>
+    <div class="future-board">
+      <div class="future-topline"><span>A possible path for your business</span><span>One useful connection at a time</span></div>
+      <div class="future-layout">
+        <div id="futureChoices" class="future-choices" role="tablist" aria-label="Choose a business priority" aria-orientation="vertical">
+          <button type="button" id="futureCalls" role="tab" data-future="calls" aria-selected="true" aria-controls="futurePanel">Missed calls <span aria-hidden="true">↗</span></button>
+          <button type="button" id="futureFollowup" role="tab" data-future="followup" aria-selected="false" aria-controls="futurePanel" tabindex="-1">Slow follow-up <span aria-hidden="true">↗</span></button>
+          <button type="button" id="futureOperations" role="tab" data-future="operations" aria-selected="false" aria-controls="futurePanel" tabindex="-1">Scattered information <span aria-hidden="true">↗</span></button>
+          <button type="button" id="futureWebsite" role="tab" data-future="website" aria-selected="false" aria-controls="futurePanel" tabindex="-1">A passive website <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="future-panel" id="futurePanel" role="tabpanel" aria-labelledby="futureCalls" tabindex="0">
+          <h3 id="futureTitle">Give every caller a clear next step.</h3><p id="futureCopy">Start at the phone. Add the connections that make the conversation useful to the rest of your business.</p>
+          <ol class="future-route">
+            <li><span>Start here</span><h4 id="futureTitle0">Capture the call</h4><p id="futureCopy0">Answer common questions and collect the customer’s need, contact details and urgency.</p></li>
+            <li><span>Connect next</span><h4 id="futureTitle1">Connect the follow-through</h4><p id="futureCopy1">Link the call brief to a customer record, available appointments and a team notification.</p></li>
+            <li><span>Build toward</span><h4 id="futureTitle2">Improve with evidence</h4><p id="futureCopy2">Review call outcomes and unresolved requests to refine how the assistant helps.</p></li>
+          </ol>
+          <div class="future-control"><strong>You stay in control.</strong> <span id="futureControl">You set availability, escalation rules and the situations that need a person.</span></div>
+          <a class="text-action" id="futureAction" href="/#contact" data-agent-topic="calls"><span id="futureActionLabel">Explore a voice assistant</span> <span aria-hidden="true">↗</span></a>
+          <p class="future-note">An example direction. Your priorities, existing tools and agreed scope shape the actual build.</p>
+        </div>
+      </div>
+    </div>
+    <div class="studio-promise">
+      <div><h3>Your team, working with ours.</h3><p><strong>Abacoa Digital brings the design, software and AI work together.</strong> Mike leads the project with you, keeping the build connected to the people who will use it.</p></div>
+      <div><h3>Built around how you work.</h3><p>Keep the tools that serve you well. Connect the missing handoffs and build the software your team needs to move forward.</p></div>
+      <div><h3>Room to change your mind.</h3><p>Start with a clear scope, review working software and make the next decision with what you’ve learned. The system can grow with the business.</p></div>
+    </div>
+  </div>
+</section><section id="assistant-demo" class="assistant-section">
+  <div class="container assistant-showcase">
+    <div class="assistant-copy"><span class="section-num">An easier first hello</span><h2 class="section-title">Your website can<br><em>start the conversation.</em></h2><p>A helpful assistant can guide a visitor, answer a common question and gather the context your team needs. Try a short example, then explore what would make it useful for your business.</p><div class="assistant-actions"><a class="btn btn-primary" href="#assistant-demo" data-chat-open>Try the chat example <span aria-hidden="true">↗</span></a><a class="text-action" href="tel:+15615897339">Prefer voice? Try Elliot <span aria-hidden="true">↗</span></a></div><p class="demo-explainer">Guided chat example · No live agent or booking</p></div>
+    <div class="chat-preview"><div class="chat-preview-head"><span class="studio-avatar" aria-hidden="true">AD</span><div><strong>Abacoa Digital</strong><small>An example of a helpful first conversation</small></div></div><div class="chat-bubble visitor">We’re busy with customers and keep missing calls.</div><div class="chat-bubble assistant">An AI receptionist could capture the reason for the call and prepare the next step for your team.</div><div class="chat-result-preview"><span aria-hidden="true">↳</span><div><strong>The conversation becomes useful context.</strong><span>A customer need → a lead brief → an owner decision.</span></div></div><a href="#assistant-demo" data-chat-open class="chat-preview-start">Explore your own situation <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section></main>
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="logo" aria-label="Abacoa Digital">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewbox="0 0 40 40" fill="none">
+          <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">Abacoa <span>Digital</span></span>
+    </div>
+    <div class="footer-meta">
+      <span>© 2026 Abacoa Digital</span>
+      <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>
+      <a href="tel:+15615897339">Try our AI receptionist</a>
+      <a href="/#contact" data-agent-topic="client">Client help</a>
+      <a href="/pay">Pay an invoice</a>
+      <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/about#feedback">Feedback</a>
+      <a href="/about#partners">Partners</a>
+      <a href="/contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<a class="studio-chat-dock" id="chatDock" href="#assistant-demo" data-chat-open aria-label="Explore the Abacoa Digital chat example"><span class="studio-avatar" aria-hidden="true">AD</span><span>Explore with Abacoa<small>Interactive chat demo</small></span><span aria-hidden="true">↗</span></a>
+<dialog class="agent-dialog" id="elliotDialog" aria-labelledby="agentDialogTitle" aria-describedby="agentDialogIntro">
+  <div class="agent-dialog-head"><div class="agent-identity"><span class="studio-avatar" aria-hidden="true">AD</span><div><strong>Abacoa Digital</strong><small>Let’s build something useful together</small></div></div><button class="agent-dialog-close" id="agentDialogClose" type="button" aria-label="Close conversation options">×</button></div>
+  <div class="agent-dialog-body">
+    <h2 id="agentDialogTitle">Start with what you want to fix.</h2><p class="agent-dialog-intro" id="agentDialogIntro">Tell us about your business and the work you want to make easier. Share a brief with the team, or call our AI receptionist to talk it through.</p>
+    <label for="agentTopic">What would you like to discuss?</label><select id="agentTopic"><option value="general">Explore a project</option><option value="calls">Answer more customer calls</option><option value="followup">Follow up with leads</option><option value="operations">Connect the work and information</option><option value="website">Build a website that does more</option><option value="pricing">Find the right starting scope</option><option value="client">Help with an existing project</option></select>
+    <div class="agent-brief-label"><label for="agentBrief">An opening note · make it yours</label><button type="button" id="agentCopy">Copy note</button></div><textarea id="agentBrief" maxlength="2500" aria-describedby="agentBriefHelp">I would like to talk about where AI or custom software could help my business. The part I want to improve is…</textarea>
+    <p class="agent-connect-note" id="agentBriefHelp">Share this with our team by email, or use it when you call. Your note is not sent automatically.</p>
+    <div class="agent-connect-options"><a class="btn btn-primary" id="agentCall" href="tel:+15615897339">Call our AI receptionist <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" id="agentEmail" href="mailto:hello@abacoadigital.com">Email our team <span aria-hidden="true">↗</span></a></div>
+    <p class="agent-connect-note">(561) 589-7339 · Opens your calling app.<br>Email opens a draft for you to review and send.</p>
+    <p class="agent-dialog-status" id="agentDialogStatus" role="status" aria-live="polite"></p>
+    <p class="agent-dialog-secondary">Prefer a form? <a href="/contact">Send a project inquiry</a>. <a href="/privacy">Privacy policy</a>.</p>
+  </div>
+</dialog>
+
+
+<dialog id="studioChat" class="studio-chat" aria-labelledby="studioChatTitle" aria-describedby="studioChatDisclosure">
+  <div class="studio-chat-head"><div><span class="studio-avatar" aria-hidden="true">AD</span><div><h2 id="studioChatTitle">Abacoa Digital</h2><p>Interactive assistant example</p></div></div><button id="chatClose" type="button" aria-label="Close chat example">×</button></div>
+  <p class="studio-chat-disclosure" id="studioChatDisclosure">Guided demo, not a live AI agent. Nothing is submitted or booked here.</p>
+  <div id="chatMessages" class="chat-messages" role="log" aria-label="Example conversation" aria-live="polite" aria-relevant="additions text"><div class="chat-bubble assistant">What would you like to make easier in your business?</div></div>
+  <div class="chat-choices" aria-label="Example questions"><button type="button" data-chat-prompt="calls">We miss calls</button><button type="button" data-chat-prompt="operations">Our tools feel disconnected</button><button type="button" data-chat-prompt="website">We need a better website</button></div>
+  <form class="chat-compose" id="chatForm"><label class="sr-only" for="chatInput">Describe a business need for the guided demo</label><input id="chatInput" type="text" maxlength="600" placeholder="Describe what gets in the way…" autocomplete="off" required><button type="submit" aria-label="Explore your example">↑</button></form>
+  <div class="chat-next" id="chatNext" hidden><p>This could be a starting point for a conversation with our team.</p><button id="chatPrepare" type="button">Prepare a project brief <span aria-hidden="true">↗</span></button></div>
+  <div class="chat-bottom"><button id="chatReset" type="button">Start over</button><a href="tel:+15615897339">Try our voice receptionist <span aria-hidden="true">↗</span></a></div>
+</dialog>
+
+<script>
+  // Optional analytics: set POSTHOG_KEY to enable. Empty disables.
+  const POSTHOG_KEY = '';
+  const POSTHOG_HOST = 'https://us.i.posthog.com';
+  if (POSTHOG_KEY) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://cdn.jsdelivr.net/npm/posthog-js@1/dist/array.js';
+    s.onload = () => { window.posthog.init(POSTHOG_KEY, { api_host: POSTHOG_HOST, person_profiles: 'identified_only' }); };
+    document.head.appendChild(s);
+    window.posthog = window.posthog || [];
+  }
+
+  const nav = document.getElementById('nav');
+  const onScroll = () => {
+    if (window.scrollY > 24) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => io.observe(el));
+</script>
+<script src="assets/neural-renderer.js" defer></script><script src="obsidian.js" defer></script><script src="assets/owner-paths.js" defer></script><script src="assets/launch-focus.js" defer></script><script src="assets/connected-background.js" defer></script><script src="assets/page-navigation.js" defer></script><script src="workflow-engine.js" defer></script><script src="workflow-demo.js" defer></script><script src="assets/business-stories.js" defer></script><script src="assets/studio-experience.js" defer></script><script src="assets/automation-story.js" defer></script></body>
+</html>

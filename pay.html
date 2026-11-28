@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<script>
+  // Apply the saved choice before the page paints; storage may be unavailable.
+  try {
+    const choice = localStorage.getItem('abacoa-theme');
+    if (choice === 'light' || choice === 'dark') document.documentElement.dataset.theme = choice;
+  } catch (_) {}
+</script>
+<title>Pay an Invoice | Abacoa Digital</title>
+<meta name="description" content="Secure payment for Abacoa Digital clients with a signed agreement.">
+<meta property="og:title" content="Pay an Invoice | Abacoa Digital">
+<meta property="og:description" content="Secure payment for Abacoa Digital clients with a signed agreement.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abacoadigital.com/pay">
+<meta property="og:image" content="https://abacoadigital.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Abacoa Digital. AI systems that work. For businesses that ship.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pay an Invoice | Abacoa Digital">
+<meta name="twitter:description" content="Secure payment for Abacoa Digital clients with a signed agreement.">
+<meta name="twitter:image" content="https://abacoadigital.com/og.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/page-base.css"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&amp;display=swap" rel="stylesheet">
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,&lt;svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'&gt;&lt;rect%20width='40'%20height='40'%20rx='8'%20fill='%230e1218'/&gt;&lt;g%20stroke='%23d4af37'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20fill='none'&gt;&lt;path%20d='M5%2032%20L17%208%20L29%2032'/&gt;&lt;path%20d='M10%2023%20L24%2023'/&gt;&lt;path%20d='M17%208%20Q34%208%2034%2020%20Q34%2032%2029%2032'/&gt;&lt;/g&gt;&lt;/svg&gt;">
+
+<!-- Meta Pixel Code — set FB_PIXEL_ID to your Meta Pixel ID to activate (inert until then) -->
+<script>
+(function () {
+  var FB_PIXEL_ID = 'FB_PIXEL_ID'; /* ← replace with your numeric Pixel ID, e.g. '123456789012345' */
+  if (!/^\d+$/.test(FB_PIXEL_ID)) return; /* stays inert until a real ID is set */
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', FB_PIXEL_ID);
+  fbq('track', 'PageView');
+})();
+</script>
+<!-- End Meta Pixel Code -->
+<link href="obsidian.css" rel="stylesheet">
+<link href="assets/business-stories.css?v=documentary-20261014-2" rel="stylesheet">
+<link href="assets/owner-paths.css" rel="stylesheet">
+<link href="assets/studio-experience.css?v=people-static-20261015" rel="stylesheet">
+<link href="assets/software-scenes.css?v=workflow-static-20261015" rel="stylesheet">
+<link href="assets/launch-focus.css" rel="stylesheet">
+<link href="assets/connected-background.css?v=automation-story-2" rel="stylesheet">
+<link href="assets/automation-story.css?v=documentary-20261014" rel="stylesheet">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="assets/site-pages.css"><link rel="canonical" href="https://abacoadigital.com/pay">
+</head>
+
+<body data-site-page="pay"><a class="skip-link" href="#main">Skip to content</a><nav class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="/" class="logo" aria-label="Abacoa Digital home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewbox="0 0 40 40" fill="none">
+          <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">Abacoa <span>Digital</span></span>
+    </a>
+    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li></ul>
+    <div class="nav-actions">
+<button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-controls="mainNavLinks" aria-expanded="false">Menu</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+        <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+        <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
+      </button>
+<a href="tel:+15615897339" class="btn btn-primary nav-cta">Call Elliot</a>
+    </div>
+  </div>
+</nav><main id="main">
+<header class="container page-intro"><span class="section-num">For clients</span><h1>Pay your <em>invoice.</em></h1><p>This page is for businesses with a signed Abacoa Digital agreement. Pick the payment your agreement or invoice names.</p></header>
+<article class="container policy-copy pay-page">
+<style>
+.pay-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:24px 0}
+.pay-card{border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.pay-card h2{margin:0;font-size:1.15rem}
+.pay-amt{font-size:1.9rem;color:var(--gold)}
+.pay-amt small{font-size:.9rem;opacity:.8}
+.pay-card p{margin:0}
+.pay-card .btn{margin-top:auto;display:flex;align-items:center;justify-content:center;color:#0d0f12;text-decoration:none;font-weight:600}
+.pay-card .btn[aria-disabled="true"]{background:transparent;color:var(--gold);border:1px dashed rgba(212,175,55,.6);box-shadow:none;pointer-events:none}
+.pay-status{font-size:.85rem;opacity:.75}
+</style>
+<div class="pay-grid">
+  <section class="pay-card"><h2>Setup: kickoff payment</h2><div class="pay-amt">$375</div><p>Due when your agreement is signed. It starts setup.</p><a class="btn btn-primary" data-pay="kickoff" href="#" aria-disabled="true">Pay $375</a></section>
+  <section class="pay-card"><h2>Setup: acceptance payment</h2><div class="pay-amt">$375</div><p>Due after your system passes the live acceptance test you agreed to.</p><a class="btn btn-primary" data-pay="acceptance" href="#" aria-disabled="true">Pay $375</a></section>
+  <section class="pay-card"><h2>Monthly service</h2><div class="pay-amt">$299 <small>/ month</small></div><p>Starts at activation. Month-to-month under your agreement. We send this link when your service goes live.</p><a class="btn btn-primary" data-pay="monthly" href="#" aria-disabled="true">Start monthly service</a></section>
+</div>
+<p class="pay-status" id="payStatus">Payment links are not live yet.</p>
+<p>If your agreement shows a different amount, use the payment link in your invoice email instead of this page.</p>
+<p>Payments are processed by Stripe on Stripe's own secure page. Abacoa Digital does not see or store your card number. You get a receipt by email.</p>
+<p>Questions about a charge? Email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>. Billing, refunds and cancellation follow your written agreement and our <a href="/terms">Terms</a>.</p>
+<script>
+  // Stripe Payment Link URLs. Leave empty until each link exists.
+  // TEST MODE links start with https://buy.stripe.com/test_ ; swap for live links only after Mike approves going live.
+  const PAY_LINKS = {
+    kickoff: 'https://buy.stripe.com/aFa00ldfgbCj5Kb1mP5wI00',
+    acceptance: 'https://buy.stripe.com/6oU00l2AC8q75KbfdF5wI01',
+    monthly: 'https://buy.stripe.com/28E00l7UWcGnegHghJ5wI04'
+  };
+  let live = 0;
+  document.querySelectorAll('[data-pay]').forEach(function (a) {
+    const url = PAY_LINKS[a.dataset.pay];
+    if (url && /^https:\/\/buy\.stripe\.com\//.test(url)) {
+      a.href = url; a.removeAttribute('aria-disabled'); a.rel = 'noopener'; live++;
+    }
+  });
+  if (live) document.getElementById('payStatus').textContent = '';
+</script>
+</article></main><footer class="footer">
+  <div class="container footer-inner">
+    <div class="logo" aria-label="Abacoa Digital">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewbox="0 0 40 40" fill="none">
+          <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">Abacoa <span>Digital</span></span>
+    </div>
+    <div class="footer-meta">
+      <span>© 2026 Abacoa Digital</span>
+      <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>
+      <a href="tel:+15615897339">Try our AI receptionist</a>
+      <a href="/contact?topic=support">Client help</a>
+      <a href="/pay">Pay an invoice</a>
+      <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/about#feedback">Feedback</a>
+      <a href="/about#partners">Partners</a>
+      <a href="/contact">Contact</a>
+    </div>
+  </div>
+</footer><script src="obsidian.js" defer></script><script src="assets/launch-focus.js" defer></script><script src="assets/page-navigation.js" defer></script></body></html>

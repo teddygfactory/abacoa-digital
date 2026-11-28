@@ -40,7 +40,7 @@
     business: {
       title: 'One business. Connected.', kicker: 'Explore the connections',
       copy: 'Your calls, customer details, and daily work belong together. Explore a connection to see what we can build.',
-      links: [['Explore services', '#services'], ['Watch Elliot', '#system-film']], related: []
+      links: [['Explore services', '#services'], [document.body.dataset.sitePage === 'index' ? 'Meet Abacoa Digital' : 'Watch Elliot', '#system-film']], related: []
     },
     knowledge: {
       title: 'Your knowledge, put to work.', kicker: 'Private AI',
@@ -50,8 +50,8 @@
     },
     voice: {
       title: 'Someone answers. You keep moving.', kicker: 'Voice agents',
-      copy: 'An AI receptionist can answer questions, capture the details, and book available appointments using your business rules.',
-      links: [['Watch Elliot in action', '#system-film'], ['Explore an AI receptionist', '#contact']],
+      copy: 'An AI receptionist can answer approved questions, capture service requests and send callback details to your team. Booking is separately scoped.',
+      links: [[document.body.dataset.sitePage === 'index' ? 'Meet Abacoa Digital' : 'Watch Elliot in action', '#system-film'], ['Explore an AI receptionist', '#contact']],
       related: ['knowledge', 'leads', 'workflows']
     },
     leads: {
@@ -207,10 +207,10 @@
   const play = document.getElementById('filmPlay');
   const label = document.getElementById('filmPlayLabel');
   const group = document.querySelector('.film-chapters');
-  if (!video || !play || !group) return;
-  const chapters = [...group.querySelectorAll('[data-film-seek]')];
+  if (!video || !play) return;
+  const chapters = [...(group?.querySelectorAll('[data-film-seek]') || [])];
   let pendingSeek = null;
-  play.hidden = false; group.hidden = false;
+  play.hidden = false; if (group) group.hidden = false;
   function updateChapter() {
     let active = 0;
     chapters.forEach((chapter, i) => { if (video.currentTime >= Number(chapter.dataset.filmSeek)) active = i; });

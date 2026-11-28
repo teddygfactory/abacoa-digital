@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<script>
+  // Apply the saved choice before the page paints; storage may be unavailable.
+  try {
+    const choice = localStorage.getItem('abacoa-theme');
+    if (choice === 'light' || choice === 'dark') document.documentElement.dataset.theme = choice;
+  } catch (_) {}
+</script>
+<title>Services | Abacoa Digital</title>
+<meta name="description" content="Explore six areas of custom AI, software and workflow services from Abacoa Digital.">
+<meta property="og:title" content="Services | Abacoa Digital">
+<meta property="og:description" content="Explore six areas of custom AI, software and workflow services from Abacoa Digital.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abacoadigital.com/services">
+<meta property="og:image" content="https://abacoadigital.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Abacoa Digital. AI systems that work. For businesses that ship.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Services | Abacoa Digital">
+<meta name="twitter:description" content="Explore six areas of custom AI, software and workflow services from Abacoa Digital.">
+<meta name="twitter:image" content="https://abacoadigital.com/og.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/page-base.css"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&amp;display=swap" rel="stylesheet">
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,&lt;svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'&gt;&lt;rect%20width='40'%20height='40'%20rx='8'%20fill='%230e1218'/&gt;&lt;g%20stroke='%23d4af37'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20fill='none'&gt;&lt;path%20d='M5%2032%20L17%208%20L29%2032'/&gt;&lt;path%20d='M10%2023%20L24%2023'/&gt;&lt;path%20d='M17%208%20Q34%208%2034%2020%20Q34%2032%2029%2032'/&gt;&lt;/g&gt;&lt;/svg&gt;">
+
+<!-- Meta Pixel Code — set FB_PIXEL_ID to your Meta Pixel ID to activate (inert until then) -->
+<script>
+(function () {
+  var FB_PIXEL_ID = 'FB_PIXEL_ID'; /* ← replace with your numeric Pixel ID, e.g. '123456789012345' */
+  if (!/^\d+$/.test(FB_PIXEL_ID)) return; /* stays inert until a real ID is set */
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', FB_PIXEL_ID);
+  fbq('track', 'PageView');
+})();
+</script>
+<!-- End Meta Pixel Code -->
+<link href="obsidian.css" rel="stylesheet">
+<link href="assets/business-stories.css?v=documentary-20261014-2" rel="stylesheet">
+<link href="assets/owner-paths.css" rel="stylesheet">
+<link href="assets/studio-experience.css?v=people-static-20261015" rel="stylesheet">
+<link href="assets/software-scenes.css?v=workflow-static-20261015" rel="stylesheet">
+<link href="assets/launch-focus.css" rel="stylesheet">
+<link href="assets/connected-background.css?v=automation-story-2" rel="stylesheet">
+<link href="assets/automation-story.css?v=documentary-20261014" rel="stylesheet">
+<meta name="robots" content="index,follow">
+<link rel="stylesheet" href="assets/site-pages.css"><link rel="canonical" href="https://abacoadigital.com/services">
+</head>
+
+<body data-site-page="services">
+<div class="connected-background" id="connectedBackground" aria-hidden="true">
+  <div class="connected-atmosphere"></div>
+  <svg class="connected-contours" viewbox="0 0 1440 1000" preserveaspectratio="xMidYMid slice" focusable="false">
+    <path d="M-230 60C210-120 390 110 300 350S140 690 460 860S1260 970 1640 650"></path>
+    <path d="M-245 80C225-100 415 120 324 360S164 714 480 878S1280 990 1650 678"></path>
+    <path d="M-260 100C240-80 440 130 348 370S188 738 500 896S1300 1010 1660 706"></path>
+    <path class="cool-contour" d="M1550-150C1000-60 1160 220 960 360S520 510 680 760S1330 1000 1540 1160"></path>
+    <path class="cool-contour" d="M1570-128C1025-40 1180 235 983 380S540 530 702 780S1350 1020 1560 1180"></path>
+  </svg>
+  <canvas id="connectedField"></canvas>
+</div>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="/" class="logo" aria-label="Abacoa Digital home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewbox="0 0 40 40" fill="none">
+          <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">Abacoa <span>Digital</span></span>
+    </a>
+    <ul class="nav-links" id="mainNavLinks"><li><a href="/services" aria-current="page">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li></ul>
+    <div class="nav-actions">
+<button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-controls="mainNavLinks" aria-expanded="false">Menu</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+        <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+        <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
+      </button>
+<a href="tel:+15615897339" class="btn btn-primary nav-cta">Call Elliot</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main"><header class="page-intro container"><span class="section-num">Services</span><h1>Build around<br><em>the work you do.</em></h1><p>Start with one clear need. These six areas can grow into a separately scoped project when your business is ready.</p><a class="text-action" href="/#pricing">Start with the receptionist offer <span aria-hidden="true">↗</span></a></header><section id="services">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-num">01 · Services</span>
+      <div>
+        <h2 class="section-title">The systems <em>behind the work.</em></h2>
+        <p class="section-lede">Start with the part of your business that needs help. We connect voice, software, and workflows around your team, your customers, and the way you work.</p>
+      </div>
+    </div>
+    <div class="service-catalog">
+      <details class="service-detail" id="service-voice"><summary><span>01</span><strong>Private AI &amp; Voice Agents</strong><span aria-hidden="true">+</span></summary><div><p>Voice agents, chat assistants, and autonomous workflows that do the repetitive work for you. The hours you spend answering, qualifying, and following up go back on your calendar. Built around your knowledge, with the right model for the task.</p><div class="cap-tags"><span class="cap-tag">Private AI</span><span class="cap-tag">Voice</span><span class="cap-tag">Workflows</span></div><a class="text-action" href="/#contact" data-agent-topic="calls">Talk about an AI assistant <span aria-hidden="true">↗</span></a></div></details>
+      <details class="service-detail" id="service-software"><summary><span>02</span><strong>Web &amp; App Development</strong><span aria-hidden="true">+</span></summary><div><p>Fast, accessible, well-built sites and apps that sell and serve while you sleep. Marketing pages, customer portals, dashboards, and mobile experiences that convert without you in the loop, built to last.</p><div class="cap-tags"><span class="cap-tag">Websites</span><span class="cap-tag">Portals</span><span class="cap-tag">Mobile</span></div><a class="text-action" href="/#contact" data-agent-topic="website">Explore your website or app <span aria-hidden="true">↗</span></a></div></details>
+      <details class="service-detail" id="service-leads"><summary><span>03</span><strong>Customer Engagement</strong><span aria-hidden="true">+</span></summary><div><p>One layer between you and every lead across SMS, email, voice, and chat. It answers in seconds, qualifies intelligently, and routes only the work worth your time, so you stop living in the inbox.</p><div class="cap-tags"><span class="cap-tag">SMS · Email</span><span class="cap-tag">Conversations</span><span class="cap-tag">CRM</span></div><a class="text-action" href="/#contact" data-agent-topic="followup">Connect your customer follow-up <span aria-hidden="true">↗</span></a></div></details>
+      <details class="service-detail" id="service-analytics"><summary><span>04</span><strong>Data &amp; Analytics</strong><span aria-hidden="true">+</span></summary><div><p>Dashboards and pipelines that turn raw activity into the three numbers you actually run on. Less time digging through reports, more time knowing where to act.</p><div class="cap-tags"><span class="cap-tag">Connected data</span><span class="cap-tag">Dashboards</span><span class="cap-tag">Reporting</span></div><a class="text-action" href="/#contact" data-agent-topic="operations">Bring your information together <span aria-hidden="true">↗</span></a></div></details>
+      <details class="service-detail" id="service-brand"><summary><span>05</span><strong>Brand &amp; Digital Presence</strong><span aria-hidden="true">+</span></summary><div><p>The first impression that does the qualifying for you. Identity, positioning, and a public-facing surface that signals you can be trusted, so the right customers arrive already sold.</p><div class="cap-tags"><span class="cap-tag">Identity</span><span class="cap-tag">Web Design</span><span class="cap-tag">Positioning</span></div><a class="text-action" href="/#contact" data-agent-topic="website">Talk about your digital presence <span aria-hidden="true">↗</span></a></div></details>
+      <details class="service-detail" id="service-workflows"><summary><span>06</span><strong>Workflow Systems</strong><span aria-hidden="true">+</span></summary><div><p>The internal tooling your team will actually use. Operations dashboards, custom CRMs, intake automations, and integrations that take the manual steps off your plate and hand the hours back.</p><div class="cap-tags"><span class="cap-tag">Internal Tools</span><span class="cap-tag">Integrations</span><span class="cap-tag">Ops</span></div><a class="text-action" href="/#contact" data-agent-topic="operations">Simplify a workflow <span aria-hidden="true">↗</span></a></div></details>
+    </div>
+    <p class="stack-intro reveal" style="margin-top:52px;margin-bottom:0;font-size:clamp(18px,2vw,22px);">Connect the tools that earn their place. <em>Build the missing pieces around your business.</em></p>
+  </div>
+</section><section id="process" class="process">
+  <div class="container">
+    <div class="people-intro">
+      <div class="people-gallery" role="group" aria-label="Illustrative scenes of business owners helping customers">
+        <figure class="people-gallery-main"><img src="assets/owner-customers-storefront.webp" width="1672" height="941" loading="lazy" alt="A shop owner in his fifties and a couple reviewing a brochure together, smiling in a comfortable sunlit storefront."><figcaption>Room for a real conversation.</figcaption></figure>
+        <div class="people-gallery-pair">
+          <figure><img src="assets/scenario-appointments-documentary.webp" width="1672" height="941" loading="lazy" alt="A salon stylist listening to her seated customer during a consultation."><figcaption>Attention for each person.</figcaption></figure>
+          <figure><img src="assets/scenario-professional-documentary.webp" width="1672" height="941" loading="lazy" alt="Two people reviewing project plans together at a studio worktable."><figcaption>Time for your expertise.</figcaption></figure>
+        </div>
+        <small class="people-gallery-note">Illustrative business scenes</small>
+      </div><div><span class="section-num">Built around people</span><h2 class="section-title">More time for<br><em>the human part.</em></h2><p>Your customers need your attention. Your team needs your expertise. Re-entering details and chasing routine updates shouldn’t fill the day.</p><p>We build the intake, customer records and handoffs around your business, so you can focus on the people and work that need you.</p><dl class="people-value"><div><dt>The system captures the request</dt><dd>You understand the customer</dd></div><div><dt>The details reach the team</dt><dd>You guide the work</dd></div><div><dt>The next step stays in view</dt><dd>You decide what matters</dd></div></dl><a class="text-action" href="/#contact" data-agent-topic="general">Meet your next project team <span aria-hidden="true">↗</span></a></div></div>
+    <div class="process-caption"><span>Working with Abacoa Digital</span><span>From the first question to everyday use</span></div>
+    <div class="process-list">
+      <div class="process-step reveal"><div class="process-num">01</div><h3 class="process-title">Tell us what gets in the way.</h3><p class="process-desc">Tell Abacoa Digital what needs to change. We review the problem, your existing tools and what a useful result would look like.</p><div class="process-deliverable">A problem worth solving.</div></div>
+      <div class="process-step reveal"><div class="process-num">02</div><h3 class="process-title">Choose the first useful win.</h3><p class="process-desc">Agree on the scope, price, timeline and connections before the build starts. Keep the first version focused enough to put to work.</p><div class="process-deliverable">An agreed plan and scope.</div></div>
+      <div class="process-step reveal"><div class="process-num">03</div><h3 class="process-title">Try it in your world.</h3><p class="process-desc">Review working software and realistic scenarios. Refine the handoffs, messages and decisions with the people who will use it.</p><div class="process-deliverable">A system your team has tried.</div></div>
+      <div class="process-step reveal"><div class="process-num">04</div><h3 class="process-title">Launch. Learn. Improve.</h3><p class="process-desc">Put it into use with a clear handoff. Add monitoring, tuning and further improvements through the support arrangement you choose.</p><div class="process-deliverable">Ownership and a next step.</div></div>
+    </div>
+    <div class="section-action"><p>You don’t need a technical brief. A real example of what slows you down is a useful place to start.</p><a class="text-action" href="/#contact" data-agent-topic="general">Talk about your business <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section></main>
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="logo" aria-label="Abacoa Digital">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewbox="0 0 40 40" fill="none">
+          <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">Abacoa <span>Digital</span></span>
+    </div>
+    <div class="footer-meta">
+      <span>© 2026 Abacoa Digital</span>
+      <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>
+      <a href="tel:+15615897339">Try our AI receptionist</a>
+      <a href="/#contact" data-agent-topic="client">Client help</a>
+      <a href="/pay">Pay an invoice</a>
+      <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/about#feedback">Feedback</a>
+      <a href="/about#partners">Partners</a>
+      <a href="/contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<dialog class="agent-dialog" id="elliotDialog" aria-labelledby="agentDialogTitle" aria-describedby="agentDialogIntro">
+  <div class="agent-dialog-head"><div class="agent-identity"><span class="studio-avatar" aria-hidden="true">AD</span><div><strong>Abacoa Digital</strong><small>Let’s build something useful together</small></div></div><button class="agent-dialog-close" id="agentDialogClose" type="button" aria-label="Close conversation options">×</button></div>
+  <div class="agent-dialog-body">
+    <h2 id="agentDialogTitle">Start with what you want to fix.</h2><p class="agent-dialog-intro" id="agentDialogIntro">Tell us about your business and the work you want to make easier. Share a brief with the team, or call our AI receptionist to talk it through.</p>
+    <label for="agentTopic">What would you like to discuss?</label><select id="agentTopic"><option value="general">Explore a project</option><option value="calls">Answer more customer calls</option><option value="followup">Follow up with leads</option><option value="operations">Connect the work and information</option><option value="website">Build a website that does more</option><option value="pricing">Find the right starting scope</option><option value="client">Help with an existing project</option></select>
+    <div class="agent-brief-label"><label for="agentBrief">An opening note · make it yours</label><button type="button" id="agentCopy">Copy note</button></div><textarea id="agentBrief" maxlength="2500" aria-describedby="agentBriefHelp">I would like to talk about where AI or custom software could help my business. The part I want to improve is…</textarea>
+    <p class="agent-connect-note" id="agentBriefHelp">Share this with our team by email, or use it when you call. Your note is not sent automatically.</p>
+    <div class="agent-connect-options"><a class="btn btn-primary" id="agentCall" href="tel:+15615897339">Call our AI receptionist <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" id="agentEmail" href="mailto:hello@abacoadigital.com">Email our team <span aria-hidden="true">↗</span></a></div>
+    <p class="agent-connect-note">(561) 589-7339 · Opens your calling app.<br>Email opens a draft for you to review and send.</p>
+    <p class="agent-dialog-status" id="agentDialogStatus" role="status" aria-live="polite"></p>
+    <p class="agent-dialog-secondary">Prefer a form? <a href="/contact">Send a project inquiry</a>. <a href="/privacy">Privacy policy</a>.</p>
+  </div>
+</dialog>
+
+
+<script>
+  // Optional analytics: set POSTHOG_KEY to enable. Empty disables.
+  const POSTHOG_KEY = '';
+  const POSTHOG_HOST = 'https://us.i.posthog.com';
+  if (POSTHOG_KEY) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://cdn.jsdelivr.net/npm/posthog-js@1/dist/array.js';
+    s.onload = () => { window.posthog.init(POSTHOG_KEY, { api_host: POSTHOG_HOST, person_profiles: 'identified_only' }); };
+    document.head.appendChild(s);
+    window.posthog = window.posthog || [];
+  }
+
+  const nav = document.getElementById('nav');
+  const onScroll = () => {
+    if (window.scrollY > 24) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => io.observe(el));
+</script>
+<script src="assets/neural-renderer.js" defer></script><script src="obsidian.js" defer></script><script src="assets/owner-paths.js" defer></script><script src="assets/launch-focus.js" defer></script><script src="assets/connected-background.js" defer></script><script src="assets/page-navigation.js" defer></script></body>
+</html>

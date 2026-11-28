@@ -1,6 +1,7 @@
 (() => {
   const menu = document.getElementById('mainNavLinks');
   const toggle = document.getElementById('navMenuToggle');
+  if (!menu || !toggle) return;
   const mobile = matchMedia('(max-width: 1100px)');
   function closeMenu(returnFocus = false) {
     menu.classList.remove('is-open');

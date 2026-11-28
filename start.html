@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Start your project — Abacoa Digital</title>
-<meta name="description" content="Choose a plan and book a scoping consultation. Nothing is charged until we've scoped it together." />
+<meta name="description" content="Choose a plan and request a scoping consultation. Nothing is charged until we've scoped it together." />
 <meta name="robots" content="noindex" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -590,7 +590,6 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
 .ps-amt { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 4.5vw, 40px); }
 .ps-per { font-size: 14px; color: var(--text-dim); margin-left: 2px; }
 .ps-setup { font-family: var(--mono); font-size: 12px; color: var(--text-dim); margin-top: 4px; }
-.ps-setup .pr-waived, .ps-setup .ps-waived { color: var(--gold); }
 .ps-features { list-style: none; margin: 22px 0 0; padding: 22px 0 0; border-top: 1px solid var(--border-soft); display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
 @media (max-width: 560px) { .ps-features { grid-template-columns: 1fr; } }
 .ps-features li { font-size: 13.5px; color: var(--text-dim); padding-left: 22px; position: relative; line-height: 1.5; }
@@ -625,9 +624,12 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
 })();
 </script>
 <!-- End Meta Pixel Code -->
+<style>.bar{top:0}.ps-seg[hidden],#psScope[hidden]{display:none}.page-head{padding-top:72px;overflow:hidden}</style>
+<link rel="canonical" href="https://abacoadigital.com/start">
 </head>
 
 <body>
+
 
 <header class="bar">
   <div class="bar-inner">
@@ -660,11 +662,11 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
   <div class="container">
     <div class="page-eyebrow">
       <span class="dot"></span>
-      <span>Plan selection</span>
+      <span>Receptionist setup</span>
     </div>
     <h1 class="page-title">Start your <em>project.</em></h1>
     <p class="page-sub">
-      Here's the plan you picked. Tell us a bit about your business and what you want handled, and we'll book a quick scoping consultation — nothing is charged until we've scoped it together.
+      Explore the receptionist offer. Tell us a bit about your business and what you want handled, and we'll arrange a scoping conversation — nothing is charged until we've agreed on the work together.
     </p>
   </div>
 </section>
@@ -675,28 +677,17 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
     <div class="plan-summary" id="planSummary">
       <div class="ps-top">
         <div>
-          <div class="ps-eyebrow">Selected plan</div>
-          <div class="ps-name" id="psName">Growth</div>
+          <div class="ps-eyebrow">Receptionist offer</div>
+          <div class="ps-name" id="psName">AI receptionist</div>
         </div>
         <div class="ps-price">
-          <span class="ps-amt" id="psAmt">$599</span><span class="ps-per">/ mo</span>
-          <div class="ps-setup" id="psSetup">+ setup $359</div>
+          <span class="ps-amt" id="psAmt">$299</span><span class="ps-per">/ mo</span>
+          <div class="ps-setup" id="psSetup">+ setup $750</div>
         </div>
       </div>
       <ul class="ps-features" id="psFeatures"></ul>
-      <div class="ps-controls">
-        <div class="ps-seg" id="psPlanSel" role="group" aria-label="Choose plan">
-          <span class="ps-seg-label">Plan</span>
-          <button type="button" data-plan="starter">Starter</button>
-          <button type="button" data-plan="growth" class="on">Growth</button>
-          <button type="button" data-plan="scale">Scale</button>
-        </div>
-        <div class="ps-seg" id="psTermSel" role="group" aria-label="Billing term">
-          <span class="ps-seg-label">Billing</span>
-          <button type="button" data-term="monthly" class="on">Monthly</button>
-          <button type="button" data-term="annual">Annual</button>
-        </div>
-      </div>
+      <p id="psScope" class="step-desc">$375 at kickoff and $375 after the agreed live acceptance test, before activation. Booking, dispatch, customer texts, GBP work and custom integrations require separate scopes. Extra minutes require a written spending cap.</p>
+      <p class="step-desc">Looking for help with a website, app or another workflow? <a href="/contact">Tell us what you want to build</a>.</p>
     </div>
 
     <div class="form-card">
@@ -771,7 +762,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
 
         <p class="reassure">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-          <span><strong>This books a quick setup consultation — nothing is charged until we've scoped it together.</strong></span>
+          <span><strong>This requests a quick setup consultation — nothing is charged until we've scoped it together.</strong></span>
         </p>
 
         <!-- Action bar -->
@@ -782,7 +773,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
           </button>
         </div>
         <p class="consent">
-          By submitting, you agree to be contacted by phone, email, or text. Reply STOP to opt out. See our <a href="/privacy.html">Privacy Policy</a>.
+          By submitting, you ask us to reply about your inquiry by email or phone. This does not opt you into marketing texts. See our <a href="/privacy">Privacy Policy</a>.
         </p>
       </form>
 
@@ -794,7 +785,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
         </div>
         <h2>Request received. <em>Talk soon.</em></h2>
         <p>
-          Your plan and details are with us. We'll reach out within one business day to book your scoping consultation — nothing is charged until we've scoped it together.
+          Your plan and details are with us. We aim to reply within two business days to arrange your scoping consultation — nothing is charged until we've scoped it together.
         </p>
         <p style="margin-bottom: 36px;">
           If anything is urgent, you can reach us directly at <a href="mailto:hello@abacoadigital.com" style="color: var(--gold);">hello@abacoadigital.com</a>.
@@ -814,7 +805,9 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
 
 <footer class="foot">
   <div class="container">
-    © 2026 Abacoa Digital LLC · Jupiter, FL · <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms</a>
+    © 2026 Abacoa Digital · Jupiter, FL · <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a> · <a href="/privacy">Privacy Policy</a> · <a href="/pay">Pay an invoice</a>
+      <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
+      <a href="/terms">Terms</a> · <a href="/about">About &amp; feedback</a>
   </div>
 </footer>
 
@@ -858,7 +851,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
   const STORAGE_KEY = 'abacoa-theme';
   const root = document.documentElement;
   const toggle = document.getElementById('themeToggle');
-  const stored = localStorage.getItem(STORAGE_KEY);
+  let stored; try { stored = localStorage.getItem(STORAGE_KEY); } catch (_) {}
   if (stored === 'light' || stored === 'dark') {
     root.setAttribute('data-theme', stored);
   } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
@@ -867,59 +860,21 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
   toggle.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
-    localStorage.setItem(STORAGE_KEY, next);
+    try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
   });
 
-  // ===== Plan summary (reads ?plan= & ?term= from the URL) =====
+  // ===== The approved, month-to-month receptionist offer =====
+  // Old plan/term URL parameters cannot select retired offers.
   const PLANS = {
-    starter: { name: 'Starter', priceM: '$299', priceA: '$249', setupM: '+ setup $179', billedA: 'Billed $2,988/yr',
-      features: ['A live AI agent (voice or chat)', 'Up to 200 AI voice minutes/mo', '~1 hour of changes/mo', 'Google Business Profile audit + fixes', 'Monitoring + tuning', 'Private AI you own'] },
-    growth:  { name: 'Growth', priceM: '$599', priceA: '$499', setupM: '+ setup $359', billedA: 'Billed $5,988/yr',
-      features: ['Multiple agents (voice and chat)', 'Up to 500 voice minutes/mo', '~4 hours of changes/mo', 'Workflow automations included', 'Priority support', 'Private AI you own'] },
-    scale:   { name: 'Scale', priceM: '$1,499', priceA: '$1,249', setupM: '+ setup $899', billedA: 'Billed $14,988/yr',
-      features: ['Agents across voice, chat, and SMS', 'Up to 1,200 voice minutes/mo', '~8 hours of changes/mo', 'Ongoing build queue (one active item at a time)', 'Custom integrations', 'Dedicated strategy + monthly review'] },
+    starter: { name: 'AI receptionist', priceM: '$299', setupM: '+ setup $750',
+      features: ['One business, location and English-language intake workflow', '200 AI-handling minutes per month', 'Service-request capture and an owner email summary', 'One transfer destination and tested fallback', 'Up to 60 minutes of small changes per month', 'Month-to-month; monthly service begins at activation'] },
   };
-
-  const params = new URLSearchParams(window.location.search);
-  const reqPlan = (params.get('plan') || '').toLowerCase();
-  const state = {
-    plan: PLANS[reqPlan] ? reqPlan : 'growth',
-    term: params.get('term') === 'annual' ? 'annual' : 'monthly',
-  };
-
-  const psName = document.getElementById('psName');
-  const psAmt = document.getElementById('psAmt');
-  const psSetup = document.getElementById('psSetup');
-  const psFeatures = document.getElementById('psFeatures');
-  const psPlanSel = document.getElementById('psPlanSel');
-  const psTermSel = document.getElementById('psTermSel');
-
-  function setSeg(container, attr, val) {
-    [].forEach.call(container.querySelectorAll('button[data-' + attr + ']'), function (b) {
-      b.classList.toggle('on', b.getAttribute('data-' + attr) === val);
-    });
-  }
-  function renderSummary() {
-    const p = PLANS[state.plan];
-    const annual = state.term === 'annual';
-    psName.textContent = p.name;
-    psAmt.textContent = annual ? p.priceA : p.priceM;
-    psSetup.innerHTML = annual
-      ? '<span class="ps-waived">Setup waived</span> · ' + p.billedA
-      : p.setupM;
-    psFeatures.innerHTML = p.features.map(function (f) { return '<li>' + f + '</li>'; }).join('');
-    setSeg(psPlanSel, 'plan', state.plan);
-    setSeg(psTermSel, 'term', state.term);
-  }
-  psPlanSel.addEventListener('click', function (e) {
-    const b = e.target.closest('button[data-plan]'); if (!b) return;
-    state.plan = b.getAttribute('data-plan'); renderSummary();
-  });
-  psTermSel.addEventListener('click', function (e) {
-    const b = e.target.closest('button[data-term]'); if (!b) return;
-    state.term = b.getAttribute('data-term'); renderSummary();
-  });
-  renderSummary();
+  const state = { plan: 'starter', term: 'monthly' };
+  const selectedPlan = PLANS.starter;
+  document.getElementById('psName').textContent = selectedPlan.name;
+  document.getElementById('psAmt').textContent = selectedPlan.priceM;
+  document.getElementById('psSetup').textContent = selectedPlan.setupM;
+  document.getElementById('psFeatures').innerHTML = selectedPlan.features.map(function (f) { return '<li>' + f + '</li>'; }).join('');
 
   // ===== Single-step submit controller =====
   const form = document.getElementById('contactForm');
@@ -981,11 +936,8 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
   }
 
   function planLine(data) {
-    const p = PLANS[data.plan];
-    const annual = data.term === 'annual';
-    const price = annual ? p.priceA : p.priceM;
-    const setup = annual ? ('Setup waived · ' + p.billedA) : p.setupM;
-    return p.name + ' / ' + data.term + ' — ' + price + '/mo (' + setup + ')';
+    const p = PLANS.starter;
+    return p.name + ' / monthly — ' + p.priceM + '/mo (' + p.setupM + ')';
   }
 
   function buildEmailBody(data) {
@@ -1063,7 +1015,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
     const body = encodeURIComponent(buildEmailBody(data));
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
     trackEvent('consultation_mailto_fallback', { plan: data.plan, term: data.term });
-    // Opening an email app does not prove delivery.
+    // Opening an email app does not prove that a message was sent.
     btnSubmit.disabled = false;
     btnSubmitLabel.textContent = 'Try sending again';
     document.getElementById('deliveryNotice').hidden = false;
