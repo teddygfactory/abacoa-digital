@@ -39,3 +39,7 @@ html[data-theme='light'] .connected-background::after { background:linear-gradie
 }
 @media(forced-colors:active) { .connected-background { display:none; } }
 @media print { .connected-background { display:none; } }
+/* Keep the moving field faint so it never competes with the copy over it. */
+#connectedField { opacity:.38; }
+.connected-contours { opacity:.6; }
+.section-network-anchor { display:none; }
