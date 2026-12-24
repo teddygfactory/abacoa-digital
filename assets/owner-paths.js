@@ -86,8 +86,8 @@
     byId('agentBrief').value = drafts.has(activeTopic) ? drafts.get(activeTopic) : topics[activeTopic].brief;
     byId('agentDialogTitle').textContent = activeTopic === 'client' ? 'Let’s get your project moving.' : 'Start with what you want to fix.';
     byId('agentDialogIntro').textContent = activeTopic === 'client'
-      ? 'Tell our team you’re an existing client and include the project and what needs attention. Email your brief or call our AI receptionist.'
-      : 'Tell us about your business and the work you want to make easier. Share a brief with the team, or call our AI receptionist to talk it through.';
+      ? 'Tell our team you’re an existing client and include the project and what needs attention. Then email us your brief.'
+      : 'Tell us about your business and the work you want to make easier. Share a brief with the team and we’ll reply by email.';
     byId('agentDialogStatus').textContent = '';
     updateEmail();
   }
@@ -125,15 +125,12 @@
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(brief.value);
-      byId('agentDialogStatus').textContent = 'Opening note copied. Share it with our team or use it when you call.';
+      byId('agentDialogStatus').textContent = 'Opening note copied. Share it with our team.';
     } catch (_) {
       brief.focus(); brief.select();
       byId('agentDialogStatus').textContent = 'Your opening note is selected. Copy it using your keyboard or device menu.';
     }
   });
   // A phone link opens the visitor's calling app; the brief is never silently sent.
-  byId('agentCall').addEventListener('click', () => {
-    byId('agentDialogStatus').textContent = 'Opening your calling app for (561) 589-7339. If it does not open, dial the number on your phone.';
-  });
   setRoute('calls'); setTopic('general');
 })();
