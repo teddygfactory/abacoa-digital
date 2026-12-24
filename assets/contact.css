@@ -314,3 +314,5 @@ html[data-theme="light"] .has-error > input {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+#lookFields .contact-choice { display:flex; align-items:center; gap:12px; }
+#lookFields .contact-choice input { flex:none; margin:0; }

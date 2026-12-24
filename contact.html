@@ -110,6 +110,25 @@
           <label for="phone">Phone <span class="optional">Optional</span></label>
           <input id="phone" name="phone" type="tel" placeholder="Your callback number" autocomplete="tel" maxlength="80">
         </div>
+        <div id="lookFields" hidden>
+          <div class="field-row">
+            <div class="field">
+              <label for="business">Business name</label>
+              <input id="business" name="business" type="text" autocomplete="organization" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="town">Town</label>
+              <input id="town" name="town" type="text" autocomplete="address-level2" maxlength="120">
+            </div>
+          </div>
+          <div class="field">
+            <label for="site">Website <span class="optional">Optional</span></label>
+            <input id="site" name="site" type="text" inputmode="url" placeholder="yourcompany.com" maxlength="400">
+          </div>
+          <div class="field">
+            <label class="contact-choice"><input type="checkbox" id="ringOk"><span>It’s okay to ring my business line once as a test</span></label>
+          </div>
+        </div>
         <fieldset class="field contact-interests">
           <legend>What can we help with? <span class="optional">Choose any that fit</span></legend>
           <div class="contact-choices" id="fixChips">
@@ -215,7 +234,7 @@
 
   // Single-step submit controller
   const form = document.getElementById('contactForm');
-  const topicNotes = {'fresh-eyes':'Please look at my business like a new customer would.\nBusiness name and town: \nWebsite, if you have one: \nOkay to ring my business line once as a test (yes or no): ', feedback:'Feedback on my experience with Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n', briar:'Please tell me when Briar is ready.\n', bramble:'Please tell me when Bramble is ready.\n'};
+  const topicNotes = {feedback:'Feedback on my experience with Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n', briar:'Please tell me when Briar is ready.\n', bramble:'Please tell me when Bramble is ready.\n'};
   const note = topicNotes[new URLSearchParams(location.search).get('topic')];
   const detailsField = document.getElementById('details');
   if (note && !detailsField.value) detailsField.value = note;
@@ -243,6 +262,19 @@
     document.getElementById('contactTitle').textContent = topic[0];
     document.getElementById('contactIntro').textContent = topic[1];
     document.getElementById('formTitle').textContent = topic[2];
+  }
+  // The free look asks four short questions in place of the service list.
+  const isLook = new URLSearchParams(location.search).get('topic') === 'fresh-eyes';
+  if (isLook) {
+    document.getElementById('lookFields').hidden = false;
+    document.querySelector('.contact-interests').hidden = true;
+    document.getElementById('btnSubmitLabel').textContent = 'Send me my page';
+    detailsField.placeholder = 'Anything you already know is bothering customers?';
+  }
+  function lookNote() {
+    const value = id => document.getElementById(id).value.trim() || 'not given';
+    return ['Free look requested', `Business: ${value('business')}`, `Town: ${value('town')}`, `Website: ${value('site')}`,
+      `Okay to ring once as a test: ${document.getElementById('ringOk').checked ? 'yes' : 'no'}`].join('\n');
   }
   const actions = document.getElementById('actions');
   const success = document.getElementById('success');
@@ -295,13 +327,13 @@
     return {
       name:     document.getElementById('name').value.trim(),
       email:    document.getElementById('email').value.trim(),
-      company:  '',
+      company:  isLook ? document.getElementById('business').value.trim() : '',
       role:     '',
       phone:    document.getElementById('phone').value.trim(),
       services: mainfix,
       budget:   '',
       timeline: '',
-      details:  document.getElementById('details').value.trim(),
+      details:  [isLook ? lookNote() : '', document.getElementById('details').value.trim()].filter(Boolean).join('\n\n'),
       website:  '',
       referral: '',
     };
