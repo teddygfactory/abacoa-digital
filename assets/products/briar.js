@@ -7,17 +7,18 @@
   if (!state || !Array.isArray(state.cards)) state = fresh();
   const today = () => Kit.startOfDay(new Date());
   const keep = () => { saved.save(state); label(); };
-  const label = () => { document.getElementById('dataLabel').textContent = state.sample ? 'Sample data' : 'Your cards, saved in this browser'; };
+  const label = () => { document.getElementById('dataLabel').textContent = Kit.flags.touring ? 'Demo' : state.sample ? 'Sample data' : 'Your cards, saved in this browser'; };
 
+  /* The wallet is stacked like a real one: the card due next sits in front. */
   const cards = () => {
     const t = L.totals(state.cards), up = L.upcoming(state.cards, today(), state.paid), due = up.filter(u => !u.paid && u.days <= 30);
     const strip = up.filter(u => u.days <= 30);
     return `<div class="sums"><div><b class="num">${money(t.balance)}</b><span class="sub">owed on ${plural(state.cards.length, 'card')}</span></div>
       <div><b class="num">${money(t.limit - t.balance)}</b><span class="sub">left to use of ${money(t.limit)} (${Math.round(t.used)}% used)</span></div>
       <div><b class="num">${money(due.reduce((n, u) => n + Math.min(u.card.min, u.card.balance), 0))}</b><span class="sub">minimums due in 30 days</span></div></div>
-      <div class="wallet">${state.cards.map(c => { const u = up.find(x => x.card === c); return `<button class="plastic f${c.color % 4}" data-act="edit" data-id="${esc(c.id)}" data-key="card-${esc(c.id)}">
-        <span class="row"><b>${esc(c.name)}</b><span>Edit</span></span><span><strong class="num">${money(c.balance)}</strong>of ${money(c.limit)} · ${c.apr}% APR</span>
-        <span class="row"><span>${u.paid ? 'Marked paid' : 'Due ' + short(u.due)}</span><span>${esc(c.rewards)}</span></span></button>`; }).join('')}
+      <div class="wallet">${up.slice().reverse().map(u => { const c = u.card; return `<button class="plastic f${c.color % 4}" data-act="edit" data-id="${esc(c.id)}" data-key="card-${esc(c.id)}">
+        <span class="row"><b>${esc(c.name)}</b><span class="num">${money(c.balance)}</span></span><span><strong>${u.paid ? 'Marked paid' : 'Due ' + short(u.due)}</strong>${money(c.limit - c.balance)} left of ${money(c.limit)} · ${c.apr}% APR</span>
+        <span class="row"><span>${esc(c.rewards)}</span><span class="edit">Edit</span></span></button>`; }).join('')}
         <button class="add" data-act="add" data-key="add">+ Add a card</button></div>
       ${strip.length ? `<div class="strip"><h2>The next 30 days</h2><div class="days">${lanes(strip)}
         <span class="tick" style="left:0">Today</span><span class="tick" style="left:50%">${short(Kit.addDays(today(), 15))}</span><span class="tick" style="left:100%">${short(Kit.addDays(today(), 30))}</span></div></div>` : ''}`;
@@ -56,7 +57,7 @@
   const open = card => {
     editing = card; const f = dialog.querySelector('form'); f.reset(); document.getElementById('cardTitle').textContent = card ? 'Edit ' + card.name : 'Add a card';
     if (card) for (const k of ['name', 'balance', 'limit', 'apr', 'min', 'dueDay', 'rewards']) f.elements[k].value = card[k];
-    dialog.querySelector('[data-act=remove]').hidden = !card; dialog.showModal();
+    dialog.querySelector('[data-act=remove]').hidden = !card; if (Kit.flags.touring) { dialog.show(); document.activeElement.blur(); } else dialog.showModal();
   };
   dialog.querySelector('form').addEventListener('submit', e => {
     e.preventDefault(); const f = e.target.elements, n = k => Math.max(0, parseFloat(f[k].value) || 0);
@@ -93,4 +94,24 @@
   document.getElementById('reset').addEventListener('click', () => { if (!state.sample && !armed()) return; saved.clear(); state = fresh(); label(); go('cards'); Kit.say('Back to the sample cards.'); });
   let arm = 0; const armed = () => { if (Date.now() - arm < 5000) { arm = 0; return true; } arm = Date.now(); Kit.say('This erases your cards. Press again to confirm.'); return false; };
   label(); draw();
+
+  let kept = null;
+  const soon = Kit.addDays(today(), 9);
+  Kit.tour({
+    relabel: label,
+    begin() { if (!kept) kept = { state, tab }; if (dialog.open) dialog.close(); state = fresh(); label(); go('cards'); },
+    end() { if (dialog.open) dialog.close(); state = kept.state; const t = kept.tab; kept = null; label(); go(t); },
+    steps: [
+      { title: 'A new statement arrives', text: 'You already carry three cards. Now a fourth one wants a payment, on its own date.', prop: `<div class="paper"><b>Cedar card statement</b><dl><dt>Balance</dt><dd>$640</dd><dt>Minimum</dt><dd>$30</dd><dt>Due</dt><dd>${short(soon)}</dd></dl></div>`,
+        async run(t) { await t.look('.plastic:nth-last-of-type(2)'); } },
+      { title: 'Add it to the wallet', text: 'A nickname and the numbers from the statement are enough. Briar never asks for the card number.',
+        async run(t) { await t.click('.add'); for (const [k, v] of [['name', 'Cedar'], ['balance', '640'], ['limit', '3000'], ['apr', '22.9'], ['min', '30'], ['dueDay', String(soon.getDate())]]) await t.type('#cardDialog [name=' + k + ']', v); await t.click('#cardDialog .btn:not(.quiet)'); await t.look('.wallet'); } },
+      { title: 'See what to pay first', text: 'All four due dates are now in one list, soonest at the top.',
+        async run(t) { await t.click('#tab-dates'); await t.look('.list li:first-child'); } },
+      { title: 'Set the reminders', text: 'One tap makes a calendar file for every card. It repeats each month and warns you three days ahead.', prop: '<div class="paper"><b>Calendar reminder</b><p>In 3 days: pay the card due next</p></div>',
+        async run(t) { await t.click('[data-act=calendar]'); await t.wait(700); await t.click('.list li:first-child input'); } },
+      { title: 'Plan the way out', text: 'Slide the extra payment up and watch the finish date and the interest drop.',
+        async run(t) { await t.click('#tab-payoff'); await t.slide('#extra', 250); await t.look('#planResult'); } }
+    ]
+  });
 })();

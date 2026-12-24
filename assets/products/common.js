@@ -6,6 +6,8 @@
 })(this, function () {
   'use strict';
   const DAY = 86400000;
+  /* While the demo plays, nothing is saved, copied or downloaded. */
+  const flags = { touring: false };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n, cents) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
   const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -53,16 +55,18 @@
   /* Browser-only helpers. Saved data stays in this browser. */
   const store = key => ({
     load() { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } },
-    save(v) { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (_) { return false; } },
-    clear() { try { localStorage.removeItem(key); } catch (_) {} }
+    save(v) { if (flags.touring) return true; try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (_) { return false; } },
+    clear() { if (flags.touring) return; try { localStorage.removeItem(key); } catch (_) {} }
   });
   const download = (name, text, type) => {
+    if (flags.touring) return;
     const url = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
     const a = document.createElement('a');
     a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
   const copy = async text => {
+    if (flags.touring) return true;
     try { await navigator.clipboard.writeText(text); return true; } catch (_) {
       const t = document.createElement('textarea');
       t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();
@@ -77,5 +81,5 @@
     el.innerHTML = html;
     if (key) { const next = el.querySelector('[data-key="' + CSS.escape(key) + '"]'); if (next) next.focus({ preventScroll: true }); }
   };
-  return { esc, money, startOfDay, addDays, daysBetween, iso, fromIso, short, long, plural, when, calendar, store, download, copy, draw };
+  return { flags, esc, money, startOfDay, addDays, daysBetween, iso, fromIso, short, long, plural, when, calendar, store, download, copy, draw };
 });
