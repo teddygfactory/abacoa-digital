@@ -15,6 +15,8 @@
     let on = false, now = -1, token = 0, playing = false, clean = false, busy = false, over = false, from = null;
 
     /* Fully visible, both on the page above the caption and inside any scrolling panel. */
+    /* Stops any sound that a step started. */
+    const hold = () => document.dispatchEvent(new Event('demohold'));
     const inView = el => {
       const r = el.getBoundingClientRect(); let top = 8, bottom = innerHeight - 8;
       const d = dock.getBoundingClientRect(); if (r.left < d.right && r.right > d.left) bottom = d.top - 8;
@@ -35,7 +37,7 @@
         return el;
       };
       return {
-        wait,
+        wait, live: !fast && !calm,
         async look(q) { const el = await reach(q); if (!el || fast) return; el.classList.add('spot'); await wait(1300); el.classList.remove('spot'); },
         async click(q, speed = 1) { const el = await reach(q, speed); if (!el) return; if (!fast) { arrow.classList.remove('tap'); void arrow.offsetWidth; arrow.classList.add('tap'); await wait(170 * speed); } el.click(); await wait(480 * speed); },
         async type(q, text) {
@@ -62,7 +64,7 @@
     };
     /* The last screen stays up, with what just happened and where to go from here. */
     const finish = async () => {
-      const id = ++token;
+      const id = ++token; hold();
       try { if (!clean) { begin(); for (const s of steps) await s.run(kit(id, true)); hush(); } } catch (e) { if (e === STOP) return; stop(); throw e; }
       over = clean = true; playing = busy = false; arrow.hidden = true; app.querySelectorAll('.spot').forEach(e => e.classList.remove('spot')); paint();
       part('.dock-count').textContent = 'That’s the demo'; part('h2').textContent = outro.title; part('.dock-body').textContent = outro.text; part('.dock-prop').innerHTML = '';
@@ -71,7 +73,7 @@
     };
     const showPhone = () => { if (app.classList.contains('phone')) app.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); };
     const go = async n => {
-      const id = ++token; over = false;
+      const id = ++token; over = false; hold();
       try {
         if (!on) { on = true; from = document.activeElement; Kit.flags.touring = true; dock.hidden = false; document.body.classList.add('touring'); showPhone(); }
         if (!clean || n !== now + 1) { begin(); for (let i = 0; i < n; i++) await steps[i].run(kit(id, true)); if (n) hush(); }
@@ -84,11 +86,11 @@
     };
     const stop = () => {
       if (!on) return;
-      token++; on = playing = clean = busy = over = false; now = -1; dock.hidden = arrow.hidden = true; document.body.classList.remove('touring'); document.body.style.removeProperty('--kx'); document.body.style.removeProperty('--ky'); document.documentElement.style.scrollPaddingBottom = '';
+      hold(); token++; on = playing = clean = busy = over = false; now = -1; dock.hidden = arrow.hidden = true; document.body.classList.remove('touring'); document.body.style.removeProperty('--kx'); document.body.style.removeProperty('--ky'); document.documentElement.style.scrollPaddingBottom = '';
       marks.forEach(m => { m.removeAttribute('aria-current'); m.removeAttribute('data-done'); });
       end(); Kit.flags.touring = false; if (relabel) relabel(); if (from && from.isConnected) from.focus({ preventScroll: true });
     };
-    const pause = () => { if (!on || !playing) return; playing = false; if (busy) { token++; clean = busy = false; } arrow.hidden = true; paint(); };
+    const pause = () => { if (!on || !playing) return; hold(); playing = false; if (busy) { token++; clean = busy = false; } arrow.hidden = true; paint(); };
     dock.addEventListener('click', e => {
       const k = e.target.dataset.do;
       if (k === 'close') stop();
