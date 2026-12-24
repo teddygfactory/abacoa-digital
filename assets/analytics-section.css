@@ -1,0 +1,12 @@
+/* The space the business map sits in. The map's own styles load with it. */
+.map-intro { max-width:760px; margin-bottom:38px; }
+.map-intro p { margin-top:18px; font:18px/1.7 var(--sans); color:var(--text-dim); }
+.map-wide { max-width:1440px; }
+.map-wait { padding:24px; color:var(--text-dim); }
+.map-more { display:flex; justify-content:flex-end; margin:18px 0 0; }
+#chatDock { transition:opacity .25s,visibility .25s; }
+.map-in-view #chatDock,.ab-lock #chatDock { opacity:0; visibility:hidden; }
+/* Holds the space so the page doesn't jump when the map arrives. */
+#analyticsDemo { min-height:1660px; }
+@media(max-width:1180px) { #analyticsDemo { min-height:2000px; } }
+@media(max-width:860px) { .map-wide { padding-inline:10px; } #analyticsDemo { min-height:3640px; } }

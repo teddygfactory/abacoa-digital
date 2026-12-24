@@ -2,7 +2,7 @@
   const byId = id => document.getElementById(id);
   const tabs = [...document.querySelectorAll('[data-story]')];
   const steps = [...document.querySelectorAll('[data-story-step]')];
-  if (!tabs.length || !byId('workspaceDemo') || !window.createWorkspaceDemo) return;
+  if (!tabs.length) return;
   const film = byId('elliotFilm');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const stories = {
@@ -69,7 +69,6 @@
     clearTimeout(timer); timer = 0; running = false;
     byId('storyPlay').innerHTML = '<span aria-hidden="true">▶</span> Play the workflow';
   }
-  const workspace = window.createWorkspaceDemo(byId('workspaceDemo'), { onScenario: setStory });
   function setStage(next, announce = true) {
     stage = Math.max(0, Math.min(3, next));
     steps.forEach((button, i) => {
@@ -77,7 +76,6 @@
       button.parentElement.classList.toggle('is-complete', i < stage);
     });
     if (announce) text('storyStatus', stories[current].steps[stage][0] + '. ' + stories[current].steps[stage][1]);
-    workspace.update(current, stories[current], stage);
   }
   function setStory(key) {
     if (!stories[key]) return;
@@ -111,9 +109,6 @@
     });
   }
   wireTabs(tabs, setStory, 'story');
-  byId('storyOpenRecord')?.addEventListener('click', () => {
-    stop(); setStage(3, false); workspace.show(current === 'appointments' ? 'calendar' : 'customers');
-  });
   steps.forEach(button => button.addEventListener('click', () => { stop(); setStage(Number(button.dataset.storyStep)); }));
   byId('storyPlay').hidden = false;
   byId('storyPlay').addEventListener('click', () => {
@@ -166,5 +161,5 @@
     if (link) { const target = byId(link.getAttribute('href').slice(1)); if (target?.classList.contains('service-detail')) target.open = true; }
   });
   setStory('home'); setStory(new URLSearchParams(location.search).get('story')); setSystem('crm');
-  workspace.show(new URLSearchParams(location.search).get('view')); revealService();
+  revealService();
 })();
