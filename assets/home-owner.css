@@ -1,0 +1,53 @@
+/* Homepage: a plain offer beside the interactive globe. */
+.hero-globe .hero-title { font-size:clamp(46px,5vw,76px); line-height:1.08; }
+.hero-globe .hero-sub { max-width:520px; }
+.hero-globe .hero-note { max-width:46ch; }
+
+.call-film { display:grid; grid-template-columns:1.35fr 1fr; gap:clamp(28px,4vw,60px); align-items:center; margin:16px 0 8px; }
+.call-film-copy h3 { font:400 clamp(26px,2.5vw,34px)/1.25 var(--serif); margin-bottom:14px; }
+.call-film-copy p { font:16px/1.75 var(--sans); color:var(--text-dim); margin-bottom:22px; }
+.call-film-copy .call-film-note { font-size:14px; margin:20px 0 0; }
+
+@media(max-width:1000px) { .call-film { grid-template-columns:1fr; } }
+@media(max-width:560px) { .hero-globe .hero-title { font-size:clamp(38px,11.4vw,54px); } }
+
+/* Clip cards: the whole card is one link. The clip plays on hover, focus or when centred on touch. */
+.clip-intro { max-width:56ch; margin:18px 0 0; font:17px/1.7 var(--sans); color:var(--text-dim); }
+.clip-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin:36px 0 32px; }
+.clip-card { display:flex; flex-direction:column; overflow:hidden; color:var(--text); text-decoration:none; background:var(--bg-elev,var(--bg)); border:1px solid var(--border); border-radius:12px; transition:border-color .2s ease; }
+.clip-card:hover, .clip-card:focus-visible { border-color:var(--gold); }
+.clip { position:relative; display:block; aspect-ratio:16/8.5; overflow:hidden; background:#0b0e13; }
+.clip img, .clip-video { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; object-position:50% 0; }
+.clip-video { opacity:0; transition:opacity .2s; }
+.clip-video.is-playing { opacity:1; }
+.clip-card-copy { display:flex; flex:1; flex-direction:column; padding:22px 24px 24px; }
+.clip-card h3 { margin:0 0 8px; font:500 20px/1.35 var(--sans); }
+.clip-card p { margin:0 0 18px; font:15px/1.7 var(--sans); color:var(--text-dim); }
+.clip-card-go { margin-top:auto; font:500 15px/1.4 var(--sans); color:var(--gold); }
+/* Preview only: numbers the clips still waiting for a final video (see clip-cards.js). */
+.show-clip-slots .clip[data-clip]::after { content:"Clip " attr(data-clip) " · stand-in"; position:absolute; right:10px; bottom:10px; padding:4px 10px; font:500 13px/1.4 var(--sans); color:#14110a; background:#e5bd4f; border-radius:4px; }
+
+@media(max-width:1000px) { .clip-grid { grid-template-columns:1fr 1fr; gap:20px; } }
+@media(max-width:640px) { .clip-grid { grid-template-columns:1fr; } }
+
+.free-check { display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px,6vw,90px); align-items:center; }
+.free-check p { margin:0 0 18px; font:17px/1.7 var(--sans); color:var(--text-dim); }
+@media(max-width:1000px) { .free-check { grid-template-columns:1fr; } }
+
+.trust-list { display:grid; grid-template-columns:repeat(3,1fr); gap:38px clamp(28px,4vw,60px); margin:44px 0 34px; }
+.trust-list dt { padding-top:18px; font:400 23px/1.3 var(--serif); border-top:2px solid var(--gold); }
+.trust-list dd { margin:12px 0 0; font:17px/1.7 var(--sans); color:var(--text-dim); }
+@media(max-width:1000px) { .trust-list { grid-template-columns:1fr 1fr; } }
+@media(max-width:640px) { .trust-list { grid-template-columns:1fr; gap:28px; } }
+/* Phones: service and industry cards become short rows, so the page stays quick to scroll. */
+@media(max-width:640px) {
+  .hero-grid { grid-template-columns:minmax(0,1fr); }
+  .clip-grid { gap:12px; }
+  .clip-card { flex-direction:row; }
+  .clip-card .clip { flex:0 0 32%; aspect-ratio:auto; }
+  .clip-card .clip img, .clip-card .clip video { height:100%; object-fit:cover; }
+  .clip-card-copy { padding:16px 18px; }
+  .clip-card h3 { margin-bottom:4px; font-size:18px; }
+  .clip-card p { margin-bottom:10px; line-height:1.5; }
+}
+@media(max-width:360px) { .hero-actions .btn { width:100%; padding-inline:16px; white-space:normal; } }

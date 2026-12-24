@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://abacoadigital.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Abacoa Digital. AI systems that work. For businesses that ship.">
+<meta property="og:image:alt" content="Abacoa Digital. You do the work. We connect the rest.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Contact the team | Abacoa Digital">
 <meta name="twitter:description" content="Tell the Abacoa Digital team about your website, app, AI assistant or workflow. Based in Jupiter, Florida. We aim to reply within two business days.">
@@ -73,7 +73,7 @@
         <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
         <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
       </button>
-<a href="tel:+15615897339" class="btn btn-primary nav-cta">Call Elliot</a>
+<a href="tel:+15615897339" class="btn btn-primary nav-cta">Try our AI receptionist</a>
     </div>
   </div>
 </nav>
@@ -86,7 +86,7 @@
       <p class="contact-reply">The Abacoa Digital team aims to reply within two business days with a useful next step.</p>
       <div class="contact-direct">
         <div><h2>Email the team</h2><a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com <span aria-hidden="true">&nearr;</span></a></div>
-        <div><h2>Talk it through with Elliot</h2><a href="tel:+15615897339">(561) 589-7339 <span aria-hidden="true">&nearr;</span></a><p>Our AI receptionist can capture your inquiry.</p></div>
+        <div><h2>Talk it through with Elliot</h2><a href="tel:+15615897339">(561) 589-7339 <span aria-hidden="true">&nearr;</span></a><p>Our AI receptionist can take down your inquiry. Calls are turned into text, and our phone provider may keep audio.</p></div>
       </div>
       <p class="contact-location">Based in Jupiter, Florida.<br>Building with businesses everywhere.</p>
     </header>
@@ -109,6 +109,25 @@
         <div class="field">
           <label for="phone">Phone <span class="optional">Optional</span></label>
           <input id="phone" name="phone" type="tel" placeholder="Your callback number" autocomplete="tel" maxlength="80">
+        </div>
+        <div id="lookFields" hidden>
+          <div class="field-row">
+            <div class="field">
+              <label for="business">Business name</label>
+              <input id="business" name="business" type="text" autocomplete="organization" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="town">Town</label>
+              <input id="town" name="town" type="text" autocomplete="address-level2" maxlength="120">
+            </div>
+          </div>
+          <div class="field">
+            <label for="site">Website <span class="optional">Optional</span></label>
+            <input id="site" name="site" type="text" inputmode="url" placeholder="yourcompany.com" maxlength="400">
+          </div>
+          <div class="field">
+            <label class="contact-choice"><input type="checkbox" id="ringOk"><span>It’s okay to ring my business line once as a test</span></label>
+          </div>
         </div>
         <fieldset class="field contact-interests">
           <legend>What can we help with? <span class="optional">Choose any that fit</span></legend>
@@ -147,7 +166,7 @@
 </main>
 <footer class="footer">
   <div class="container footer-inner">
-    <div class="logo" aria-label="Abacoa Digital">
+    <a href="/" class="logo" aria-label="Abacoa Digital home">
       <span class="logo-mark" aria-hidden="true">
         <svg viewbox="0 0 40 40" fill="none">
           <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
@@ -158,7 +177,7 @@
         </svg>
       </span>
       <span class="logo-text">Abacoa <span>Digital</span></span>
-    </div>
+    </a>
     <div class="footer-meta">
       <span>© 2026 Abacoa Digital</span>
       <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>
@@ -215,11 +234,26 @@
 
   // Single-step submit controller
   const form = document.getElementById('contactForm');
-  const topicNotes = {feedback:'Feedback on my experience with Mike / Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n'};
+  const topicNotes = {feedback:'Feedback on my experience with Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n', briar:'Please tell me when Briar is ready.\n',
+    polish:'Please tell me when Polish is ready.\n', bramble:'Please tell me when Bramble is ready.\n'};
   const note = topicNotes[new URLSearchParams(location.search).get('topic')];
   const detailsField = document.getElementById('details');
   if (note && !detailsField.value) detailsField.value = note;
+  // Links from the services page arrive with the matching choice already ticked.
+  const interests = {
+    website: ['Website or landing page', 'I am interested in a website.'], design: ['Website or landing page', 'I am interested in web design.'],
+    portal: ['Web or mobile app', 'I am interested in a customer portal.'], mobile: ['Web or mobile app', 'I am interested in a mobile app.'],
+    identity: ['Brand / SEO / digital presence', 'I am interested in brand identity.'], positioning: ['Brand / SEO / digital presence', 'I am interested in positioning and messaging.'],
+    support: ['Something else', 'I would like to ask about ongoing support.']
+  };
+  const interest = interests[new URLSearchParams(location.search).get('interest')];
+  if (interest) {
+    const choice = [...document.querySelectorAll('input[name="mainfix"]')].find(input => input.value === interest[0]);
+    if (choice) choice.checked = true;
+    if (!detailsField.value) detailsField.value = interest[1] + '\n';
+  }
   const topicCopy = {
+    'fresh-eyes': ['See what customers see.', 'Tell us your business name and town. We will look you up the way a new customer would, then email you one page with the first thing we would fix and what it would cost. It is free, with nothing to sign up for.', 'Where should we look?'],
     support: ['How can we help?', 'Tell us which project or system needs attention, what changed and how it affects your team.', 'Get help with your project.'],
     feedback: ['Your experience matters.', 'Share what was useful, what could improve and what changed for your business.', 'Share your feedback.'],
     partnership: ["Let's work together.", 'Tell us about your business and where our software, AI or workflow expertise could complement your work.', 'Explore a partnership.']
@@ -229,6 +263,19 @@
     document.getElementById('contactTitle').textContent = topic[0];
     document.getElementById('contactIntro').textContent = topic[1];
     document.getElementById('formTitle').textContent = topic[2];
+  }
+  // The free look asks four short questions in place of the service list.
+  const isLook = new URLSearchParams(location.search).get('topic') === 'fresh-eyes';
+  if (isLook) {
+    document.getElementById('lookFields').hidden = false;
+    document.querySelector('.contact-interests').hidden = true;
+    document.getElementById('btnSubmitLabel').textContent = 'Send me my page';
+    detailsField.placeholder = 'Anything you already know is bothering customers?';
+  }
+  function lookNote() {
+    const value = id => document.getElementById(id).value.trim() || 'not given';
+    return ['Free look requested', `Business: ${value('business')}`, `Town: ${value('town')}`, `Website: ${value('site')}`,
+      `Okay to ring once as a test: ${document.getElementById('ringOk').checked ? 'yes' : 'no'}`].join('\n');
   }
   const actions = document.getElementById('actions');
   const success = document.getElementById('success');
@@ -281,13 +328,13 @@
     return {
       name:     document.getElementById('name').value.trim(),
       email:    document.getElementById('email').value.trim(),
-      company:  '',
+      company:  isLook ? document.getElementById('business').value.trim() : '',
       role:     '',
       phone:    document.getElementById('phone').value.trim(),
       services: mainfix,
       budget:   '',
       timeline: '',
-      details:  document.getElementById('details').value.trim(),
+      details:  [isLook ? lookNote() : '', document.getElementById('details').value.trim()].filter(Boolean).join('\n\n'),
       website:  '',
       referral: '',
     };

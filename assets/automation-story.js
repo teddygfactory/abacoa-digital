@@ -55,6 +55,7 @@
   }
   function resumeScroll() { manual=false; schedule(); }
   steps.forEach((step,i) => step.querySelector('button').addEventListener('click',() => select(i,true)));
+  trail.forEach((node,i) => node.querySelector('button').addEventListener('click',() => select(i,true)));
   previous.addEventListener('click',() => select(current-1,true));
   next.addEventListener('click',() => select(current+1,true));
   window.addEventListener('scroll',schedule,{passive:true});

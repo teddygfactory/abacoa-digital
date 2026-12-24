@@ -116,7 +116,7 @@
     ctx.save(); ctx.translate(x,y); ctx.rotate(rotation);
     // Nested instrument rings: engraved outer marks, segmented rotor, luminous inner rail.
     for (let ring = 0; ring < 3; ring++) {
-      const r = radius - ring * 16;
+      const r = Math.max(0,radius - ring * 16);
       ctx.strokeStyle = machineInk(.15 + charge * .12,ring === 1);
       ctx.lineWidth = ring === 1 ? 5 : .8;
       ctx.setLineDash(ring === 1 ? [r * .24, r * .065] : []);
@@ -135,7 +135,7 @@
     ctx.rotate(-rotation * 2.4);
     for (let i = 0; i < 3; i++) {
       const angle = i * Math.PI * 2 / 3;
-      ctx.beginPath(); ctx.arc(0,0,radius - 32,angle,angle + .48);
+      ctx.beginPath(); ctx.arc(0,0,Math.max(0,radius - 32),angle,angle + .48);
       ctx.strokeStyle = machineInk(.42 + charge * .35); ctx.lineWidth = 2;
       ctx.shadowColor = machineInk(.55); ctx.shadowBlur = 9; ctx.stroke(); ctx.shadowBlur = 0;
       const tip = angle + .48;
