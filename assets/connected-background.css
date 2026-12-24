@@ -16,7 +16,7 @@ main > .launch-offer, main > .automation-story, main > .process, main > .explore
 main > .agent-contact, main > .studio-contact { background:linear-gradient(100deg,color-mix(in srgb,var(--bg) 55%,transparent),transparent); }
 .footer { background:color-mix(in srgb,var(--bg) 76%,transparent); }
 /* The software and forms stay on opaque surfaces; only their surroundings move. */
-.brain-detail, .service-detail, .workspace-library, .pricing-library > summary { box-shadow:0 15px 44px #00000012; }
+.service-detail, .workspace-library, .pricing-library > summary { box-shadow:0 15px 44px #00000012; }
 .hero-rail { background:linear-gradient(90deg,transparent,rgba(var(--field-amber),.045),transparent); }
 /* A small branch connects the active content section to the page-wide network. */
 .section-network-anchor { position:absolute; top:max(20px,calc(var(--section-y) - 22px)); left:0; width:clamp(23px,5.3vw,85px); height:1px; pointer-events:none; background:linear-gradient(90deg,transparent,var(--gold)); opacity:.16; transition:opacity .65s; }

@@ -45,6 +45,7 @@
 </script>
 <!-- End Meta Pixel Code -->
 <link href="obsidian.css" rel="stylesheet">
+<link href="assets/workspace-demo.css" rel="stylesheet">
 <link href="assets/business-stories.css?v=documentary-20261014-2" rel="stylesheet">
 <link href="assets/owner-paths.css" rel="stylesheet">
 <link href="assets/studio-experience.css?v=people-static-20261015" rel="stylesheet">
@@ -156,30 +157,9 @@
   </div>
 </section><section id="owner-dashboard" class="owner-section">
   <div class="container">
-    <div class="story-heading owner-screen-heading">
-      <div><span class="section-num">The owner's side of the story</span><h2 class="section-title">The details.<br><em>Already together.</em></h2><p>The call, the customer record and the next step, connected in one workspace. Your team gets the context. You decide how to help.</p></div>
-      <figure class="owner-system-scene">
-        <a href="assets/abacoa-workflow-overview.svg" target="_blank" rel="noopener" aria-label="Enlarge the sample Abacoa Digital dashboard and workflow"><img src="assets/abacoa-workflow-overview.svg" width="1040" height="700" loading="lazy" alt="Abacoa Digital dashboard: an incoming call becomes an AI intake, Maya's urgent AC lead and 3 PM appointment, with a brief ready for the owner to review and assign."></a>
-        <figcaption><span>Sample data · Select image to enlarge</span><a href="#deskPanel" data-story-link="home">Explore the customer record <span aria-hidden="true">↗</span></a></figcaption>
-      </figure>
-    </div>
-    <div class="owner-console">
-      <div class="owner-toolbar"><div class="owner-brand"><span aria-hidden="true">a.</span><div>Abacoa <strong>Workspace</strong><small id="deskBusiness">Home services · Example workspace</small></div></div><div class="owner-toolbar-actions"><label><span class="sr-only">Choose a business example</span><select id="deskScenario"><option value="home">Home services</option><option value="appointments">Appointments</option><option value="professional">Professional services</option></select></label><span class="demo-pill">Interactive demo</span></div></div>
-      <div class="owner-layout">
-        <div class="owner-sidebar" role="tablist" aria-label="Workspace views" aria-orientation="vertical">
-          <button id="deskTabLeads" type="button" role="tab" aria-controls="deskPanel" aria-selected="true" data-desk-view="leads"><span aria-hidden="true">↳</span>Leads <small>1</small></button>
-          <button id="deskTabCalendar" type="button" role="tab" aria-controls="deskPanel" aria-selected="false" tabindex="-1" data-desk-view="calendar"><span aria-hidden="true">▦</span>Calendar</button>
-          <button id="deskTabConversations" type="button" role="tab" aria-controls="deskPanel" aria-selected="false" tabindex="-1" data-desk-view="conversations"><span aria-hidden="true">☷</span>Conversations</button>
-          <button id="deskTabTeam" type="button" role="tab" aria-controls="deskPanel" aria-selected="false" tabindex="-1" data-desk-view="team"><span aria-hidden="true">↗</span>Team</button>
-        </div>
-        <div id="deskPanel" class="owner-main" role="tabpanel" aria-labelledby="deskTabLeads" tabindex="0">
-          <div class="desk-heading"><div><span id="deskEyebrow">Customer overview</span><h3 id="deskTitle">One call. The full picture.</h3></div><span id="deskStage" class="desk-stage">Ready for the team</span></div>
-          <div id="deskContent"></div>
-          <noscript><p class="desk-fallback">Maya's urgent AC request is recorded, her 3 PM appointment is confirmed, and Elliot's brief is ready for the owner. Enable JavaScript to explore the workspace views.</p></noscript>
-        </div>
-      </div>
-      <div class="owner-footer"><span>Sample customer data</span><a href="/#contact" data-agent-topic="operations">Talk about your own workspace <span aria-hidden="true">↗</span></a></div>
-    </div>
+    <div class="ws-intro"><span class="section-num">The Abacoa workspace</span><h2 class="section-title">Your whole day.<br><em>On one screen.</em></h2><p>Calls, customers, the calendar and your team, together. Try it: approve a job, open a customer, or decide what the assistant may do.</p></div>
+    <div class="ws" id="workspaceDemo"><noscript><p class="desk-fallback">Turn on JavaScript to try the workspace.</p></noscript></div>
+    <p class="ws-more"><a class="text-action" href="/#contact" data-agent-topic="operations">Talk about your own workspace <span aria-hidden="true">↗</span></a></p>
     <details class="workflow-trial"><summary>Explore a business intake example <span aria-hidden="true">↗</span></summary><p class="workflow-trial-intro">In this separate example, a business asks Abacoa for help. Change the inquiry to see how its assessment and suggested reply change.</p>
     <div class="workflow-console">
       <div class="workflow-toolbar"><span class="workflow-label"><span class="workflow-dot" aria-hidden="true"></span>Intake → assessment → reply</span><span class="workflow-disclosure">Interactive simulation · sample rules</span></div>
@@ -412,5 +392,5 @@ Timeline: within 2 weeks</textarea>
   }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
   document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => io.observe(el));
 </script>
-<script src="assets/neural-renderer.js" defer></script><script src="obsidian.js" defer></script><script src="assets/owner-paths.js" defer></script><script src="assets/launch-focus.js" defer></script><script src="assets/connected-background.js" defer></script><script src="assets/page-navigation.js" defer></script><script src="workflow-engine.js" defer></script><script src="workflow-demo.js" defer></script><script src="assets/business-stories.js" defer></script><script src="assets/studio-experience.js" defer></script><script src="assets/automation-story.js" defer></script></body>
+<script src="obsidian.js" defer></script><script src="assets/owner-paths.js" defer></script><script src="assets/launch-focus.js" defer></script><script src="assets/connected-background.js" defer></script><script src="assets/page-navigation.js" defer></script><script src="workflow-engine.js" defer></script><script src="workflow-demo.js" defer></script><script src="assets/workspace-demo.js" defer></script><script src="assets/business-stories.js" defer></script><script src="assets/studio-experience.js" defer></script><script src="assets/automation-story.js" defer></script></body>
 </html>

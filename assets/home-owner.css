@@ -17,13 +17,15 @@
 .clip-card { display:flex; flex-direction:column; overflow:hidden; color:var(--text); text-decoration:none; background:var(--bg-elev,var(--bg)); border:1px solid var(--border); border-radius:12px; transition:border-color .2s ease; }
 .clip-card:hover, .clip-card:focus-visible { border-color:var(--gold); }
 .clip { position:relative; display:block; aspect-ratio:16/8.5; overflow:hidden; background:#0b0e13; }
-.clip-video { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 0; }
+.clip img, .clip-video { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; object-position:50% 0; }
+.clip-video { opacity:0; transition:opacity .2s; }
+.clip-video.is-playing { opacity:1; }
 .clip-card-copy { display:flex; flex:1; flex-direction:column; padding:22px 24px 24px; }
 .clip-card h3 { margin:0 0 8px; font:500 20px/1.35 var(--sans); }
 .clip-card p { margin:0 0 18px; font:15px/1.7 var(--sans); color:var(--text-dim); }
 .clip-card-go { margin-top:auto; font:500 15px/1.4 var(--sans); color:var(--gold); }
 /* Preview only: numbers the clips still waiting for a final video (see clip-cards.js). */
-.show-clip-slots .clip::after { content:"Clip " attr(data-clip) " · stand-in"; position:absolute; right:10px; bottom:10px; padding:4px 10px; font:500 13px/1.4 var(--sans); color:#14110a; background:#e5bd4f; border-radius:4px; }
+.show-clip-slots .clip[data-clip]::after { content:"Clip " attr(data-clip) " · stand-in"; position:absolute; right:10px; bottom:10px; padding:4px 10px; font:500 13px/1.4 var(--sans); color:#14110a; background:#e5bd4f; border-radius:4px; }
 
 @media(max-width:1000px) { .clip-grid { grid-template-columns:1fr 1fr; gap:20px; } }
 @media(max-width:640px) { .clip-grid { grid-template-columns:1fr; } }
@@ -31,3 +33,9 @@
 .free-check { display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px,6vw,90px); align-items:center; }
 .free-check p { margin:0 0 18px; font:17px/1.7 var(--sans); color:var(--text-dim); }
 @media(max-width:1000px) { .free-check { grid-template-columns:1fr; } }
+
+.trust-list { display:grid; grid-template-columns:repeat(3,1fr); gap:38px clamp(28px,4vw,60px); margin:44px 0 34px; }
+.trust-list dt { padding-top:18px; font:400 23px/1.3 var(--serif); border-top:2px solid var(--gold); }
+.trust-list dd { margin:12px 0 0; font:17px/1.7 var(--sans); color:var(--text-dim); }
+@media(max-width:1000px) { .trust-list { grid-template-columns:1fr 1fr; } }
+@media(max-width:640px) { .trust-list { grid-template-columns:1fr; gap:28px; } }

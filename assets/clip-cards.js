@@ -9,8 +9,25 @@
   if (!/^(www\.)?abacoadigital\.com$|^abacoa-digital\.vercel\.app$/.test(location.hostname)) root.classList.add('show-clip-slots');
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const still = () => reduced.matches || root.classList.contains('motion-paused');
+  const still = () => saver || reduced.matches || root.classList.contains('motion-paused');
+  const saver = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '');
   let active = null;
+
+  // Nothing loads with the page. Once it has settled, clips near the screen are fetched so they start at once.
+  function fetchNearby() {
+    if (saver || reduced.matches) return;
+    const near = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      near.unobserve(entry.target);
+      entry.target.querySelector('video').preload = 'auto';
+    }), { rootMargin: '300px 0px' });
+    cards.forEach(card => near.observe(card));
+  }
+  if (document.readyState === 'complete') fetchNearby(); else addEventListener('load', fetchNearby, { once: true });
+  cards.forEach(card => {
+    const video = card.querySelector('video');
+    video.addEventListener('playing', () => video.classList.add('is-playing'));
+  });
 
   function activate(card) {
     if (active === card) return;
