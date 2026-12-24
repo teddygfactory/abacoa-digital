@@ -147,7 +147,7 @@
 </main>
 <footer class="footer">
   <div class="container footer-inner">
-    <div class="logo" aria-label="Abacoa Digital">
+    <a href="/" class="logo" aria-label="Abacoa Digital home">
       <span class="logo-mark" aria-hidden="true">
         <svg viewbox="0 0 40 40" fill="none">
           <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
@@ -158,7 +158,7 @@
         </svg>
       </span>
       <span class="logo-text">Abacoa <span>Digital</span></span>
-    </div>
+    </a>
     <div class="footer-meta">
       <span>© 2026 Abacoa Digital</span>
       <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>
@@ -215,10 +215,23 @@
 
   // Single-step submit controller
   const form = document.getElementById('contactForm');
-  const topicNotes = {feedback:'Feedback on my experience with Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n'};
+  const topicNotes = {feedback:'Feedback on my experience with Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n', briar:'Please tell me when Briar is ready.\n', bramble:'Please tell me when Bramble is ready.\n'};
   const note = topicNotes[new URLSearchParams(location.search).get('topic')];
   const detailsField = document.getElementById('details');
   if (note && !detailsField.value) detailsField.value = note;
+  // Links from the services page arrive with the matching choice already ticked.
+  const interests = {
+    website: ['Website or landing page', 'I am interested in a website.'], design: ['Website or landing page', 'I am interested in web design.'],
+    portal: ['Web or mobile app', 'I am interested in a customer portal.'], mobile: ['Web or mobile app', 'I am interested in a mobile app.'],
+    identity: ['Brand / SEO / digital presence', 'I am interested in brand identity.'], positioning: ['Brand / SEO / digital presence', 'I am interested in positioning and messaging.'],
+    support: ['Something else', 'I would like to ask about ongoing support.']
+  };
+  const interest = interests[new URLSearchParams(location.search).get('interest')];
+  if (interest) {
+    const choice = [...document.querySelectorAll('input[name="mainfix"]')].find(input => input.value === interest[0]);
+    if (choice) choice.checked = true;
+    if (!detailsField.value) detailsField.value = interest[1] + '\n';
+  }
   const topicCopy = {
     support: ['How can we help?', 'Tell us which project or system needs attention, what changed and how it affects your team.', 'Get help with your project.'],
     feedback: ['Your experience matters.', 'Share what was useful, what could improve and what changed for your business.', 'Share your feedback.'],

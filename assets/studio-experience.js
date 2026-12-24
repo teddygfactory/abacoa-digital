@@ -52,6 +52,7 @@
     if (announce) byId('workspaceStatus').textContent = data.title + ' ' + data.copy;
   }
   function motionPaused() { return reduced.matches || document.documentElement.classList.contains('motion-paused'); }
+  trail.forEach((item, index) => item.addEventListener('click', () => { stop(); select(index, true); }));
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => { stop(); select(index, true); });
     tab.addEventListener('keydown', event => {
@@ -89,7 +90,9 @@
   document.addEventListener('abacoa-conversation-open', stop);
   byId('elliotFilm')?.addEventListener('play', stop);
   window.addEventListener('pagehide', stop);
-  select(0);
+  // Links from other pages can open a specific tool, such as ?tool=reports.
+  const asked = tabs.findIndex(tab => tab.dataset.workspace === new URLSearchParams(location.search).get('tool'));
+  select(Math.max(0, asked));
 })();
 
 (() => {
