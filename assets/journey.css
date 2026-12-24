@@ -133,7 +133,6 @@
 .call-does li { padding:9px 0 9px 30px; font:16px/1.5 var(--sans); position:relative; }
 .call-does li::before { content:'✓'; position:absolute; left:0; color:var(--gold); }
 
-.price-draft { width:fit-content; margin:20px 0 0; padding:6px 14px; font:500 15px/1.4 var(--sans); color:#14110a; background:#e5bd4f; border-radius:6px; }
 .price-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:30px; }
 .price-grid article { padding:28px 28px 14px; background:var(--surface); border:1px solid var(--border); border-radius:16px; }
 .price-grid .is-main { border-color:var(--gold); }
