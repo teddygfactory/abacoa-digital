@@ -10,3 +10,20 @@
 
 @media(max-width:1000px) { .call-film { grid-template-columns:1fr; } }
 @media(max-width:560px) { .hero-globe .hero-title { font-size:clamp(38px,11.4vw,54px); } }
+
+/* Clip cards: the whole card is one link. The clip plays on hover, focus or when centred on touch. */
+.clip-intro { max-width:56ch; margin:18px 0 0; font:17px/1.7 var(--sans); color:var(--text-dim); }
+.clip-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin:36px 0 32px; }
+.clip-card { display:flex; flex-direction:column; overflow:hidden; color:var(--text); text-decoration:none; background:var(--bg-elev,var(--bg)); border:1px solid var(--border); border-radius:12px; transition:border-color .2s ease; }
+.clip-card:hover, .clip-card:focus-visible { border-color:var(--gold); }
+.clip { position:relative; display:block; aspect-ratio:16/8.5; overflow:hidden; background:#0b0e13; }
+.clip-video { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 0; }
+.clip-card-copy { display:flex; flex:1; flex-direction:column; padding:22px 24px 24px; }
+.clip-card h3 { margin:0 0 8px; font:500 20px/1.35 var(--sans); }
+.clip-card p { margin:0 0 18px; font:15px/1.7 var(--sans); color:var(--text-dim); }
+.clip-card-go { margin-top:auto; font:500 15px/1.4 var(--sans); color:var(--gold); }
+/* Preview only: numbers the clips still waiting for a final video (see clip-cards.js). */
+.show-clip-slots .clip::after { content:"Clip " attr(data-clip) " · stand-in"; position:absolute; right:10px; bottom:10px; padding:4px 10px; font:500 13px/1.4 var(--sans); color:#14110a; background:#e5bd4f; border-radius:4px; }
+
+@media(max-width:1000px) { .clip-grid { grid-template-columns:1fr 1fr; gap:20px; } }
+@media(max-width:640px) { .clip-grid { grid-template-columns:1fr; } }

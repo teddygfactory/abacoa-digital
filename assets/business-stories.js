@@ -211,5 +211,5 @@
     const link = event.target.closest?.('a[href^="#service-"]');
     if (link) { const target = byId(link.getAttribute('href').slice(1)); if (target?.classList.contains('service-detail')) target.open = true; }
   });
-  setStory('home'); setSystem('crm'); revealService();
+  setStory('home'); setStory(new URLSearchParams(location.search).get('story')); setSystem('crm'); revealService();
 })();
