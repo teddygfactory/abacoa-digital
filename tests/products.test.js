@@ -1,0 +1,70 @@
+const test = require('node:test'), assert = require('node:assert/strict');
+const Kit = require('../assets/products/common.js'), B = require('../assets/products/briar-logic.js');
+const M = require('../assets/products/bramble-logic.js'), P = require('../assets/products/polish-logic.js');
+const S = require('../assets/products/samples.js');
+const D = (y, m, d) => new Date(y, m - 1, d);
+
+test('due dates: today counts, months roll over, the 31st falls back', () => {
+  assert.equal(Kit.iso(B.nextDue(24, D(2026, 12, 24))), '2026-12-24');
+  assert.equal(Kit.iso(B.nextDue(5, D(2026, 12, 24))), '2027-01-05');
+  assert.equal(Kit.iso(B.nextDue(31, D(2027, 2, 3))), '2027-02-28');
+  assert.equal(Kit.iso(B.nextDue(31, D(2028, 2, 3))), '2028-02-29');
+  assert.equal(Kit.daysBetween(D(2027, 3, 13), D(2027, 3, 15)), 2);
+  assert.match(B.rule(31), /BYMONTHDAY=28,29,30,31;BYSETPOS=-1/);
+});
+test('payoff matches the closed-form loan formula', () => {
+  const card = { id: 'a', name: 'A', balance: 1000, apr: 24, min: 50, limit: 2000 };
+  const r = B.payoff([card], 0, 'rate', true);
+  assert.equal(r.months, Math.ceil(-Math.log(1 - 1000 * 0.02 / 50) / Math.log(1.02)));
+  assert.equal(B.payoff([{ ...card, min: 20 }], 0, 'rate', true).months, null);
+  assert.equal(B.payoff([{ ...card, apr: 0 }], 0, 'rate', true).months, 20);
+  assert.equal(B.payoff([{ ...card, apr: 0 }], 0, 'rate', true).interest, 0);
+});
+test('paying extra never costs more, and highest rate first is never dearer', () => {
+  for (const extra of [0, 25, 100, 400]) {
+    const a = B.plan(S.cards, extra, 'rate'), b = B.plan(S.cards, extra, 'small');
+    assert.ok(a.plan.interest <= a.minimum.interest); assert.ok(a.plan.interest <= b.plan.interest + 0.05);
+  }
+});
+test('calendar file is well formed', () => {
+  const f = Kit.calendar([{ id: 'x', date: D(2027, 1, 5), title: 'Pay Harbor; minimum $25, or more', rule: 'FREQ=MONTHLY;BYMONTHDAY=5', alarmDays: 3, note: 'é'.repeat(90) }]);
+  assert.match(f, /SUMMARY:Pay Harbor\\; minimum \$25\\, or more\r\n/); assert.match(f, /TRIGGER:-P3D/);
+  f.split('\r\n').forEach(l => assert.ok(Buffer.byteLength(l) <= 75));
+});
+test('payment check: one banned method stops, clean answers never read as safe', () => {
+  const good = { method: 'no', seen: 'yes', owner: 'yes', away: 'no', price: 'no', rush: 'no', duplicate: 'no', lease: 'yes' };
+  assert.equal(M.check(good).level, 'clear'); assert.equal(M.check({ ...good, method: 'yes' }).level, 'stop');
+  assert.equal(M.check({ ...good, seen: 'no' }).level, 'pause'); assert.equal(M.check({ ...good, seen: 'unsure' }).level, 'pause');
+  assert.equal(M.check({ ...good, seen: '' }).level, 'open');
+});
+const val = (t, id) => t.find(x => x.id === id).value;
+test('lease reader: sample', () => {
+  const t = M.readLease(S.lease.replace('{start}', 'February 1, 2027').replace('{end}', 'January 31, 2028'));
+  assert.equal(val(t, 'rent'), '$1,850'); assert.equal(val(t, 'deposit'), '$2,100'); assert.equal(val(t, 'late'), '$75');
+  assert.equal(val(t, 'notice'), '60 days'); assert.equal(val(t, 'entry'), '24 hours'); assert.equal(val(t, 'early'), null);
+  assert.equal(val(t, 'term'), 'February 1, 2027 to January 31, 2028');
+  assert.match(t.find(x => x.id === 'utilities').quote, /electricity and internet/);
+  assert.equal(M.compare(t, S.move).find(x => x.id === 'deposit').same, false);
+});
+test('lease reader: differently worded lease', () => {
+  const t = M.readLease(`This Agreement shall commence on 03/01/2027 and shall terminate on 02/29/2028. The Resident shall pay rent in the amount of $2,325 per month on or before the 1st. If payment is not received by the 4th at 5 p.m. a late charge equal to 5% of the rent will be assessed. Resident has deposited $1,500 as a security deposit. Management may enter the apartment after giving 12 hours notice. No pets are permitted. Resident may terminate this lease early by paying an early termination fee of two months' rent.`);
+  assert.equal(val(t, 'rent'), '$2,325'); assert.equal(val(t, 'deposit'), '$1,500'); assert.equal(val(t, 'late'), '5%');
+  assert.equal(val(t, 'entry'), '12 hours'); assert.equal(val(t, 'pets'), 'Not allowed'); assert.match(val(t, 'early'), /two months/);
+  assert.equal(val(t, 'notice'), null); assert.equal(val(t, 'term'), '03/01/2027 to 02/29/2028'); assert.equal(val(t, 'insurance'), null);
+});
+test('numbers', () => {
+  assert.deepEqual(P.numbers('five hundred copies'), ['500']); assert.deepEqual(P.numbers('$2,400 and 2.4k'), ['2400']);
+  assert.deepEqual(P.numbers('twenty four boxes at 7:30'), ['7:30', '24']); assert.deepEqual(P.numbers('one thing'), []);
+  assert.deepEqual(P.numbers('two thousand three hundred fifty'), ['2350']);
+});
+const run = (n, t) => P.check(n, t).notes.map(x => x.status + ':' + x.flags.map(f => f.id).join('+'));
+test('Polish: sample meeting', () => {
+  const r = P.check(S.notes, S.transcript);
+  assert.deepEqual(r.notes.map(x => x.flags.map(f => f.id).join('+')), ['hedge', '', 'number+owner', 'question', '', 'missing']);
+  assert.deepEqual(r.missed.map(x => x.time), ['02:07', '02:40']);
+});
+test('Polish: reads a .vtt file', () => {
+  const r = P.parseTranscript('WEBVTT\n\n1\n00:00:04.000 --> 00:00:07.000\n<v Ana Ruiz>I will send the quote.</v>\n\n2\n00:01:08.000 --> 00:01:09.000\nBen: Thanks.');
+  assert.deepEqual(r.map(x => [x.speaker, x.time]), [['Ana Ruiz', '00:04'], ['Ben', '01:08']]);
+});
+module.exports = { run };
