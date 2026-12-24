@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Start your project — Abacoa Digital</title>
-<meta name="description" content="Choose a plan and request a scoping consultation. Nothing is charged until we've scoped it together." />
+<meta name="description" content="Get on the list for the Abacoa Digital AI receptionist. Joining is free and nothing is charged." />
 <meta name="robots" content="noindex" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -664,7 +664,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
       <span class="dot"></span>
       <span>AI receptionist · Coming soon</span>
     </div>
-    <h1 class="page-title">Start your <em>project.</em></h1>
+    <h1 class="page-title">Get on <em>the list.</em></h1>
     <p class="page-sub">
       Our AI receptionist is coming soon. Tell us about your business and what you want handled, and we'll tell you when it's ready. Nothing is charged for asking.
     </p>
@@ -677,16 +677,16 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
     <div class="plan-summary" id="planSummary">
       <div class="ps-top">
         <div>
-          <div class="ps-eyebrow">Ask about the receptionist</div>
+          <div class="ps-eyebrow">The waiting list</div>
           <div class="ps-name" id="psName">AI receptionist</div>
         </div>
         <div class="ps-price">
-          <span class="ps-amt" id="psAmt">Coming soon</span>
-          <div class="ps-setup" id="psSetup">Ask us</div>
+          <span class="ps-amt" id="psAmt">$299</span><span class="ps-per">/ mo</span>
+          <div class="ps-setup" id="psSetup">+ setup $750</div>
         </div>
       </div>
       <ul class="ps-features" id="psFeatures"></ul>
-      <p id="psScope" class="step-desc" style="margin-top:18px">We're finishing our checks before we open it to customers. The price and limits are agreed in writing before any work starts.</p>
+      <p id="psScope" class="step-desc" style="margin-top:18px">Joining the list costs nothing and doesn't commit you to anything. The price and limits are agreed in writing before any work starts.</p>
       <p class="step-desc">Looking for help with a website, app or another workflow? <a href="/contact">Tell us what you want to build</a>.</p>
     </div>
 
@@ -696,7 +696,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
 
         <div class="step active">
           <h2>Tell us about your <em>business.</em></h2>
-          <p class="step-desc">A few details so the consultation is useful from minute one. We'll confirm the plan and scope together — nothing is charged yet.</p>
+          <p class="step-desc">A few details so we know what your calls are like. Nothing is charged.</p>
 
           <div class="field-row">
             <div class="field">
@@ -762,13 +762,13 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
 
         <p class="reassure">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-          <span><strong>This requests a quick setup consultation — nothing is charged until we've scoped it together.</strong></span>
+          <span><strong>This adds you to the waiting list. Nothing is charged.</strong></span>
         </p>
 
         <!-- Action bar -->
         <div class="actions" id="actions" style="justify-content:flex-end;">
           <button type="button" class="btn btn-primary" id="btnSubmit">
-            <span id="btnSubmitLabel">Request my consultation</span>
+            <span id="btnSubmitLabel">Get on the list</span>
             <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </button>
         </div>
@@ -785,7 +785,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
         </div>
         <h2>Request received. <em>Talk soon.</em></h2>
         <p>
-          Your plan and details are with us. We aim to reply within two business days to arrange your scoping consultation — nothing is charged until we've scoped it together.
+          You’re on the list. We aim to reply within two business days, and nothing is charged.
         </p>
         <p style="margin-bottom: 36px;">
           If anything is urgent, you can reach us directly at <a href="mailto:hello@abacoadigital.com" style="color: var(--gold);">hello@abacoadigital.com</a>.
@@ -866,7 +866,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
   // ===== The approved, month-to-month receptionist offer =====
   // Old plan/term URL parameters cannot select retired offers.
   const PLANS = {
-    starter: { name: 'AI receptionist', priceM: 'Coming soon', setupM: 'Ask us',
+    starter: { name: 'AI receptionist', priceM: '$299', setupM: '+ setup $750',
       features: ['Answers the calls you can’t get to', 'Takes the name, number, address and problem', 'Emails you a summary after the call', 'Leaves prices and arrival times to you'] },
   };
   const state = { plan: 'starter', term: 'monthly' };
@@ -937,12 +937,12 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
 
   function planLine(data) {
     const p = PLANS.starter;
-    return p.name + ' (coming soon, asked to hear more)';
+    return p.name + ' (waiting list)';
   }
 
   function buildEmailBody(data) {
     return [
-      'New consultation request — ' + PLANS[data.plan].name + ' / ' + data.term,
+      'Receptionist waiting list — ' + PLANS[data.plan].name + ' / ' + data.term,
       '',
       '— Plan —',
       planLine(data),
@@ -1011,7 +1011,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
     }
 
     // Mailto fallback: opens user's mail client with everything filled in
-    const subject = encodeURIComponent('Consultation request — ' + PLANS[data.plan].name + ' / ' + data.term + ' — ' + data.name);
+    const subject = encodeURIComponent('Receptionist waiting list — ' + PLANS[data.plan].name + ' / ' + data.term + ' — ' + data.name);
     const body = encodeURIComponent(buildEmailBody(data));
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
     trackEvent('consultation_mailto_fallback', { plan: data.plan, term: data.term });
