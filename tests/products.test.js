@@ -39,7 +39,7 @@ test('payment check: one banned method stops, clean answers never read as safe',
 });
 const val = (t, id) => t.find(x => x.id === id).value;
 test('lease reader: sample', () => {
-  const t = M.readLease(S.lease);
+  const t = M.readLease(S.lease.replace('{start}', 'February 1, 2027').replace('{end}', 'January 31, 2028'));
   assert.equal(val(t, 'rent'), '$1,850'); assert.equal(val(t, 'deposit'), '$2,100'); assert.equal(val(t, 'late'), '$75');
   assert.equal(val(t, 'notice'), '60 days'); assert.equal(val(t, 'entry'), '24 hours'); assert.equal(val(t, 'early'), null);
   assert.equal(val(t, 'term'), 'February 1, 2027 to January 31, 2028');

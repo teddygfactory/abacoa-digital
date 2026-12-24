@@ -3,7 +3,9 @@
   const { esc, money, short, when, plural } = Kit, L = BrambleLogic, view = document.getElementById('view'), saved = Kit.store('abacoa-bramble-1');
   const today = () => Kit.startOfDay(new Date());
   const fresh = () => ({ plan: { place: Samples.move.place, rent: Samples.move.rent, deposit: Samples.move.deposit, moveIn: Kit.iso(Kit.addDays(today(), Samples.move.inDays)) }, done: Samples.move.done.slice(), extra: [], answers: {}, sample: true });
-  let state = saved.load(), tab = 'plan', focus = null, lease = Samples.lease, terms = null, note = null;
+  /* The sample lease starts on the sample move-in day, so the two always agree. */
+  const leaseFor = iso => { const d = Kit.fromIso(iso), long = x => x.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); return Samples.lease.replace('{start}', long(d)).replace('{end}', long(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate() - 1))); };
+  let state = saved.load(), tab = 'plan', focus = null, lease = leaseFor(fresh().plan.moveIn), terms = null, note = null;
   if (!state || !state.plan || !Array.isArray(state.done)) state = fresh();
   const label = () => { document.getElementById('dataLabel').textContent = Kit.flags.touring ? 'Demo' : state.sample ? 'Sample data' : 'Your move, saved in this browser'; };
   const keep = () => { state.sample = false; saved.save(state); label(); };
@@ -17,7 +19,7 @@
     return groups.map(([name, test, cls]) => {
       const some = all.filter(test); if (!some.length) return '';
       return `<div class="group ${cls || ''}"><h3>${name}</h3>${some.map(t => `<div class="task${isDone(t) ? ' done' : ''}" data-on="${t.id === on.id}"><label class="tickbox"><input type="checkbox" data-act="done" data-id="${esc(t.id)}" data-key="t-${esc(t.id)}" ${isDone(t) ? 'checked' : ''}>${esc(t.title)}</label>
-        ${isDone(t) ? '' : `<span class="sub due">${short(t.due)}</span><button class="link" data-act="ask" data-id="${esc(t.id)}" data-key="a-${esc(t.id)}" aria-label="Write a message about: ${esc(t.title)}">Write message</button>`}</div>`).join('')}</div>`;
+        ${isDone(t) ? '' : `<span class="sub due">${short(t.due)}</span><button class="link" data-act="ask" data-id="${esc(t.id)}" data-key="a-${esc(t.id)}" aria-label="Write message about: ${esc(t.title)}">Write message</button>`}</div>`).join('')}</div>`;
     }).join('');
   };
   const left = () => {
@@ -66,7 +68,7 @@
     if (act === 'again') { terms = null; draw('lease'); }
     if (act === 'calendar') {
       const open = tasks().filter(t => !isDone(t)); if (!open.length) return Kit.say('Every task is done.');
-      Kit.download('move-in-plan.ics', Kit.calendar(open.map(t => ({ id: 'bramble-' + t.id + '-' + state.plan.moveIn, date: t.days < 0 ? today() : t.due, title: t.title, note: state.plan.place, alarmDays: t.days > 1 ? 1 : 0 }))), 'text/calendar'); Kit.say('Calendar file downloaded. Open it to add the tasks.');
+      Kit.download('move-in-plan.ics', Kit.calendar(open.map(t => ({ id: 'bramble-' + t.id + '-' + state.plan.moveIn, date: t.days < 0 ? today() : t.due, title: t.title, note: state.plan.place, alarmDays: t.days > 1 ? 1 : 0 }))), 'text/calendar'); Kit.say(Kit.flags.touring ? 'Outside the demo, this downloads a calendar file.' : 'Calendar file downloaded. Open it to add the tasks.');
     }
   });
   view.addEventListener('change', e => {
@@ -84,7 +86,7 @@
   let arm = 0;
   document.getElementById('reset').addEventListener('click', () => {
     if (!state.sample && Date.now() - arm > 5000) { arm = Date.now(); return Kit.say('This erases your plan. Press again to confirm.'); }
-    arm = 0; saved.clear(); state = fresh(); focus = null; terms = null; note = null; lease = Samples.lease; label(); go('plan'); Kit.say('Back to the sample move.');
+    arm = 0; saved.clear(); state = fresh(); focus = null; terms = null; note = null; lease = leaseFor(state.plan.moveIn); label(); go('plan'); Kit.say('Back to the sample move.');
   });
   label(); draw();
 
@@ -92,15 +94,11 @@
   const text = (who, body) => `<div class="sms"><small>${who}</small><p>${body}</p></div>`;
   Kit.tour({
     relabel: label,
+    outro: { title: 'From approved to keys, with no surprises', text: 'It caught a fake wire request and a deposit that was $250 too high.' },
     begin() {
       if (!kept) kept = { state, tab, focus, lease, terms, note };
       state = fresh(); state.plan.place = ''; state.done = []; focus = terms = note = null;
-      /* The first of a month at least 22 days out, so no task starts overdue. The lease gets the same dates. */
-      const soon = Kit.addDays(today(), 22), start = soon.getDate() === 1 ? soon : new Date(soon.getFullYear(), soon.getMonth() + 1, 1);
-      const long = d => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      state.plan.moveIn = Kit.iso(start);
-      lease = Samples.lease.replace('February 1, 2027', long(start)).replace('January 31, 2028', long(new Date(start.getFullYear() + 1, start.getMonth(), 0)));
-      label(); go('plan');
+      state.plan.moveIn = Kit.iso(Kit.addDays(today(), 22)); lease = leaseFor(state.plan.moveIn); label(); go('plan');
     },
     end() { ({ state, focus, lease, terms, note } = kept); const t = kept.tab; kept = null; label(); go(t); },
     steps: [

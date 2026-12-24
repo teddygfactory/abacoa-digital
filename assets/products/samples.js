@@ -11,10 +11,10 @@
       { id: 'harbor', name: 'Harbor', balance: 416, limit: 2500, apr: 19.24, dueDay: 5, min: 25, rewards: '$18.20 cash back', color: 1 },
       { id: 'indigo', name: 'Indigo', balance: 2895, limit: 6000, apr: 27.49, dueDay: 12, min: 95, rewards: '3,540 miles', color: 2 }
     ],
-    move: { place: 'Palm Court, Unit 3B', rent: 1850, deposit: 1850, inDays: 11, done: ['verify', 'lease', 'copy'] },
+    move: { place: 'Palm Court, Unit 3B', rent: 1850, deposit: 1850, inDays: 20, done: ['verify'] },
     lease: `RESIDENTIAL LEASE AGREEMENT (made-up sample)
 
-1. TERM. The lease begins on February 1, 2027 and ends on January 31, 2028. If neither party gives notice, this lease will automatically renew on a month-to-month basis.
+1. TERM. The lease begins on {start} and ends on {end}. If neither party gives notice, this lease will automatically renew on a month-to-month basis.
 
 2. RENT. Tenant agrees to pay monthly rent of $1,850.00, due on the first day of each month. A late fee of $75 applies to any rent received after the 5th.
 

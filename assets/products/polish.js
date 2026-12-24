@@ -32,7 +32,7 @@
     const missed = result.missed.map((r, i) => ({ r, i })).filter(x => !extra.includes(x.i));
     const final = result.notes.filter(x => !(act[x.n] && act[x.n].done === 'removed')).map(x => textOf(x) + (x.status !== 'found' && !settled(x) ? ' [check]' : '')).concat(extra.map(i => L.asNote(result.missed[i])));
     return `<div class="sheet"><div><div class="row"><h2>${left ? plural(left, 'note') + ' to check' : 'Every note reviewed'}</h2><button class="link" data-act="back" data-key="back">Use your own meeting</button></div>${result.notes.map(claim).join('')}
-      ${missed.length ? `<div class="group"><h3>Promised in the meeting, missing from the notes</h3>${missed.map(({ r, i }) => `<div class="task"><span class="tickbox" style="cursor:default">${esc(L.asNote(r))}${r.time ? ` <span class="sub">${esc(r.time)}</span>` : ''}</span><button class="link" data-act="add" data-n="${i}" data-key="m${i}">Add to notes</button></div>`).join('')}</div>` : ''}</div>
+      ${missed.length ? `<div class="group"><h3>Promised in the meeting, missing from the notes</h3>${missed.map(({ r, i }) => `<div class="missed"><span>${esc(L.asNote(r))}${r.time ? ` <span class="sub">${esc(r.time)}</span>` : ''}</span><button class="link" data-act="add" data-n="${i}" data-key="m${i}">Add to notes</button></div>`).join('')}</div>` : ''}</div>
       <div class="script" id="script" tabindex="0" role="region" aria-label="Transcript">${lines(hit, near)}</div></div>
       <div class="final"><h2>Notes to send</h2><ul>${final.map(t => `<li>${esc(t)}</li>`).join('')}</ul><div class="row" style="justify-content:flex-start"><button class="btn" data-act="copy" data-key="copy">Copy notes</button>${left ? `<span class="sub">${left === 1 ? 'One note is' : left + ' notes are'} still marked [check].</span>` : ''}</div></div>`;
   };
@@ -71,6 +71,7 @@
   const at = n => view.querySelectorAll('.claim')[n];
   Kit.tour({
     relabel: label,
+    outro: { title: 'Clean notes, with nothing made up', text: 'Every line the crew gets can be traced back to something said in the meeting.' },
     begin() { if (!kept) kept = { notes, script, result, step, on, act, extra, editing }; notes = Samples.notes; script = Samples.transcript; step = 'review'; run(); stage = { rows: 1, notes: false }; draw(null, false); },
     end() { ({ notes, script, result, step, on, act, extra, editing } = kept); kept = stage = null; label(); draw(); },
     steps: [

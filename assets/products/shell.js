@@ -5,7 +5,7 @@
   toast.className = 'toast'; toast.setAttribute('role', 'status'); document.body.append(toast);
   let timer;
   Kit.say = text => { toast.textContent = text; toast.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('on'), 2600); };
-  Kit.copyAndSay = async (text, done) => Kit.say(await Kit.copy(text) ? done : 'Copying is blocked in this browser. Select the text instead.');
+  Kit.copyAndSay = async (text, done) => Kit.say(Kit.flags.touring ? 'Outside the demo, this copies the text.' : await Kit.copy(text) ? done : 'Copying is blocked in this browser. Select the text instead.');
   Kit.tabs = change => {
     const list = document.querySelector('.tabs'), all = [...list.children], panel = document.getElementById('view');
     const pick = (b, focus) => {

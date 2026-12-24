@@ -78,7 +78,7 @@
     if (b.dataset.act === 'edit') open(state.cards.find(c => c.id === b.dataset.id));
     if (b.dataset.act === 'calendar') {
       Kit.download('card-due-dates.ics', Kit.calendar(state.cards.map(c => ({ id: 'briar-' + c.id, date: L.nextDue(c.dueDay, today()), title: 'Pay ' + c.name, note: 'Minimum was ' + money(c.min) + ' when you saved this. Check your statement for the current amount.', rule: L.rule(c.dueDay), alarmDays: 3 }))), 'text/calendar');
-      Kit.say('Calendar file downloaded. Open it to add the dates.');
+      Kit.say(Kit.flags.touring ? 'Outside the demo, this downloads a calendar file.' : 'Calendar file downloaded. Open it to add the dates.');
     }
   });
   view.addEventListener('change', e => {
@@ -99,6 +99,7 @@
   const soon = Kit.addDays(today(), 9);
   Kit.tour({
     relabel: label,
+    outro: { title: 'Four cards, one list, nothing missed', text: 'A statement became a card, a due date, a reminder and a payoff plan.' },
     begin() { if (!kept) kept = { state, tab }; if (dialog.open) dialog.close(); state = fresh(); label(); go('cards'); },
     end() { if (dialog.open) dialog.close(); state = kept.state; const t = kept.tab; kept = null; label(); go(t); },
     steps: [
