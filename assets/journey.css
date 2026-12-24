@@ -192,3 +192,5 @@
 .motion-paused .jr-ring .jr-icon { animation:none; }
 .call-worth { margin:18px 0; font:16px/1.6 var(--sans); color:var(--text-dim); }
 .call-worth a { color:var(--gold); }
+.call-notice { margin:20px 0 0; padding:14px 16px; font:15px/1.6 var(--sans); border-left:2px solid var(--gold); }
+.call-notice a { color:var(--gold); }
