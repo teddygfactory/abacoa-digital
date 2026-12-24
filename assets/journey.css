@@ -194,3 +194,8 @@
 .call-worth a { color:var(--gold); }
 .call-notice { margin:20px 0 0; padding:14px 16px; font:15px/1.6 var(--sans); border-left:2px solid var(--gold); }
 .call-notice a { color:var(--gold); }
+.call-still { display:block; border-radius:18px; overflow:hidden; border:1px solid var(--border); }
+.price-grid dd.is-soon { font-size:16px; color:var(--gold); }
+.call-still img { display:block; width:100%; height:auto; transition:transform .5s ease; }
+.call-still:hover img, .call-still:focus-visible img { transform:scale(1.02); }
+@media(prefers-reduced-motion:reduce) { .call-still img { transition:none; } }
