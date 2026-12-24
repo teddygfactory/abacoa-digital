@@ -39,7 +39,7 @@
   .btn.ghost{border:1px solid var(--border);color:var(--text);} .btn.ghost:hover{border-color:var(--gold);color:var(--gold);}
 
   .tags{display:flex;gap:8px;justify-content:center;margin-top:26px;flex-wrap:wrap;}
-  .tag{font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--leaf);}
+  .tag{font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--leaf);border:1px solid var(--border);border-radius:999px;padding:5px 12px;}
 
   section{padding:46px 0;}
   .band{background:var(--bg-2);border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);}
@@ -52,9 +52,6 @@
   .card .ic{width:30px;height:30px;color:var(--gold);margin-bottom:14px;}
   .card h3{font-family:var(--serif);font-weight:500;font-size:19px;margin-bottom:6px;}
   .card p{font-size:14.5px;color:var(--text-mute);}
-  a.card{display:block;color:inherit;text-decoration:none;transition:border-color .2s;}
-  a.card:hover,a.card:focus-visible{border-color:var(--gold);}
-  .card-link{display:block;margin-top:14px;font-size:14px;color:var(--gold);}
 
   .who{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:20px 24px;margin-top:24px;}
   .who p{font-size:16px;color:var(--text-dim);}
@@ -108,21 +105,21 @@
     <p class="prose">No more logging into a different app for every issuer. No more pile of paper. Just calm control over what you are actually carrying.</p>
 
     <div class="feat">
-      <a class="card" href="/contact?topic=briar">
+      <div class="card">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
         <h3>Every card, one view</h3>
         <p>Balances, limits, available credit, and rewards across all your cards, side by side.</p>
-      <span class="card-link">Get early access <span aria-hidden="true">↗</span></span></a>
-      <a class="card" href="/contact?topic=briar">
+      </div>
+      <div class="card">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         <h3>Never miss a due date</h3>
         <p>Due dates and statement closing dates in one timeline, with nudges before they hit.</p>
-      <span class="card-link">Get early access <span aria-hidden="true">↗</span></span></a>
-      <a class="card" href="/contact?topic=briar">
+      </div>
+      <div class="card">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
         <h3>Built secure</h3>
         <p>The security a financial surface owes its users, designed in from the first screen.</p>
-      <span class="card-link">Get early access <span aria-hidden="true">↗</span></span></a>
+      </div>
     </div>
 
     <div class="who">
@@ -135,7 +132,7 @@
   <div class="wrap" style="text-align:center;">
     <h2>Want in early?</h2>
     <p class="prose" style="margin:0 auto 26px;">Briar is in active development. Tell us you want early access and we will reach out when it is ready.</p>
-    <a class="btn solid" href="/contact?topic=briar">Request early access</a>
+    <a class="btn solid" href="/contact">Request early access</a>
   </div>
 </section>
 
