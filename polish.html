@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page can load its own files and fonts. It is blocked from sending what people type anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Polish: check meeting notes against the transcript</title>
+<meta name="description" content="Paste meeting notes and the transcript. Polish shows the lines behind each note and marks what does not match. A working prototype from Abacoa Digital.">
+<meta property="og:title" content="Polish: check meeting notes against the transcript">
+<meta property="og:description" content="Paste meeting notes and the transcript. Polish shows the lines behind each note and marks what does not match. A working prototype from Abacoa Digital.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abacoadigital.com/polish">
+<meta property="og:image" content="https://abacoadigital.com/assets/products/polish.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://abacoadigital.com/polish">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,&lt;svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'&gt;&lt;rect%20width='40'%20height='40'%20rx='8'%20fill='%230e1218'/&gt;&lt;g%20stroke='%23d4af37'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20fill='none'&gt;&lt;path%20d='M5%2032%20L17%208%20L29%2032'/&gt;&lt;path%20d='M10%2023%20L24%2023'/&gt;&lt;path%20d='M17%208%20Q34%208%2034%2020%20Q34%2032%2029%2032'/&gt;&lt;/g&gt;&lt;/svg&gt;">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/products/product.css">
+</head>
+<body class="polish">
+<a class="skip" href="#app">Skip to the prototype</a>
+<header class="site"><div class="wrap"><a class="home" href="/"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><g stroke="#d4af37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 32 L17 8 L29 32"/><path d="M10 23 L24 23"/><path d="M17 8 Q34 8 34 20 Q34 32 29 32"/></g></svg>Abacoa Digital</a><nav aria-label="Site"><a href="/work">All work</a><a href="/contact?topic=polish">Contact</a></nav></div></header>
+<main class="wrap">
+<div class="intro"><div class="mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="15" fill="#1c1c20" stroke="#3a3a42" stroke-width="2"/><path d="M16 21h32M16 32h17M16 43h11" stroke="#f7f7f5" stroke-width="4" stroke-linecap="round"/><path d="M35 42l6 6 11-14" fill="none" stroke="#f9a825" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Polish<span>Meeting notes, checked</span></div><h1>Did we agree to Friday?</h1><div><p>AI meeting notes can turn a “maybe” into a promise. Polish puts each note next to what was said, so you can fix it before you send it.</p><p>Working prototype. It compares wording with fixed rules, not an AI model, so it can miss a point said in different words. Your text never leaves this tab.</p></div></div>
+<section class="app" id="app" aria-label="Polish prototype">
+<div class="bar"><strong>Meeting check</strong><div class="tools"><span id="dataLabel">Sample data</span><button class="link" id="reset" type="button">Start over</button></div></div>
+<div class="view" id="view"><noscript>This prototype needs JavaScript. Turn it on in your browser settings to try it.</noscript></div>
+</section>
+<div class="after">
+<section><h2>What it does today</h2><ul><li>Check your own notes against your own transcript</li><li>Mark wrong numbers, dates and names, and shaky commitments</li><li>List promises the notes left out</li><li>Edit the notes and copy a clean version</li></ul></section>
+<section><h2>What it doesn’t do</h2><ul><li>Record or join meetings</li><li>Understand meaning the way a person does</li><li>Connect to your notetaker or email</li><li>Save your meetings</li></ul></section>
+<section class="ask"><div><h2>Do you double-check what AI writes for you?</h2><p>Estimates, call summaries and customer emails need the same care. We can build a review step that shows your team where each detail came from before anything goes out.</p></div><a class="btn accent" href="/contact?topic=polish">Tell us about it</a></section>
+<nav class="next" aria-label="More work"><a href="/work">All work</a><a href="/briar">Next: Briar</a></nav>
+</div>
+</main>
+<footer><div class="wrap"><span>© 2026 Abacoa Digital, Jupiter, Florida</span><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div></footer>
+
+<script src="/assets/products/common.js"></script>
+<script src="/assets/products/shell.js"></script>
+<script src="/assets/products/samples.js"></script>
+<script src="/assets/products/polish-logic.js"></script>
+<script src="/assets/products/polish.js"></script>
+</body>
+</html>

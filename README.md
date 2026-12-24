@@ -6,6 +6,7 @@ Two static HTML pages plus one Vercel Edge function. No build step. Deploys to V
 
 - `index.html` — main landing page
 - `contact.html` — multi-step project intake form
+- `briar.html`, `bramble.html`, `polish.html` — working prototypes; code in `assets/products/`, no server, nothing typed is sent. Tests: `node --test tests/products.test.js`
 - `api/lead.js` — Vercel Edge function that proxies form submissions to the abacoa-agent webhook on Railway
 - `vercel.json` — sensible security headers for Vercel deploys
 

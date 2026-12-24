@@ -1,149 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Briar: a calm home for every credit card you carry</title>
-<meta name="description" content="Briar keeps every credit card you carry in one organized place: balances, limits, due dates, rewards, and statements. Calm control instead of five logins." />
-<meta property="og:title" content="Briar: a calm home for every credit card you carry" />
-<meta property="og:description" content="Briar keeps every credit card you carry in one organized place: balances, limits, due dates, rewards, and statements. Calm control instead of five logins." />
-<meta property="og:type" content="website" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<style>
-  :root{
-    --bg:#10211a; --bg-2:#16291f; --surface:#1f3d2b; --border:#2c4d39; --border-soft:#233e2e;
-    --text:#f4f1ea; --text-dim:#cdd7cb; --text-mute:#8aa091;
-    --gold:#e8b04b; --gold-bright:#f3c468; --leaf:#6fa07d; --on-gold:#16291f;
-    --serif:"Fraunces",Georgia,serif; --sans:"DM Sans",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;}
-  .wrap{max-width:1000px;margin:0 auto;padding:0 28px;}
-  a{color:inherit;}
-  .nav{display:flex;align-items:center;justify-content:space-between;padding:26px 0;}
-  .brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:22px;font-weight:500;}
-  .brand svg{width:38px;height:38px;border-radius:10px;}
-  .nav-cta{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--text-dim);text-decoration:none;border:1px solid var(--border);padding:9px 16px;border-radius:999px;transition:all .2s;}
-  .nav-cta:hover{border-color:var(--gold);color:var(--gold);}
-
-  .hero{padding:54px 0 40px;text-align:center;}
-  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
-  h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,6vw,60px);line-height:1.05;letter-spacing:-.015em;max-width:13ch;margin:0 auto 22px;}
-  h1 em{font-style:italic;color:var(--gold);}
-  .lede{font-size:clamp(17px,2.2vw,21px);color:var(--text-dim);max-width:60ch;margin:0 auto 30px;}
-  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
-  .btn{font-family:var(--sans);font-weight:500;font-size:15px;padding:14px 26px;border-radius:999px;text-decoration:none;display:inline-block;transition:all .2s;}
-  .btn.solid{background:var(--gold);color:var(--on-gold);} .btn.solid:hover{background:var(--gold-bright);}
-  .btn.ghost{border:1px solid var(--border);color:var(--text);} .btn.ghost:hover{border-color:var(--gold);color:var(--gold);}
-
-  .tags{display:flex;gap:8px;justify-content:center;margin-top:26px;flex-wrap:wrap;}
-  .tag{font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--leaf);border:1px solid var(--border);border-radius:999px;padding:5px 12px;}
-
-  section{padding:46px 0;}
-  .band{background:var(--bg-2);border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);}
-  h2{font-family:var(--serif);font-weight:500;font-size:clamp(26px,3.4vw,36px);letter-spacing:-.01em;margin-bottom:14px;}
-  .prose{font-size:17px;color:var(--text-dim);max-width:65ch;}
-  .prose + .prose{margin-top:16px;}
-
-  .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px;}
-  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;}
-  .card .ic{width:30px;height:30px;color:var(--gold);margin-bottom:14px;}
-  .card h3{font-family:var(--serif);font-weight:500;font-size:19px;margin-bottom:6px;}
-  .card p{font-size:14.5px;color:var(--text-mute);}
-
-  .who{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:20px 24px;margin-top:24px;}
-  .who p{font-size:16px;color:var(--text-dim);}
-
-  footer{padding:40px 0 56px;border-top:1px solid var(--border-soft);text-align:center;color:var(--text-mute);font-size:13.5px;}
-  footer a{color:var(--gold);text-decoration:none;}
-  .madeby{font-family:var(--mono);font-size:11px;letter-spacing:.05em;margin-top:8px;}
-
-  @media(max-width:720px){ .feat{grid-template-columns:1fr;} }
-</style>
-<!-- Meta Pixel Code — set FB_PIXEL_ID to your Meta Pixel ID to activate (inert until then) -->
-<script>
-(function () {
-  var FB_PIXEL_ID = 'FB_PIXEL_ID'; /* ← replace with your numeric Pixel ID, e.g. '123456789012345' */
-  if (!/^\d+$/.test(FB_PIXEL_ID)) return; /* stays inert until a real ID is set */
-  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', FB_PIXEL_ID);
-  fbq('track', 'PageView');
-})();
-</script>
-<!-- End Meta Pixel Code -->
-<meta name="robots" content="index,follow"><style></style><link rel="canonical" href="https://abacoadigital.com/briar">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page can load its own files and fonts. It is blocked from sending what people type anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Briar: see every credit card due date in one place</title>
+<meta name="description" content="Add your cards, see what is due next, and work out how soon you could pay them off. A working prototype from Abacoa Digital.">
+<meta property="og:title" content="Briar: see every credit card due date in one place">
+<meta property="og:description" content="Add your cards, see what is due next, and work out how soon you could pay them off. A working prototype from Abacoa Digital.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abacoadigital.com/briar">
+<meta property="og:image" content="https://abacoadigital.com/assets/products/briar.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://abacoadigital.com/briar">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,&lt;svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'&gt;&lt;rect%20width='40'%20height='40'%20rx='8'%20fill='%230e1218'/&gt;&lt;g%20stroke='%23d4af37'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20fill='none'&gt;&lt;path%20d='M5%2032%20L17%208%20L29%2032'/&gt;&lt;path%20d='M10%2023%20L24%2023'/&gt;&lt;path%20d='M17%208%20Q34%208%2034%2020%20Q34%2032%2029%2032'/&gt;&lt;/g&gt;&lt;/svg&gt;">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/products/product.css">
 </head>
-<body>
-<div class="wrap">
-
-  <nav class="nav">
-    <div class="brand">
-      <svg viewBox="0 0 64 64" role="img" aria-label="Briar"><rect x="2" y="2" width="60" height="60" rx="16" fill="#1F3D2B"/><path d="M32 51 C 29.5 43, 34.5 37, 32 30 C 29.5 24, 33 19.5, 32 15" stroke="#F4F1EA" stroke-width="2.4" stroke-linecap="round" fill="none"/><g stroke="#F4F1EA" stroke-width="2.2" stroke-linecap="round"><path d="M31 45 l -4.5 -2.2"/><path d="M33 37 l 4.5 -2.2"/><path d="M31 28 l -4.5 -2.2"/></g><g fill="#F4F1EA"><path transform="translate(32,42) rotate(46)" d="M0 0 C 5 -4.2, 5 -11.5, 0 -14.5 C -5 -11.5, -5 -4.2, 0 0 Z"/><path transform="translate(32,35) rotate(-46)" d="M0 0 C 5 -4.2, 5 -11.5, 0 -14.5 C -5 -11.5, -5 -4.2, 0 0 Z"/><path transform="translate(32,26) rotate(34)" d="M0 0 C 4.4 -3.6, 4.4 -10, 0 -12.6 C -4.4 -10, -4.4 -3.6, 0 0 Z"/></g><path transform="translate(32,20)" d="M0 0 C 4.4 -3.6, 4.4 -10, 0 -12.6 C -4.4 -10, -4.4 -3.6, 0 0 Z" fill="#4F7A5B"/><circle cx="32" cy="13" r="3.4" fill="#E8B04B"/></svg>
-      Briar
-    </div>
-    <a class="nav-cta" href="#early">Get early access</a>
-  </nav>
-
-  <header class="hero"><p class="eyebrow">Product preview · Ask us about availability</p>
-    <div class="eyebrow">Personal finance</div>
-    <h1>A calm home for every card you <em>carry.</em></h1>
-    <p class="lede">Briar keeps all your credit cards in one organized place. Balances, limits, due dates, rewards, statements, and account changes, so you see the whole picture at a glance and stop missing due dates.</p>
-    <div class="cta-row">
-      <a class="btn solid" href="#early">Get early access</a>
-      <a class="btn ghost" href="#how">See how it works</a>
-    </div>
-    <div class="tags"><span class="tag">Fintech</span><span class="tag">Mobile</span><span class="tag">Security</span></div>
-  </header>
+<body class="briar">
+<a class="skip" href="#app">Skip to the prototype</a>
+<header class="site"><div class="wrap"><a class="home" href="/"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><g stroke="#d4af37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 32 L17 8 L29 32"/><path d="M10 23 L24 23"/><path d="M17 8 Q34 8 34 20 Q34 32 29 32"/></g></svg>Abacoa Digital</a><nav aria-label="Site"><a href="/work">All work</a><a href="/contact?topic=briar">Contact</a></nav></div></header>
+<main class="wrap">
+<div class="intro"><div class="mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="#1F3D2B"/><path d="M32 51 C 29.5 43, 34.5 37, 32 30 C 29.5 24, 33 19.5, 32 15" stroke="#F4F1EA" stroke-width="2.4" stroke-linecap="round" fill="none"/><g stroke="#F4F1EA" stroke-width="2.2" stroke-linecap="round"><path d="M31 45 l -4.5 -2.2"/><path d="M33 37 l 4.5 -2.2"/><path d="M31 28 l -4.5 -2.2"/></g><g fill="#F4F1EA"><path transform="translate(32,42) rotate(46)" d="M0 0 C 5 -4.2, 5 -11.5, 0 -14.5 C -5 -11.5, -5 -4.2, 0 0 Z"/><path transform="translate(32,35) rotate(-46)" d="M0 0 C 5 -4.2, 5 -11.5, 0 -14.5 C -5 -11.5, -5 -4.2, 0 0 Z"/><path transform="translate(32,26) rotate(34)" d="M0 0 C 4.4 -3.6, 4.4 -10, 0 -12.6 C -4.4 -10, -4.4 -3.6, 0 0 Z"/></g><path transform="translate(32,20)" d="M0 0 C 4.4 -3.6, 4.4 -10, 0 -12.6 C -4.4 -10, -4.4 -3.6, 0 0 Z" fill="#4F7A5B"/><circle cx="32" cy="13" r="3.4" fill="#E8B04B"/></svg>Briar<span>Credit cards in one place</span></div><h1>Which card is due next?</h1><div><p>Every card has its own app, its own due date and its own rate. Briar puts them on one page and shows what to pay first.</p><p>Working prototype. It never asks for a card number or a bank login, and what you type stays in this browser.</p></div></div>
+<section class="app" id="app" aria-label="Briar prototype">
+<div class="bar"><div class="tabs" role="tablist" aria-label="Briar"><button role="tab" type="button" id="tab-cards" data-view="cards" aria-controls="view" aria-selected="true">Your cards</button><button role="tab" type="button" id="tab-dates" data-view="dates" aria-controls="view" aria-selected="false" tabindex="-1">Due dates</button><button role="tab" type="button" id="tab-payoff" data-view="payoff" aria-controls="view" aria-selected="false" tabindex="-1">Pay it off</button></div><div class="tools"><span id="dataLabel">Sample data</span><button class="link" id="reset" type="button">Start over</button></div></div>
+<div class="view" id="view" role="tabpanel" aria-labelledby="tab-cards"><noscript>This prototype needs JavaScript. Turn it on in your browser settings to try it.</noscript></div>
+</section>
+<div class="after">
+<section><h2>What it does today</h2><ul><li>Add, edit and remove your own cards</li><li>See due dates in order and mark them paid</li><li>Add monthly reminders to your calendar</li><li>Compare two ways to pay the balances off</li></ul></section>
+<section><h2>What it doesn’t do</h2><ul><li>Connect to a bank or read your balances for you</li><li>Make payments or change anything on your accounts</li><li>Send reminders by text or email</li><li>Move your cards to another phone or computer</li></ul></section>
+<section class="ask"><div><h2>Do you track due dates in your business?</h2><p>Permits, equipment leases, vendor bills and insurance renewals have the same problem: each date lives somewhere else. We can build one page that shows your team what’s next.</p></div><a class="btn accent" href="/contact?topic=briar">Tell us about it</a></section>
+<nav class="next" aria-label="More work"><a href="/work">All work</a><a href="/bramble">Next: Bramble</a></nav>
 </div>
-
-<section class="band" id="how">
-  <div class="wrap">
-    <h2>One place, instead of five logins.</h2>
-    <p class="prose">Most people who carry more than one card live in a mess of separate apps, paper statements, and due dates they only remember once it is late. Briar pulls it together: every card, every balance, every limit, every reward, in one organized view.</p>
-    <p class="prose">No more logging into a different app for every issuer. No more pile of paper. Just calm control over what you are actually carrying.</p>
-
-    <div class="feat">
-      <div class="card">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-        <h3>Every card, one view</h3>
-        <p>Balances, limits, available credit, and rewards across all your cards, side by side.</p>
-      </div>
-      <div class="card">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <h3>Never miss a due date</h3>
-        <p>Due dates and statement closing dates in one timeline, with nudges before they hit.</p>
-      </div>
-      <div class="card">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
-        <h3>Built secure</h3>
-        <p>The security a financial surface owes its users, designed in from the first screen.</p>
-      </div>
-    </div>
-
-    <div class="who">
-      <p><strong>Who it is for:</strong> people who carry more than one card and want calm control instead of five logins and a pile of paper statements.</p>
-    </div>
-  </div>
-</section>
-
-<section id="early">
-  <div class="wrap" style="text-align:center;">
-    <h2>Want in early?</h2>
-    <p class="prose" style="margin:0 auto 26px;">Briar is in active development. Tell us you want early access and we will reach out when it is ready.</p>
-    <a class="btn solid" href="/contact">Request early access</a>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    Briar is a product of Abacoa Digital.<br />
-    <span class="madeby">Built by <a href="/">Abacoa Digital</a> · Jupiter, FL</span>
-  </div>
-<p><a href="/work">All products</a> · <a href="/privacy">Privacy Policy</a> · <a href="/pay">Pay an invoice</a>
-      <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
-      <a href="/terms">Terms</a></p></footer>
-
+</main>
+<footer><div class="wrap"><span>© 2026 Abacoa Digital, Jupiter, Florida</span><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div></footer>
+<dialog id="cardDialog" aria-labelledby="cardTitle"><form><h2 id="cardTitle">Add a card</h2><div class="fields">
+<label class="wide">Nickname<input name="name" required maxlength="24" autocomplete="off" placeholder="Not the card number"></label>
+<label>Balance ($)<input name="balance" type="number" min="0" step="0.01" inputmode="decimal" required></label><label>Credit limit ($)<input name="limit" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+<label>Interest rate (APR %)<input name="apr" type="number" min="0" max="100" step="0.01" inputmode="decimal" required></label><label>Minimum payment ($)<input name="min" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+<label>Due day of the month<input name="dueDay" type="number" min="1" max="31" inputmode="numeric" required></label><label>Rewards (optional)<input name="rewards" maxlength="30" autocomplete="off"></label></div>
+<div class="row"><button class="link" type="button" data-act="remove">Remove card</button><span style="display:flex;gap:8px"><button class="btn quiet" type="button" data-act="cancel">Cancel</button><button class="btn">Save</button></span></div></form></dialog>
+<script src="/assets/products/common.js"></script>
+<script src="/assets/products/shell.js"></script>
+<script src="/assets/products/samples.js"></script>
+<script src="/assets/products/briar-logic.js"></script>
+<script src="/assets/products/briar.js"></script>
 </body>
 </html>
