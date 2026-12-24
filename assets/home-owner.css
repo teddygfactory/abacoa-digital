@@ -27,3 +27,7 @@
 
 @media(max-width:1000px) { .clip-grid { grid-template-columns:1fr 1fr; gap:20px; } }
 @media(max-width:640px) { .clip-grid { grid-template-columns:1fr; } }
+
+.free-check { display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px,6vw,90px); align-items:center; }
+.free-check p { margin:0 0 18px; font:17px/1.7 var(--sans); color:var(--text-dim); }
+@media(max-width:1000px) { .free-check { grid-template-columns:1fr; } }
