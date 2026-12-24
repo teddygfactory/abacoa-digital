@@ -1,34 +1,12 @@
-/* Homepage: a real working day first, with the summary an owner would receive. */
-.hero-owner { padding-bottom:clamp(48px,6vw,84px); }
-.hero-owner .hero-grid { grid-template-columns:1fr 1.05fr; gap:clamp(32px,4.5vw,76px); align-items:center; }
-.hero-owner .hero-title { font-size:clamp(46px,5vw,76px); line-height:1.08; }
-.hero-owner .hero-sub { max-width:520px; }
-.hero-owner .hero-note { max-width:46ch; }
-.hero-scene { position:relative; margin:0; padding-bottom:74px; }
-.hero-scene img { display:block; width:100%; height:auto; aspect-ratio:5/4; object-fit:cover; object-position:58% 50%; border-radius:18px; border:1px solid var(--border-soft); }
-.hero-summary { position:absolute; left:-26px; bottom:34px; width:min(330px,84%); padding:20px 22px; border:1px solid var(--border); border-radius:14px; background:var(--surface); box-shadow:0 18px 44px #0006; }
-.hero-summary-label { font:500 13px/1.5 var(--sans); color:var(--gold); }
-.hero-summary-title { margin:4px 0 12px; font:500 19px/1.35 var(--sans); color:var(--text); }
-.hero-summary dl { margin:0; }
-.hero-summary dl div { display:flex; justify-content:space-between; gap:16px; padding:7px 0; border-top:1px solid var(--border-soft); font:14px/1.5 var(--sans); }
-.hero-summary dt { color:var(--text-dim); }
-.hero-summary dd { margin:0; color:var(--text); text-align:right; }
-.hero-scene figcaption { position:absolute; right:0; bottom:0; font:13px/1.5 var(--sans); color:var(--text-dim); }
-html[data-theme='light'] .hero-summary { box-shadow:0 14px 34px #78501a2b; }
+/* Homepage: a plain offer beside the interactive globe. */
+.hero-globe .hero-title { font-size:clamp(46px,5vw,76px); line-height:1.08; }
+.hero-globe .hero-sub { max-width:520px; }
+.hero-globe .hero-note { max-width:46ch; }
 
 .call-film { display:grid; grid-template-columns:1.35fr 1fr; gap:clamp(28px,4vw,60px); align-items:center; margin:16px 0 8px; }
 .call-film-copy h3 { font:400 clamp(26px,2.5vw,34px)/1.25 var(--serif); margin-bottom:14px; }
 .call-film-copy p { font:16px/1.75 var(--sans); color:var(--text-dim); margin-bottom:22px; }
 .call-film-copy .call-film-note { font-size:14px; margin:20px 0 0; }
 
-@media(max-width:1000px) {
-  .hero-owner .hero-grid, .call-film { grid-template-columns:1fr; }
-  .hero-summary { left:16px; }
-}
-@media(max-width:560px) {
-  .hero-owner .hero-title { font-size:clamp(38px,11.4vw,54px); }
-  .hero-scene { padding-bottom:0; }
-  .hero-scene img { aspect-ratio:4/3; }
-  .hero-summary { position:relative; left:auto; bottom:auto; width:auto; margin:-34px 12px 0; }
-  .hero-scene figcaption { position:static; margin:12px 12px 0; }
-}
+@media(max-width:1000px) { .call-film { grid-template-columns:1fr; } }
+@media(max-width:560px) { .hero-globe .hero-title { font-size:clamp(38px,11.4vw,54px); } }

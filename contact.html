@@ -215,7 +215,7 @@
 
   // Single-step submit controller
   const form = document.getElementById('contactForm');
-  const topicNotes = {feedback:'Feedback on my experience with Mike / Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n'};
+  const topicNotes = {feedback:'Feedback on my experience with Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n'};
   const note = topicNotes[new URLSearchParams(location.search).get('topic')];
   const detailsField = document.getElementById('details');
   if (note && !detailsField.value) detailsField.value = note;

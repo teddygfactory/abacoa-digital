@@ -56,7 +56,7 @@
     else questions.push(`Could you walk me through ${service.context}?`);
     if(!budget) questions.push('What budget range are you considering?');
     if(!timeline) questions.push('When would you like to get started?');
-    const body=[greeting,'',service?`Let's look at what a ${service.label.toLowerCase()} would need to do for your team.`:"I'd like to understand the project before suggesting a solution.",...(budget?[`I've noted your ${budget} budget${timeline?` and ${timeline} timeline`:''}.`]:timeline?[`I've noted your ${timeline} timeline.`]:[]),...questions,intent==='hot'?'What time window would work for a 20-minute scoping call?':'Reply with those details and we can work out the next step.','','Mike'].join('\n');
+    const body=[greeting,'',service?`Let's look at what a ${service.label.toLowerCase()} would need to do for your team.`:"I'd like to understand the project before suggesting a solution.",...(budget?[`I've noted your ${budget} budget${timeline?` and ${timeline} timeline`:''}.`]:timeline?[`I've noted your ${timeline} timeline.`]:[]),...questions,intent==='hot'?'What time window would work for a 20-minute scoping call?':'Reply with those details and we can work out the next step.','','Abacoa Digital'].join('\n');
     return {name,email,service:service?.label||null,budget,timeline,intent,summary,suggested_action,reasoning,missing,draft:{subject:`Re: ${service?.subject||'your inquiry'}`,body}};
   }
   return {scenarios,analyze};
