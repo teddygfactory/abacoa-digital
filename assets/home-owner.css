@@ -39,3 +39,15 @@
 .trust-list dd { margin:12px 0 0; font:17px/1.7 var(--sans); color:var(--text-dim); }
 @media(max-width:1000px) { .trust-list { grid-template-columns:1fr 1fr; } }
 @media(max-width:640px) { .trust-list { grid-template-columns:1fr; gap:28px; } }
+/* Phones: service and industry cards become short rows, so the page stays quick to scroll. */
+@media(max-width:640px) {
+  .hero-grid { grid-template-columns:minmax(0,1fr); }
+  .clip-grid { gap:12px; }
+  .clip-card { flex-direction:row; }
+  .clip-card .clip { flex:0 0 32%; aspect-ratio:auto; }
+  .clip-card .clip img, .clip-card .clip video { height:100%; object-fit:cover; }
+  .clip-card-copy { padding:16px 18px; }
+  .clip-card h3 { margin-bottom:4px; font-size:18px; }
+  .clip-card p { margin-bottom:10px; line-height:1.5; }
+}
+@media(max-width:360px) { .hero-actions .btn { width:100%; padding-inline:16px; white-space:normal; } }

@@ -215,7 +215,7 @@
 
   // Single-step submit controller
   const form = document.getElementById('contactForm');
-  const topicNotes = {'fresh-eyes':'Please look at my business like a new customer would.\nBusiness name and town: \nWebsite, if you have one: ', feedback:'Feedback on my experience with Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n', briar:'Please tell me when Briar is ready.\n', bramble:'Please tell me when Bramble is ready.\n'};
+  const topicNotes = {'fresh-eyes':'Please look at my business like a new customer would.\nBusiness name and town: \nWebsite, if you have one: \nOkay to ring my business line once as a test (yes or no): ', feedback:'Feedback on my experience with Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n', briar:'Please tell me when Briar is ready.\n', bramble:'Please tell me when Bramble is ready.\n'};
   const note = topicNotes[new URLSearchParams(location.search).get('topic')];
   const detailsField = document.getElementById('details');
   if (note && !detailsField.value) detailsField.value = note;
@@ -233,7 +233,7 @@
     if (!detailsField.value) detailsField.value = interest[1] + '\n';
   }
   const topicCopy = {
-    'fresh-eyes': ['See what customers see.', 'Tell us your business name and town. We will look you up the way a new customer would, then email you the one change we think would help most.', 'Where should we look?'],
+    'fresh-eyes': ['See what customers see.', 'Tell us your business name and town. We will look you up the way a new customer would, then email you one page with the first thing we would fix and what it would cost. It is free, with nothing to sign up for.', 'Where should we look?'],
     support: ['How can we help?', 'Tell us which project or system needs attention, what changed and how it affects your team.', 'Get help with your project.'],
     feedback: ['Your experience matters.', 'Share what was useful, what could improve and what changed for your business.', 'Share your feedback.'],
     partnership: ["Let's work together.", 'Tell us about your business and where our software, AI or workflow expertise could complement your work.', 'Explore a partnership.']
