@@ -34,11 +34,6 @@
 .free-check p { margin:0 0 18px; font:17px/1.7 var(--sans); color:var(--text-dim); }
 @media(max-width:1000px) { .free-check { grid-template-columns:1fr; } }
 
-.trust-list { display:grid; grid-template-columns:repeat(3,1fr); gap:38px clamp(28px,4vw,60px); margin:44px 0 34px; }
-.trust-list dt { padding-top:18px; font:400 23px/1.3 var(--serif); border-top:2px solid var(--gold); }
-.trust-list dd { margin:12px 0 0; font:17px/1.7 var(--sans); color:var(--text-dim); }
-@media(max-width:1000px) { .trust-list { grid-template-columns:1fr 1fr; } }
-@media(max-width:640px) { .trust-list { grid-template-columns:1fr; gap:28px; } }
 /* Phones: service and industry cards become short rows, so the page stays quick to scroll. */
 @media(max-width:640px) {
   .hero-grid { grid-template-columns:minmax(0,1fr); }
@@ -51,3 +46,16 @@
   .clip-card p { margin-bottom:10px; line-height:1.5; }
 }
 @media(max-width:360px) { .hero-actions .btn { width:100%; padding-inline:16px; white-space:normal; } }
+
+/* Two starting prices under the hero buttons. */
+.hero-prices { display:flex; flex-wrap:wrap; max-width:560px; margin-top:22px; border-block:1px solid var(--border); }
+.hero-prices a { display:flex; flex:1 1 auto; align-items:baseline; justify-content:space-between; gap:14px; min-height:48px; padding:13px 0; font:16px/1.4 var(--sans); color:var(--text); text-decoration:none; }
+.hero-prices a + a { padding-left:22px; margin-left:22px; border-left:1px solid var(--border); }
+.hero-prices b { font:500 21px/1.2 var(--serif); color:var(--gold); white-space:nowrap; }
+.hero-prices small { font:15px/1 var(--sans); color:var(--text-dim); }
+.hero-prices a:hover span, .hero-prices a:focus-visible span { text-decoration:underline; text-underline-offset:4px; }
+@media(max-width:560px) { .hero-prices a { flex-basis:100%; } .hero-prices a + a { padding-left:0; margin-left:0; border-left:0; border-top:1px solid var(--border); } }
+
+/* All the common questions, in one list. */
+.home-questions .home-faq { max-width:900px; margin:36px 0 26px; padding:0; border:0; }
+.home-questions .home-faq details p { font-size:16px; }

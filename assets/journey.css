@@ -147,9 +147,7 @@
 .price-note { max-width:80ch; margin:24px 0 0; font:16px/1.7 var(--sans); color:var(--text-dim); }
 .price-sub { margin-top:72px; scroll-margin-top:90px; }
 .home-prices .home-steps { margin-bottom:0; }
-.home-prices .home-steps p, .home-prices .home-faq details p { font-size:16px; }
-.home-prices .home-faq { max-width:900px; padding:0; border:0; }
-.home-prices .home-faq .price-sub { margin-bottom:14px; }
+.home-prices .home-steps p { font-size:16px; }
 
 .home-look { border-top:1px solid var(--border); }
 .home-look > .container:first-child { display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(32px,6vw,90px); align-items:center; }
