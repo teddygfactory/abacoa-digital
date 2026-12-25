@@ -14,8 +14,9 @@
 //   TURNSTILE_SECRET      Cloudflare Turnstile secret key; when set, every
 //                         request must carry a valid Turnstile token
 //
-// Rejected submissions never reach the agent. Return a visible non-success
-// response so real visitors can retry or use the form's email fallback.
+// Rejected submissions never become leads. They go to the agent's quiet holding
+// list, and the visitor sees a visible non-success response so a real person can
+// retry or use the form's email fallback.
 // Origin and client-side signals are filters, not proof of a human visitor.
 
 export const config = { runtime: 'edge' };
@@ -24,6 +25,7 @@ const DEFAULT_ORIGINS = ['https://abacoadigital.com', 'https://www.abacoadigital
 const MIN_FILL_MS = 3000;
 const MAX_BODY_BYTES = 50000;
 const UPSTREAM_TIMEOUT_MS = 12000;
+const HOLD_TIMEOUT_MS = 3000;
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const TURNSTILE_TIMEOUT_MS = 4000;
 const FORM_FIELDS = { name: 200, email: 200, company: 200, message: 10000 };
@@ -61,13 +63,6 @@ export async function handle(req, { env, fetchImpl }) {
   }
   if (!validPayload(payload)) return json({ ok: false, error: 'invalid payload' }, 400, origin, true);
 
-  const verdict = await screen(payload, { env, fetchImpl, originOk, ip: clientIp(req) });
-  if (verdict.block) {
-    // Reasons only; no names, emails or phone numbers in the logs.
-    console.log(JSON.stringify({ event: 'lead_blocked', reasons: verdict.reasons }));
-    return json({ ok: false, error: verdict.status === 503 ? 'verification unavailable; retry or email us' : 'submission not verified; retry or email us' }, verdict.status || 403, origin, originOk);
-  }
-
   // Public form input cannot assert internal state, verification or consent.
   const forward = {};
   for (const key of Object.keys(FORM_FIELDS)) if (key in payload) forward[key] = payload[key];
@@ -77,6 +72,15 @@ export async function handle(req, { env, fetchImpl }) {
       if (key in payload.extra) forward.extra[key] = payload.extra[key];
     }
   }
+
+  const verdict = await screen(payload, { env, fetchImpl, originOk, ip: clientIp(req) });
+  if (verdict.block) {
+    // Reasons only; no names, emails or phone numbers in the logs.
+    console.log(JSON.stringify({ event: 'lead_blocked', reasons: verdict.reasons }));
+    await holdRefused(forward, verdict.reasons, { url: LEADS_URL, secret: LEADS_SECRET, fetchImpl });
+    return json({ ok: false, error: verdict.status === 503 ? 'verification unavailable; retry or email us' : 'submission not verified; retry or email us' }, verdict.status || 403, origin, originOk);
+  }
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   try {
@@ -95,6 +99,28 @@ export async function handle(req, { env, fetchImpl }) {
     return json({ ok: false, error: 'upstream unreachable' }, 502, origin, originOk);
   } finally {
     clearTimeout(timeout);
+  }
+}
+
+// Keep a refused form where it can be looked up later without alerting anyone.
+// Best effort: the visitor gets the same answer if this fails.
+async function holdRefused(form, reasons, { url, secret, fetchImpl }) {
+  const target = url.replace(/\/leads\/?$/, '/held-leads');
+  if (target === url) return;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), HOLD_TIMEOUT_MS);
+  try {
+    const res = await fetchImpl(target, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': secret },
+      body: JSON.stringify({ ...form, reasons }),
+      signal: controller.signal,
+    });
+    if (!res.ok) console.log(JSON.stringify({ event: 'hold_failed', status: res.status }));
+  } catch {
+    console.log(JSON.stringify({ event: 'hold_failed' }));
+  } finally {
+    clearTimeout(timer);
   }
 }
 
