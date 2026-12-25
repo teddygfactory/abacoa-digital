@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Start your project — Abacoa Digital</title>
-<meta name="description" content="Get on the list for the Abacoa Digital AI receptionist. Joining is free and nothing is charged." />
+<title>Sign up | Abacoa Digital</title>
+<meta name="description" content="Sign up for an Abacoa Digital service. You get the scope and price in writing before you pay." />
 <meta name="robots" content="noindex" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -583,6 +583,8 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
   background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), transparent);
 }
+select.input { appearance: none; -webkit-appearance: none; padding-right: 44px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8951f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; }
+.order-pick { margin-bottom: 28px; }
 .ps-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .ps-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
 .ps-name { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 4vw, 34px); line-height: 1.05; letter-spacing: -0.01em; }
@@ -662,11 +664,11 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
   <div class="container">
     <div class="page-eyebrow">
       <span class="dot"></span>
-      <span>AI receptionist · Coming soon</span>
+      <span id="oEyebrow">Sign up</span>
     </div>
-    <h1 class="page-title">Get on <em>the list.</em></h1>
+    <h1 class="page-title">Let’s get you <em>started.</em></h1>
     <p class="page-sub">
-      Our AI receptionist is coming soon. Tell us about your business and what you want handled, and we'll tell you when it's ready. Nothing is charged for asking.
+      <span id="oIntro">Check the details, tell us where to reach you, and we’ll send the scope and price in writing. Nothing is charged today.</span>
     </p>
   </div>
 </section>
@@ -675,19 +677,20 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
   <div class="container">
 
     <div class="plan-summary" id="planSummary">
+      <div class="field order-pick"><label class="label" for="offer">What would you like?</label><select id="offer" class="input"></select></div>
       <div class="ps-top">
         <div>
-          <div class="ps-eyebrow">The waiting list</div>
+          <div class="ps-eyebrow">What you get</div>
           <div class="ps-name" id="psName">AI receptionist</div>
         </div>
         <div class="ps-price">
-          <span class="ps-amt" id="psAmt">$299</span><span class="ps-per">/ mo</span>
+          <span class="ps-amt" id="psAmt">$299</span><span class="ps-per" id="psPer">/ month</span>
           <div class="ps-setup" id="psSetup">+ setup $750</div>
         </div>
       </div>
       <ul class="ps-features" id="psFeatures"></ul>
-      <p id="psScope" class="step-desc" style="margin-top:18px">Joining the list costs nothing and doesn't commit you to anything. The price and limits are agreed in writing before any work starts.</p>
-      <p class="step-desc">Looking for help with a website, app or another workflow? <a href="/contact">Tell us what you want to build</a>.</p>
+      <p id="psScope" class="step-desc" style="margin-top:18px"></p>
+      <p class="step-desc">Not sure which one fits? <a href="/contact">Tell us what you need</a> and we’ll point you to it.</p>
     </div>
 
     <div class="form-card">
@@ -696,7 +699,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
 
         <div class="step active">
           <h2>Tell us about your <em>business.</em></h2>
-          <p class="step-desc">A few details so we know what your calls are like. Nothing is charged.</p>
+          <p class="step-desc">A few details so we can put your plan in writing.</p>
 
           <div class="field-row">
             <div class="field">
@@ -718,7 +721,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
               <div class="field-error">Please enter a valid email.</div>
             </div>
             <div class="field">
-              <label class="label" for="phone">Phone <span class="req">●</span></label>
+              <label class="label" for="phone">Phone <span id="phoneMark"></span></label>
               <input type="tel" id="phone" name="phone" class="input" placeholder="(555) 123-4567" required autocomplete="tel" />
               <div class="field-error">Please enter a phone number.</div>
             </div>
@@ -730,45 +733,36 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
           </div>
 
           <div class="field">
-            <label class="label">What do you want this to handle? <span class="optional">(pick any that fit)</span></label>
-            <div class="chips" id="fixChips">
-              <label class="chip"><input type="checkbox" name="mainfix" value="After-hours / missed calls" /><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>After-hours / missed calls</label>
-              <label class="chip"><input type="checkbox" name="mainfix" value="Slow follow-up" /><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Slow follow-up</label>
-              <label class="chip"><input type="checkbox" name="mainfix" value="AI agent / voice assistant" /><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>AI agent / voice assistant</label>
-              <label class="chip"><input type="checkbox" name="mainfix" value="Automation / workflows" /><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Automation / workflows</label>
-              <label class="chip"><input type="checkbox" name="mainfix" value="Website or landing page" /><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Website or landing page</label>
-              <label class="chip"><input type="checkbox" name="mainfix" value="Web or mobile app" /><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Web or mobile app</label>
-              <label class="chip"><input type="checkbox" name="mainfix" value="Dashboards / data / SaaS" /><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Dashboards / data / SaaS</label>
-              <label class="chip"><input type="checkbox" name="mainfix" value="Something else" /><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Something else</label>
+            <label class="label" for="site">Website or Google listing <span class="optional">(optional)</span></label>
+            <input type="text" id="site" name="site" class="input" inputmode="url" maxlength="400" placeholder="yourcompany.com" />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="label" for="day">Best day to reach you <span class="optional">(optional)</span></label>
+              <select id="day" class="input"><option value="">Any weekday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
+            </div>
+            <div class="field">
+              <label class="label" for="time">Best time <span class="optional">(optional)</span></label>
+              <select id="time" class="input"><option value="">Any time</option><option>Morning</option><option>Midday</option><option>Afternoon</option><option>Early evening</option></select>
             </div>
           </div>
 
           <div class="field">
-            <label class="label" for="timeline">Timeline <span class="optional">(optional)</span></label>
-            <select id="timeline" name="timeline" class="input">
-              <option value="">Select…</option>
-              <option value="ASAP">ASAP</option>
-              <option value="This month">This month</option>
-              <option value="1–3 months">1–3 months</option>
-              <option value="Just exploring">Just exploring</option>
-            </select>
-          </div>
-
-          <div class="field">
             <label class="label" for="details">Anything else? <span class="optional">(optional)</span></label>
-            <textarea id="details" name="details" class="textarea" style="min-height:96px;" placeholder="A sentence on what's going on is plenty — e.g. we miss half our leads after hours."></textarea>
+            <textarea id="details" name="details" class="textarea" style="min-height:96px;" placeholder="A sentence is plenty."></textarea>
           </div>
         </div>
 
         <p class="reassure">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-          <span><strong>This adds you to the waiting list. Nothing is charged.</strong></span>
+          <span><strong><span id="oReassure">Nothing is charged today. You see the scope and price in writing first.</span></strong></span>
         </p>
 
         <!-- Action bar -->
         <div class="actions" id="actions" style="justify-content:flex-end;">
           <button type="button" class="btn btn-primary" id="btnSubmit">
-            <span id="btnSubmitLabel">Get on the list</span>
+            <span id="btnSubmitLabel">Sign up</span>
             <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </button>
         </div>
@@ -783,13 +777,14 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
         <div class="success-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
-        <h2>Request received. <em>Talk soon.</em></h2>
+        <h2>You’re in. <em>Here’s what’s next.</em></h2>
         <p>
-          You’re on the list. We aim to reply within two business days, and nothing is charged.
+          <span id="oDone"></span>
         </p>
         <p style="margin-bottom: 36px;">
           If anything is urgent, you can reach us directly at <a href="mailto:hello@abacoadigital.com" style="color: var(--gold);">hello@abacoadigital.com</a>.
         </p>
+        <a id="payLink" href="#" rel="noopener" class="btn btn-primary" style="display:none;margin-right:12px">Pay now</a>
         <a id="bookingLink" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="display: none; margin-right: 12px;">
           Book the call now
           <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -863,18 +858,60 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
     try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
   });
 
-  // ===== The approved, month-to-month receptionist offer =====
-  // Old plan/term URL parameters cannot select retired offers.
-  const PLANS = {
-    starter: { name: 'AI receptionist', priceM: '$299', setupM: '+ setup $750',
-      features: ['Answers the calls you can’t get to', 'Takes the name, number, address and problem', 'Emails you a summary after the call', 'Leaves prices and arrival times to you'] },
+  // ===== What people can sign up for =====
+  // pay: a live Stripe payment link. While it is empty the page takes the
+  // request and says the payment link comes with the written agreement.
+  const OFFERS = {
+    receptionist: { name: 'AI receptionist', amt: '$299', per: '/ month', setup: '+ $750 setup, once', kind: 'buy', phone: true, pay: '', payLabel: '',
+      features: ['Answers the calls you can’t get to', 'Takes the name, number, address and problem', 'Emails you a summary after the call', 'Leaves prices and arrival times to you'],
+      scope: 'Setup is $375 to start and $375 when you approve it. The $299 a month starts only after your line is tested and live. Month to month.' },
+    listing: { name: 'Google listing improvements', amt: '$297', per: 'once', setup: '', kind: 'buy', pay: '', payLabel: '',
+      features: ['Hours and contact details', 'Categories and services', 'Photos', 'Description'],
+      scope: 'One fixed price for one listing. You keep ownership of it.' },
+    care: { name: 'Website care', amt: '$99', per: '/ month', setup: '', kind: 'buy', pay: '', payLabel: '',
+      features: ['Hosting', 'Updates and backups', 'A monthly check that your form still works'],
+      scope: 'Month to month. We look at your current site first to confirm we can take it on.' },
+    'care-edits': { name: 'Website care with edits', amt: '$129', per: '/ month', setup: '', kind: 'buy', pay: '', payLabel: '',
+      features: ['Everything in website care', 'Up to 30 minutes of changes each month'],
+      scope: 'Month to month. We look at your current site first to confirm we can take it on.' },
+    refresh: { name: 'Website refresh', amt: '$2,500', per: 'and up', setup: '', kind: 'call', phone: true,
+      features: ['Up to five pages', 'A clear way to call', 'A tested request form'],
+      scope: 'We agree on a fixed price in writing. Half to start and half when you approve it.' },
+    website: { name: 'New custom website', amt: '$4,500', per: 'and up', setup: '', kind: 'call', phone: true,
+      features: ['Designed around how your business works', 'You own the domain, content and customer information'],
+      scope: 'We agree on a fixed price in writing. Half to start and half when you approve it.' },
+    custom: { name: 'Custom tools', amt: 'Quoted', per: '', setup: '', kind: 'call', phone: true,
+      features: ['Calendars, reports and workspaces', 'Connections between the tools you use'],
+      scope: 'Tell us what takes up your day. You get a written plan and price before you decide.' },
   };
-  const state = { plan: 'starter', term: 'monthly' };
-  const selectedPlan = PLANS.starter;
-  document.getElementById('psName').textContent = selectedPlan.name;
-  document.getElementById('psAmt').textContent = selectedPlan.priceM;
-  document.getElementById('psSetup').textContent = selectedPlan.setupM;
-  document.getElementById('psFeatures').innerHTML = selectedPlan.features.map(function (f) { return '<li>' + f + '</li>'; }).join('');
+  const $ = function (id) { return document.getElementById(id); };
+  const picker = $('offer');
+  Object.keys(OFFERS).forEach(function (k) { picker.add(new Option(OFFERS[k].name, k)); });
+  let offerKey = 'receptionist';
+  function hasPay(o) { return o.kind === 'buy' && /^https:\/\/buy\.stripe\.com\/(?!test_)/.test(o.pay); }
+  function submitLabel() { const o = OFFERS[offerKey]; return o.kind === 'call' ? 'Ask for a call' : hasPay(o) ? 'Continue to payment' : 'Sign up'; }
+  function setOffer(key) {
+    offerKey = Object.prototype.hasOwnProperty.call(OFFERS, key) ? key : 'receptionist';
+    const o = OFFERS[offerKey], call = o.kind === 'call', pay = hasPay(o);
+    picker.value = offerKey;
+    $('psName').textContent = o.name; $('psAmt').textContent = o.amt; $('psPer').textContent = o.per; $('psSetup').textContent = o.setup;
+    $('psFeatures').replaceChildren.apply($('psFeatures'), o.features.map(function (f) { const li = document.createElement('li'); li.textContent = f; return li; }));
+    $('psScope').textContent = o.scope;
+    $('oEyebrow').textContent = call ? 'Ask for a call' : 'Sign up';
+    $('oIntro').textContent = call ? 'Tell us a little about it and when to reach you. We’ll call to talk it through, then send a price in writing. Nothing is charged for asking.'
+      : pay ? 'Check the details, tell us where to reach you, then pay securely through Stripe.'
+      : 'Check the details, tell us where to reach you, and we’ll send the scope and price in writing. Nothing is charged today.';
+    $('oReassure').textContent = pay ? 'You pay on the next step, on Stripe’s secure page.' : 'Nothing is charged today. You see the scope and price in writing first.';
+    $('phoneMark').textContent = o.phone ? '●' : '(optional)';
+    $('phoneMark').className = o.phone ? 'req' : 'optional';
+    $('phone').required = !!o.phone;
+    clearError($('phone').closest('.field'));
+    btnSubmitLabel.textContent = submitLabel();
+  }
+  picker.addEventListener('change', function () {
+    setOffer(picker.value);
+    history.replaceState(null, '', '?offer=' + offerKey);
+  });
 
   // ===== Single-step submit controller =====
   const form = document.getElementById('contactForm');
@@ -892,7 +929,7 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
       { id: 'name' },
       { id: 'business' },
       { id: 'email', test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } },
-      { id: 'phone' },
+      { id: 'phone', test: function (v) { return !OFFERS[offerKey].phone || !!v; } },
     ];
     checks.forEach(function (c) {
       const el = document.getElementById(c.id);
@@ -903,6 +940,8 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
     });
     return valid;
   }
+
+  setOffer(new URLSearchParams(location.search).get('offer'));
 
   // Clear errors as the user types
   form.addEventListener('input', (e) => {
@@ -920,32 +959,23 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
   });
 
   function collectData() {
-    const services = Array.from(document.querySelectorAll('input[name="mainfix"]:checked')).map(i => i.value);
+    const val = function (id) { return $(id).value.trim(); };
     return {
-      name:     document.getElementById('name').value.trim(),
-      business: document.getElementById('business').value.trim(),
-      email:    document.getElementById('email').value.trim(),
-      phone:    document.getElementById('phone').value.trim(),
-      bizType:  document.getElementById('bizType').value.trim(),
-      services: services,
-      timeline: document.getElementById('timeline').value,
-      details:  document.getElementById('details').value.trim(),
-      plan:     state.plan,
-      term:     state.term,
+      name: val('name'), business: val('business'), email: val('email'), phone: val('phone'),
+      bizType: val('bizType'), site: val('site'), details: val('details'),
+      when: [val('day') || 'Any weekday', (val('time') || 'any time').toLowerCase()].join(', '),
+      offer: OFFERS[offerKey],
     };
   }
 
-  function planLine(data) {
-    const p = PLANS.starter;
-    return p.name + ' (waiting list)';
-  }
+  function subjectLine(data) { return (data.offer.kind === 'call' ? 'Call request: ' : 'New sign-up: ') + data.offer.name; }
 
   function buildEmailBody(data) {
+    const o = data.offer;
     return [
-      'Receptionist waiting list — ' + PLANS[data.plan].name + ' / ' + data.term,
-      '',
-      '— Plan —',
-      planLine(data),
+      subjectLine(data),
+      'Price shown: ' + [o.amt, o.per, o.setup].filter(Boolean).join(' '),
+      'Payment: ' + (hasPay(o) ? 'sent to the Stripe page, check Stripe for the payment' : 'none taken, send the agreement first'),
       '',
       '— Contact —',
       'Name:     ' + data.name,
@@ -953,12 +983,8 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
       'Email:    ' + data.email,
       'Phone:    ' + (data.phone || '—'),
       'Type:     ' + (data.bizType || '—'),
-      '',
-      '— Wants handled —',
-      data.services.join(', ') || '—',
-      '',
-      '— Timeline —',
-      data.timeline || '—',
+      'Website:  ' + (data.site || '—'),
+      'Reach at: ' + data.when,
       '',
       '— Notes —',
       data.details || '—',
@@ -986,20 +1012,20 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
             extra: {
               role: '',
               phone: data.phone,
-              services: data.services,
+              services: [data.offer.name],
               budget: '',
-              timeline: data.timeline,
-              website: '',
+              timeline: data.when,
+              website: data.site,
               referral: '',
-              plan: data.plan,
-              term: data.term,
+              plan: data.offer.name,
+              term: data.offer.kind === 'call' ? 'call request' : 'sign-up',
               businessType: data.bizType,
               notes: data.details,
             },
           }),
         });
         if (res.ok) {
-          trackEvent('consultation_requested', { plan: data.plan, term: data.term, services: data.services });
+          trackEvent('consultation_requested', { offer: offerKey });
           showSuccess();
           return;
         }
@@ -1011,10 +1037,10 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
     }
 
     // Mailto fallback: opens user's mail client with everything filled in
-    const subject = encodeURIComponent('Receptionist waiting list — ' + PLANS[data.plan].name + ' / ' + data.term + ' — ' + data.name);
+    const subject = encodeURIComponent(subjectLine(data) + ', ' + data.name);
     const body = encodeURIComponent(buildEmailBody(data));
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-    trackEvent('consultation_mailto_fallback', { plan: data.plan, term: data.term });
+    trackEvent('consultation_mailto_fallback', { offer: offerKey });
     // Opening an email app does not prove that a message was sent.
     btnSubmit.disabled = false;
     btnSubmitLabel.textContent = 'Try sending again';
@@ -1027,6 +1053,11 @@ html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
     actions.style.display = 'none';
     const consent = document.querySelector('.consent');
     if (consent) consent.style.display = 'none';
+    const o = OFFERS[offerKey], pay = hasPay(o);
+    $('oDone').textContent = o.kind === 'call' ? 'We have your request for a ' + o.name.toLowerCase() + ' call. We aim to reply within two business days to confirm a time. Nothing has been charged.'
+      : pay ? 'We have your details. The last step is payment on Stripe’s secure page. Your receipt comes by email.'
+      : 'We have your sign-up for ' + o.name + '. We aim to send your written agreement and a secure payment link within two business days. Nothing has been charged.';
+    if (pay) { $('payLink').href = o.pay; $('payLink').textContent = o.payLabel; $('payLink').style.display = 'inline-flex'; }
     success.classList.add('active');
     if (BOOKING_URL) {
       const bookingLink = document.getElementById('bookingLink');

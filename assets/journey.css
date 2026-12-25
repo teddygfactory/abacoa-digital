@@ -199,3 +199,13 @@
 .call-still img { display:block; width:100%; height:auto; transition:transform .5s ease; }
 .call-still:hover img, .call-still:focus-visible img { transform:scale(1.02); }
 @media(prefers-reduced-motion:reduce) { .call-still img { transition:none; } }
+
+/* Every price is a way in: the whole row is the link. */
+.price-grid dl div { position:relative; }
+.price-link { color:inherit; text-decoration:none; }
+.price-link::after { content:""; position:absolute; inset:0 -14px; border-radius:10px; }
+.price-link:focus-visible { outline:none; }
+.price-link:focus-visible::after { outline:2px solid var(--gold); outline-offset:-2px; }
+.price-grid .price-go { display:inline-block; margin-top:8px; font:500 15px/1.4 var(--sans); color:var(--gold); }
+html[data-theme="light"] .price-grid .price-go { color:#7a5f0c; }
+@media (hover:hover) { .price-grid dl div:hover .price-link::after { background:rgba(212,175,55,.09); } .price-grid dl div:hover .price-link { text-decoration:underline; text-underline-offset:4px; } }
