@@ -46,7 +46,7 @@ The header button switches themes and saves the choice in localStorage. Every pa
 
 ### Forms (`contact.html`, `start.html`)
 
-Both are single-page forms that check the required fields and send to `/api/lead`. Each request carries `_hp` (a hidden box people leave blank) and `_elapsed_ms`, so `REQUIRE_FORM_SIGNALS=1` can be turned on in Vercel.
+Both are single-page forms that check the required fields and send to `/api/lead`. Each request carries `_hp` (a hidden box people leave blank) and `_elapsed_ms`, and `/api/lead` refuses requests without them (set `REQUIRE_FORM_SIGNALS=0` in Vercel to turn that off). It also refuses combinations that real customers don't send, such as every box ticked with a scrambled name. Refused visitors see a notice with our email address.
 
 ### Form submission — agent webhook with mailto fallback
 
