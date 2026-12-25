@@ -15,13 +15,19 @@ function contact({ name = 'Dana Ruiz', email = 'dana@example.com', company = '',
 function start({ name = 'Dana Ruiz', email = 'dana@example.com', company = 'Ruiz Roofing', notes = '', businessType = '', ...rest } = {}) {
   return { name, email, company, message: 'New sign-up: Website care', _hp: '', _elapsed_ms: 40000, extra: { services: ['Website care'], notes, businessType }, ...rest };
 }
-async function send(payload, extraEnv = {}) {
-  let forwarded = null;
+async function send(payload, extraEnv = {}, holdFails = false) {
+  let forwarded = null, held = null;
   const { handle } = await lead;
   const res = await handle(new Request('https://abacoadigital.com/api/lead', {
     method: 'POST', headers: { origin: 'https://abacoadigital.com', 'content-type': 'application/json' }, body: JSON.stringify(payload),
-  }), { env: { ...env, ...extraEnv }, fetchImpl: async (url, init) => { forwarded = JSON.parse(init.body); return new Response('{"ok":true}'); } });
-  return { status: res.status, forwarded };
+  }), { env: { ...env, ...extraEnv }, fetchImpl: async (url, init) => {
+    if (url.endsWith('/held-leads')) {
+      held = JSON.parse(init.body);
+      if (holdFails) throw new Error('offline');
+    } else forwarded = JSON.parse(init.body);
+    return new Response('{"ok":true}');
+  } });
+  return { status: res.status, forwarded, held };
 }
 
 test('blocks the every-box-ticked bot, with prefilled, empty or random notes', async () => {
@@ -66,4 +72,16 @@ test('needs the hidden field and timer, and never forwards them', async () => {
   assert.equal((await send(contact({ _hp: 'filled in' }))).status, 403);
   const { forwarded } = await send(contact());
   assert.ok(!('_hp' in forwarded) && !('_elapsed_ms' in forwarded));
+});
+
+test('keeps refused forms on the quiet list, never as a lead', async () => {
+  const refused = contact({ name: 'Real Person', _hp: 'autofilled' });
+  const { status, forwarded, held } = await send(refused);
+  assert.equal(status, 403);
+  assert.equal(forwarded, null);
+  assert.equal(held.name, 'Real Person');
+  assert.deepEqual(held.reasons, ['honeypot']);
+  assert.ok(!('_hp' in held));
+  assert.equal((await send(refused, {}, true)).status, 403);
+  assert.equal((await send(contact())).held, null);
 });
