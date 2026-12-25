@@ -316,6 +316,15 @@
 
   setOffer(new URLSearchParams(location.search).get('offer'));
 
+  // Bring along the apps someone picked in the See it work example. They can edit or delete it.
+  if (offerKey === 'custom') {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem('abacoaStack'));
+      if (kept && Array.isArray(kept.apps) && !$('details').value) $('details').value = 'Apps I picked on your site: ' + kept.apps.join(', ') + '.';
+      if (kept && kept.name && !$('business').value) $('business').value = kept.name;
+    } catch (e) {}
+  }
+
   // Clear errors as the user types
   form.addEventListener('input', (e) => {
     const f = e.target.closest('.field');

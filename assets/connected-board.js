@@ -2,8 +2,8 @@
 // The four businesses live in connected-board-data.js. Everything is made up and nothing is sent anywhere.
 (() => {
   const root = document.getElementById('app-workbench');
-  const businesses = window.connectedBoardData;
-  if (!root || !businesses) return;
+  const businesses = window.connectedBoardData, stack = window.connectedBoardStack;
+  if (!root || !businesses || !stack) return;
 
   const tools = {
     home: ['Dashboard', '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'],
@@ -16,12 +16,13 @@
   };
   const keys = Object.keys(tools);
   // The apps each screen borrows its habits from. Names only: these are other companies' products.
-  const suites = { ms: ['Microsoft 365', 'Outlook', 'Outlook'], google: ['Google Workspace', 'Gmail', 'Google Calendar'] };
-  const chats = { teams: 'Teams', slack: 'Slack' };
-  const colors = { Outlook: '#0f6cbd', Gmail: '#c5221f', 'Google Calendar': '#0b57d0', Teams: '#5b5fc7', Slack: '#4a154b', Notion: '#2f2e2b', Stripe: '#533afd', QuickBooks: '#227a1e', Texts: '#1273ea', Weather: '#3f73a8' };
+  const { slots, colors, questions } = stack;
   const mark = name => `<i class="cb-mark" style="--c:${colors[name]}">${name[0]}</i>`;
-  const setup = { name: '', suite: 'ms', chat: 'teams', device: 'laptop' };
-  const app = key => ({ inbox: suites[setup.suite][1], mail: suites[setup.suite][1], calendar: suites[setup.suite][2], team: chats[setup.chat], chat: chats[setup.chat], customers: 'Notion', records: 'Notion', invoices: 'Stripe', pay: 'Stripe', text: 'Texts', weather: 'Weather' })[key] || '';
+  const setup = { name: '', suite: 'ms', chat: 'teams', crm: 'notion', book: 'calendly', pay: 'stripe', books: 'quickbooks', device: 'laptop' };
+  const picked = slot => slots[slot].apps[setup[slot]];
+  const app = key => ({ inbox: setup.suite === 'ms' ? 'Outlook' : 'Gmail', calendar: setup.suite === 'ms' ? 'Outlook' : 'Google Calendar', team: picked('chat'), customers: picked('crm'), invoices: picked('pay'), books: picked('books'), book: picked('book'), text: 'Texts', weather: 'Weather' })[{ mail: 'inbox', chat: 'team', records: 'customers', pay: 'invoices' }[key] || key] || '';
+  // What each customer app calls its list, and the two ways it shows it.
+  const lists = { notion: ['Customers', 'Table', 'Board'], hubspot: ['Contacts', 'List', 'Board'], jobber: ['Clients', 'List', 'Board'], housecall: ['Customers', 'List', 'Board'], airtable: ['Customers', 'Grid', 'Kanban'] };
   const glyphs = {
     star: '<path d="m12 4 2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7l5.6-.7z"/>', find: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>', plus: '<path d="M12 5v14M5 12h14"/>',
     reply: '<path d="M10 6 4 12l6 6M4 12h9a7 7 0 0 1 7 6"/>', archive: '<path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4"/>', flag: '<path d="M6 21V4h11l-2 4 2 4H6"/>', unread: '<path d="M4 9v10h16V9l-8-5zM4 10l8 5 8-5"/>',
@@ -70,9 +71,9 @@
 
   let biz = 'ac', step = 0, view = 'home', screen = 'home', busy = false, run = 0, flowRun = 0, ui;
   // The business on show, with the visitor's own name, wording and calendar moves laid over the sample.
-  const co = () => { const b = businesses[biz]; return { ...b, shop: esc(setup.name || b.shop), ...ui?.words, events: b.events.map((e, i) => ui?.moved[i] ? [ui.moved[i][0], ui.moved[i][1], e[2], ui.moved[i][2], ...e.slice(4)] : e) }; };
+  const co = () => { const b = businesses[biz], all = [...b.events, ...(ui?.added || []).map(e => [...e, `Booked online with ${app('book')}.`])]; return { ...b, shop: esc(setup.name || b.shop), ...ui?.words, events: all.map((e, i) => ui?.moved[i] ? [ui.moved[i][0], ui.moved[i][1], e[2], ui.moved[i][2], ...e.slice(4)] : e) }; };
   // Where a visitor has clicked. The story never depends on it.
-  const fresh = () => ({ mail: 'story', tab: 'all', find: '', gone: new Set(), flagged: new Set(), read: new Set(['story']), replied: new Set(), words: {}, drafts: {}, room: 0, talk: {}, typing: null, liked: new Set(['0:1']), cal: businesses[biz].view, day: 0, off: new Set(), peek: null, moved: {}, told: {}, person: null, layout: 'table', ticked: new Set(['story:0']), notes: {}, bill: 'story', nudged: new Set(), links: [], linking: false, flow: 0, at: -1, own: { when: 0, then: [0, 2], ask: true }, open: { inbox: true, team: true, invoices: true, flows: false } });
+  const fresh = () => ({ mail: 'story', tab: 'all', find: '', gone: new Set(), flagged: new Set(), read: new Set(['story']), replied: new Set(), words: {}, drafts: {}, room: 0, talk: {}, typing: null, liked: new Set(['0:1']), cal: businesses[biz].view, day: 0, off: new Set(), peek: null, moved: {}, told: {}, added: [], booking: false, bookDay: 0, person: null, layout: 'table', ticked: new Set(['story:0']), notes: {}, bill: 'story', nudged: new Set(), links: [], linking: false, flow: 0, at: -1, own: { when: 0, then: [0, 2], ask: true }, open: { inbox: true, team: true, invoices: true, flows: false } });
 
   // ---- the business as it stands at one step of the story
   const slot = (b, s) => b.visit[s >= 4 ? 1 : 0];
@@ -119,10 +120,10 @@
     const box = (e, id, cls = '', tail = '') => press('event:' + id, `<b>${e[4]}</b><span>${who(b, e[5])[0]}</span><small>${tail || time(e[1])}</small>`, `cb-event ${cls}${e[2] <= 1 ? ' is-brief' : ''}`, `data-tone="${e[3]}" data-day="${e[0]}" style="--d:${e[0]};--t:${e[1] - b.from};--h:${e[2]};--c:${e[3]}"`);
     const [d0, t0, h0] = b.visit[1];
     const month = Array.from({ length: 30 }, (_, i) => { const n = i + 1, d = n - 8; return d >= 0 && d < 5 ? press('day:' + d, n, '', `aria-label="${days[d]}, June ${n}"`) : `<span>${n}</span>`; }).join('');
-    return `<div class="cb-cal"><div class="cb-tools">${press('today', 'Today')}<h3 data-range></h3><div class="cb-tabs" role="group" aria-label="View">${press('cal:day', 'Day')}${press('cal:week', 'Work week')}</div></div>
+    return `<div class="cb-cal"><div class="cb-tools">${press('today', 'Today')}<h3 data-range></h3><div class="cb-tabs" role="group" aria-label="View">${press('cal:day', 'Day')}${press('cal:week', 'Work week')}</div>${press('book', mark(app('book')) + '<span>Booking page</span>', 'cb-book-go', 'aria-label="Booking page"')}</div>
       <aside><b>June 2026</b><div class="cb-month">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<i>${d}</i>`).join('')}${month}</div><b>${b.kind === 'chairs' ? 'Chairs' : 'Calendars'}</b>${b.crew.map((c, i) => press('crew:' + i, `<u>${icon(glyphs.tick)}</u>${c[0]}`, 'cb-crew', `data-tone="${i}"`)).join('')}</aside>
       <div class="cb-sheet"><div class="cb-days">${days.map((d, i) => press('day:' + i, `<span>${d.slice(0, 3)}</span><b>${8 + i}</b>`, '', `aria-label="${d}, June ${8 + i}"`)).join('')}${b.crew.map((c, i) => `<span class="cb-lane-name" data-tone="${i}">${c[0]}</span>`).join('')}</div>
-      <div class="cb-grid">${Array.from({ length: 8 }, (_, i) => `<small style="--t:${i}">${time(b.from + i)}</small>`).join('')}<div class="cb-lanes">${b.events.map((e, i) => box(e, i, 'is-loose' + (ui.moved[i] ? ' is-late' : ''))).join('')}<p class="cb-event cb-hold" data-day="${d0}" style="--d:${d0};--t:${t0 - b.from};--h:${h0};--c:0"><b>Held for ${b.first}</b></p>${box(visit(b, s), 'story', 'cb-visit')}<hr></div></div></div><div class="cb-peek" hidden></div></div>`;
+      <div class="cb-grid">${Array.from({ length: 8 }, (_, i) => `<small style="--t:${i}">${time(b.from + i)}</small>`).join('')}<div class="cb-lanes">${b.events.map((e, i) => box(e, i, 'is-loose' + (ui.moved[i] ? ' is-late' : ''))).join('')}<p class="cb-event cb-hold" data-day="${d0}" style="--d:${d0};--t:${t0 - b.from};--h:${h0};--c:0"><b>Held for ${b.first}</b></p>${box(visit(b, s), 'story', 'cb-visit')}<hr></div></div></div><div class="cb-peek" hidden></div><div class="cb-booker" role="group" aria-label="Sample booking page" hidden></div></div>`;
   }
 
   // Kept in place between steps so a visit can slide to its new time.
@@ -142,6 +143,9 @@
     box.querySelectorAll('[data-act^="day:"]').forEach(el => { const i = +el.dataset.act.slice(4); el.classList.toggle('is-today', i === nd); el.setAttribute('aria-pressed', String(day && i === ui.day)); });
     box.querySelectorAll('[data-act^="cal:"]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.act === 'cal:' + ui.cal)));
     box.querySelectorAll('.cb-crew').forEach((el, i) => el.setAttribute('aria-pressed', String(!ui.off.has(i))));
+    const booker = box.querySelector('.cb-booker');
+    booker.hidden = !ui.booking;
+    if (ui.booking) booker.innerHTML = `<header><i class="cb-face" data-tone="4">${esc((setup.name || b.shop)[0].toUpperCase())}</i><span><b>Book with ${b.shop}</b><small>What your customers see. Pick a time as if you were one.</small></span>${press('unbook', icon(glyphs.close), '', 'aria-label="Close"')}</header><div class="cb-book-days">${days.map((n, i) => press('bookday:' + i, `<span>${n.slice(0, 3)}</span><b>${8 + i}</b>`, '', `${pressed(i === ui.bookDay)} aria-label="${n}, June ${8 + i}"${openTimes(b, i).length ? '' : ' disabled'}`)).join('')}</div><div class="cb-times">${openTimes(b, ui.bookDay).map(([t]) => press('take:' + t, time(t))).join('') || '<p class="cb-none">Nothing open that day.</p>'}</div><small class="cb-by">${mark(app('book'))}${app('book')}</small>`;
     const peek = box.querySelector('.cb-peek'), id = ui.peek;
     peek.hidden = id === null || id === 'story' && !s;
     if (peek.hidden) { peek.innerHTML = ''; return; }
@@ -161,9 +165,10 @@
     const said = b.rooms.map((r, i) => [...(i ? r[1].map(m => [0, crew[m[0]], m[1], m[2]]) : story), ...(ui.talk[i] || [])]);
     const room = ui.room, slack = setup.chat === 'slack', named = i => slack ? '# ' + b.rooms[i][0].toLowerCase().replace(/ /g, '-') : b.rooms[i][0];
     const draft = room === 0 ? s === 4 ? b.done : '' : ui.talk[room] ? '' : b.rooms[room][2];
+    const heads = { teams: ['Chats', 'People'], slack: [b.shop, 'Direct messages'], gchat: ['Spaces', 'Direct messages'] }[setup.chat];
     const like = n => { const on = ui.liked.has(`${room}:${n}`); return press(`like:${room}:${n}`, `👍${on ? ' 1' : ''}`, 'cb-like', `${pressed(on)} aria-label="Thumbs up"`); };
     const bubble = (m, n, list) => `<li class="${m[1] === 'You' ? 'is-you' : m[1] === 'Schedule' ? 'is-tool' : ''}${m[0] && m[0] === s || n === list.length - 1 && ui.talk[room] ? ' is-fresh' : ''}">${m[1] === 'You' ? face('You', 4) : m[1] === 'Schedule' ? `<i class="cb-face cb-bot">${icon(tools.calendar[1])}</i>` : face(m[1], crew.indexOf(m[1]) + 1)}<span><small><b>${m[1]}</b>${m[2]}</small><span class="cb-bubble">${m[3]}</span>${like(n)}</span></li>`;
-    return `<div class="cb-split cb-chats${ui.open.team ? ' is-reading' : ''}"><div class="cb-pane"><h4>${slack ? b.shop : 'Chats'}</h4>${b.rooms.map((r, i) => { const m = said[i].at(-1); return press('room:' + i, `<i class="cb-face" data-tone="${i + 2}">${r[0][0]}</i><span><b>${named(i)}</b><time>${/^[A-Z]/.test(m[2]) ? m[2].split(' ')[0] : m[2]}</time><small>${m[1]}: ${m[3].replace(/<.*/, '')}</small></span>`, `cb-mail${i === room ? ' is-on' : ''}`, i === room ? 'aria-current="true"' : ''); }).join('')}<h4>${slack ? 'Direct messages' : 'People'}</h4>${b.crew.map((c, i) => press('at:' + i, `${face(c[0], i + 1)}<span><b>${c[0]}</b><small>${c[1]}</small></span>`, 'cb-mate', `aria-label="Mention ${c[0]}"`)).join('')}</div>
+    return `<div class="cb-split cb-chats${ui.open.team ? ' is-reading' : ''}"><div class="cb-pane"><h4>${heads[0]}</h4>${b.rooms.map((r, i) => { const m = said[i].at(-1); return press('room:' + i, `<i class="cb-face" data-tone="${i + 2}">${r[0][0]}</i><span><b>${named(i)}</b><time>${/^[A-Z]/.test(m[2]) ? m[2].split(' ')[0] : m[2]}</time><small>${m[1]}: ${m[3].replace(/<.*/, '')}</small></span>`, `cb-mail${i === room ? ' is-on' : ''}`, i === room ? 'aria-current="true"' : ''); }).join('')}<h4>${heads[1]}</h4>${b.crew.map((c, i) => press('at:' + i, `${face(c[0], i + 1)}<span><b>${c[0]}</b><small>${c[1]}</small></span>`, 'cb-mate', `aria-label="Mention ${c[0]}"`)).join('')}</div>
       <div class="cb-read"><header class="cb-room">${press('back:team', icon(glyphs.back) + 'Chats', 'cb-back')}<b>${named(room)}</b><span>${crew.map((c, i) => face(c, i + 1)).join('')}</span></header><ol class="cb-say">${said[room].map(bubble).join('')}${ui.typing?.[0] === room ? `<li>${face(ui.typing[1], crew.indexOf(ui.typing[1]) + 1)}<span><span class="cb-bubble is-typing"><i></i><i></i><i></i></span></span></li>` : ''}</ol>
       <form class="cb-compose${draft ? ' is-draft' : ''}" data-form="chat"><input name="text" maxlength="200" autocomplete="off" aria-label="Message ${b.rooms[room][0]}" placeholder="${slack ? 'Message ' + named(room) : 'Type a message'}" value="${draft}"${room === 0 && draft ? ' data-write="done"' : ''}>${room === 0 && draft ? '<button type="button" class="cb-main-go" data-send>Send</button>' : '<button class="cb-main-go">Send</button>'}</form></div></div>`;
   }
@@ -175,7 +180,7 @@
   // ---- customers
   function customers(b, s) {
     const rows = [...(s ? [-1] : []), ...b.people.keys()], open = ui.person === 'story' ? (s ? -1 : null) : ui.person;
-    const key = i => i < 0 ? 'story' : i, board = ui.layout === 'board';
+    const key = i => i < 0 ? 'story' : i, board = ui.layout === 'board', names = lists[setup.crm];
     const row = i => { const p = who(b, i); return `<tr class="${i < 0 ? 'is-fresh' : ''}${i === open ? ' is-on' : ''}"><td>${press('person:' + key(i), face(p[0]) + `<b>${p[0]}</b>`)}</td><td>${p[1]}</td><td>${p[2]}</td><td>${badge(state(b, s, i))}</td></tr>`; };
     const lanes = [['Talking', /request|change|Quote/], ['Booked', /Booked/], ['Finished', /done|sent$|Paid/]].map(([name, test]) => [name, rows.filter(i => test.test(state(b, s, i)) && !(name === 'Finished' && /Quote/.test(state(b, s, i))))]);
     let card = '';
@@ -185,7 +190,7 @@
       card = `<div class="cb-card"><header><span><b>${p[0]}</b><small>${p[3]}</small></span>${press('unperson', icon(glyphs.close), '', 'aria-label="Close"')}</header><dl><dt>${b.cols[0]}</dt><dd>${p[1]}</dd><dt>${b.cols[1]}</dt><dd>${p[2]}</dd><dt>Status</dt><dd>${badge(state(b, s, open))}</dd></dl>
         <h4>To do</h4>${b.todo.map((t, n) => press(`tick:${key(open)}:${n}`, `<u>${icon(glyphs.tick)}</u><span>${t}</span>`, 'cb-todo', pressed(ui.ticked.has(`${key(open)}:${n}`)))).join('')}<h4>Everything so far</h4>${log.map(l => press(l[2], `${mark(app(l[3]))}<span>${l[1]}</span><time>${l[0]}</time>`, 'cb-log')).join('')}<label class="cb-jot">Notes<textarea rows="2" maxlength="300" data-write="note:${key(open)}" placeholder="Write a note for next time">${ui.notes[key(open)] || ''}</textarea></label></div>`;
     }
-    return `<div class="cb-page"><header><h3>Customers</h3><div class="cb-tabs" role="group" aria-label="Layout">${press('layout:table', 'Table', '', pressed(!board))}${press('layout:board', 'Board', '', pressed(board))}</div><span>${s ? 128 : 127} people</span></header>${board ? `<div class="cb-lanes3">${lanes.map(l => `<div><h4>${l[0]} <i>${l[1].length}</i></h4>${l[1].map(i => press('person:' + key(i), `<b>${who(b, i)[0]}</b><small>${who(b, i)[1]}</small>${badge(state(b, s, i))}`)).join('')}</div>`).join('')}</div>` : `<table><thead><tr><th>Name</th><th>${b.cols[0]}</th><th>${b.cols[1]}</th><th>Status</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`}${card}</div>`;
+    return `<div class="cb-page"><header><h3>${names[0]}</h3><div class="cb-tabs" role="group" aria-label="Layout">${press('layout:table', names[1], '', pressed(!board))}${press('layout:board', names[2], '', pressed(board))}</div><span>${s ? 128 : 127} people</span></header>${board ? `<div class="cb-lanes3">${lanes.map(l => `<div><h4>${l[0]} <i>${l[1].length}</i></h4>${l[1].map(i => press('person:' + key(i), `<b>${who(b, i)[0]}</b><small>${who(b, i)[1]}</small>${badge(state(b, s, i))}`)).join('')}</div>`).join('')}</div>` : `<table><thead><tr><th>Name</th><th>${b.cols[0]}</th><th>${b.cols[1]}</th><th>Status</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`}${card}</div>`;
   }
 
   // ---- payments
@@ -195,7 +200,7 @@
     const x = all.find(i => i.id === ui.bill) || all[0], p = who(b, x.p), sum = list => list.reduce((n, i) => n + i.total, 0);
     const got = sum(all.filter(i => i.state === 'Paid')), due = sum(all.filter(i => i.state !== 'Paid')), line = [0, .16, .16, .4, .52, .52, 1].map((v, i) => [i * 40, 42 - v * 36 * Math.min(1, got / (b.price * 6))]);
     const right = ui.linking ? `<form class="cb-new" data-form="link"><h3>New payment link</h3><label>Who is it for?<select name="to">${b.people.map((n, i) => `<option value="${i}">${n[0]}</option>`).join('')}</select></label><label>Amount in dollars<input name="total" type="number" min="1" max="9999" step="1" value="95" required></label><p>They get a text with a secure page to pay on.</p><button class="cb-main-go">Send the link</button></form>`
-      : `<div class="cb-desk-go">${press('back:invoices', icon(glyphs.back) + 'All payments', 'cb-back')}${badge(x.state)}${x.state === 'Paid' ? `<span class="cb-books">${mark('QuickBooks')}In QuickBooks</span>` : ''}${x.id === 'story' && s === 5 ? '<button type="button" class="cb-main-go" data-send>Send invoice</button>' : /Due/.test(x.state) ? press('nudge', 'Send a reminder', 'cb-main-go') : ''}</div>
+      : `<div class="cb-desk-go">${press('back:invoices', icon(glyphs.back) + 'All payments', 'cb-back')}${badge(x.state)}${x.state === 'Paid' ? `<span class="cb-books">${mark(app('books'))}In ${app('books')}</span>` : ''}${x.id === 'story' && s === 5 ? '<button type="button" class="cb-main-go" data-send>Send invoice</button>' : /Due/.test(x.state) ? press('nudge', 'Send a reminder', 'cb-main-go') : ''}</div>
       <div class="cb-paper${x.id === 'story' && s === 5 ? ' is-fresh' : ''}"><header><b>${b.shop}</b><span>Invoice ${x.no}<small>${x.date}, 2026</small></span></header><p><small>Bill to</small>${p[0]}<br>${/chair/.test(p[3]) ? 'Jupiter' : p[3]}</p><table><tbody>${x.lines.map(l => `<tr><td>${l[0]}</td><td>${money(l[1])}.00</td></tr>`).join('')}</tbody><tfoot><tr><td>${x.state === 'Paid' ? 'Paid' : 'Total'}</td><td>${money(x.total)}.00</td></tr></tfoot></table><p class="cb-thanks">${x.state === 'Paid' ? 'Visa ending 4242. ' : ''}Thank you for your business.</p></div>`;
     return `<div class="cb-money"><header><div><small>Paid in June</small><b class="${paid && s === 7 ? 'is-fresh' : ''}">${money(got)}</b></div><svg viewBox="0 0 240 46" preserveAspectRatio="none" aria-hidden="true"><path d="M${line.map(q => q.join(' ')).join('L')}"/></svg><div><small>Still to come</small><b>${money(due)}</b></div>${press('link', icon(glyphs.plus) + 'Payment link', 'cb-main-go')}</header>
       <div class="cb-split cb-bills${ui.open.invoices ? ' is-reading' : ''}"><div class="cb-pane">${all.map(i => press('bill:' + i.id, `<span><b>${money(i.total)}</b>${badge(i.state)}<small>${who(b, i.p)[0]}</small><time>${i.date}</time></span>`, `cb-mail${i === x && !ui.linking ? ' is-on' : ''}`, i === x && !ui.linking ? 'aria-current="true"' : '')).join('')}</div><div class="cb-desk">${right}</div></div></div>`;
@@ -203,7 +208,7 @@
 
   // ---- workflows
   const own = {
-    when: [['A text or call comes in', 'A new customer needs help.', 'text'], ['Someone fills in the website form', 'Name, address and what they need.', 'mail'], ['A payment lands', 'Paid by card, right on time.', 'pay'], ['A job is marked done', 'The crew says it went well.', 'chat'], ['Every Friday at 4', 'Time to wrap up the week.', 'calendar']],
+    when: [['A text or call comes in', 'A new customer needs help.', 'text'], ['Someone fills in the website form', 'Name, address and what they need.', 'mail'], ['Someone books online', 'They picked an open time.', 'book'], ['A payment lands', 'Paid by card, right on time.', 'pay'], ['A job is marked done', 'The crew says it went well.', 'chat'], ['Every Friday at 4', 'Time to wrap up the week.', 'calendar']],
     then: [['Text the customer', 'A short note in your own words.', 'text'], ['Put it on the calendar', 'In the next open spot that fits.', 'calendar'], ['Tell the team', 'The right people see it, once.', 'chat'], ['Update the customer page', 'Everything in one place for next time.', 'records'], ['Send a payment link', 'They can pay from their phone.', 'pay'], ['Email me a summary', 'One short list, no digging.', 'mail']]
   };
   const flowSteps = b => { if (ui.flow !== 'own') return b.flows[ui.flow][2]; const { when, then, ask } = ui.own, [t, d, a] = own.when[when]; return [['in', t, d, a], ...(ask ? [['ask', 'You take a look', 'Nothing goes out until you say so.', 'Looks good']] : []), ...then.map(i => ['send', ...own.then[i]])]; };
@@ -282,10 +287,9 @@
       <label class="cb-name"><span>Your company</span><input type="text" data-name maxlength="26" autocomplete="off" placeholder="Type your company name"></label>
       <div class="cb-pick" role="group" aria-label="Pick a kind of business">${Object.entries(businesses).map(([key, b]) => `<button type="button" data-biz="${key}">${b.label.replace(/^an? /, '').replace(/ company$/, '').replace(/^./, c => c.toUpperCase())}</button>`).join('')}</div>
       </div><div>
-      <div class="cb-choice" role="group" aria-label="Mail and calendar"><span>Mail and calendar</span><div>${Object.entries(suites).map(([key, v]) => `<button type="button" data-set="suite:${key}">${mark(v[1])}${v[0]}</button>`).join('')}</div></div>
-      <div class="cb-choice" role="group" aria-label="Team chat"><span>Team chat</span><div>${Object.entries(chats).map(([key, v]) => `<button type="button" data-set="chat:${key}">${mark(v)}${v}</button>`).join('')}</div></div>
+      <div class="cb-choice" role="group" aria-label="How to choose your apps"><span>Your stack</span><div><button type="button" data-mode="pick">Pick it yourself</button><button type="button" data-mode="ask">Pick it for me</button></div></div>
       <div class="cb-choice cb-on" role="group" aria-label="See it on"><span>See it on</span><div>${['desktop', 'laptop', 'tablet', 'phone'].map(d => `<button type="button" data-set="device:${d}">${d.replace(/^./, c => c.toUpperCase())}</button>`).join('')}</div></div>
-    </div></div>
+    </div><div class="cb-stack" data-stack role="group"></div></div>
     <div class="cb-swap" role="group" aria-label="Phone or dashboard"><button type="button" data-node="phone" data-phone-label></button><button type="button" data-swap>The business</button></div>
     <div class="cb-scene">
       <div class="cb-phone" id="cb-phone"><small class="cb-cap">Your customer’s</small><div class="cb-glass"><div class="cb-status" aria-hidden="true"><span data-clock></span><i></i><svg viewBox="0 0 46 12"><path d="M0 9h2v3H0zM4 7h2v5H4zM8 4h2v8H8zM12 1h2v11h-2z"/><rect x="24" y="1.5" width="18" height="9" rx="2.8" fill="none" stroke="currentColor"/><rect x="26" y="3.5" width="12" height="5" rx="1.2"/><path d="M43.5 4.5v3"/></svg></div><header><i data-shop-letter></i><b data-shop></b></header><div class="cb-chat" role="log" aria-label="Sample text messages"></div><div class="cb-pay" aria-live="polite"></div><footer><span class="cb-plus" aria-hidden="true">+</span><span class="cb-field"></span><button type="button" data-send aria-label="Send the text">${icon('<path d="M12 19V5M6 11l6-6 6 6"/>')}</button></footer><u aria-hidden="true"></u></div></div>
@@ -306,14 +310,14 @@
     const box = $('.cb-chat');
     box.innerHTML = `<small>Text Message<br>${sent < 5 ? 'Today' : days[b.visit[1][0]]}</small>` + lines.map(l => `<p class="is-${l[1]}${l[0] === sent ? ' is-fresh' : ''}">${l[2]}</p>`).join('') + (latest?.[1] === 'me' && !typing ? '<small class="is-right">Delivered</small>' : '') + (typing ? '<p class="is-them is-typing"><i></i><i></i><i></i></p>' : '');
     box.scrollTop = box.scrollHeight;
-    $('.cb-pay').innerHTML = paying ? `<div><small>Pay ${b.shop}</small><b>${money(b.price)}.00</b><p><i>VISA</i>ending 4242</p><span class="${paying === 'done' ? 'is-done' : ''}">${paying === 'done' ? icon(glyphs.tick) + 'Paid' : 'Paying…'}</span><small>Secure checkout by Stripe</small></div>` : '';
+    $('.cb-pay').innerHTML = paying ? `<div><small>Pay ${b.shop}</small><b>${money(b.price)}.00</b><p><i>VISA</i>ending 4242</p><span class="${paying === 'done' ? 'is-done' : ''}">${paying === 'done' ? icon(glyphs.tick) + 'Paid' : 'Paying…'}</span><small>Secure checkout by ${app('pay')}</small></div>` : '';
     $('.cb-field').textContent = next || 'Text Message';
     $('.cb-phone footer').classList.toggle('is-draft', Boolean(next));
   }
 
   function paint(key, s) {
     const b = co(), panel = $(`[data-screen="${key}"]`);
-    if (key !== 'calendar' || panel.dataset.biz !== biz || panel.dataset.moved !== JSON.stringify([ui.moved, setup])) { panel.innerHTML = screens[key](b, s); panel.dataset.biz = biz; panel.dataset.moved = JSON.stringify([ui.moved, setup]); }
+    if (key !== 'calendar' || panel.dataset.biz !== biz || panel.dataset.moved !== JSON.stringify([ui.moved, ui.added, setup])) { panel.innerHTML = screens[key](b, s); panel.dataset.biz = biz; panel.dataset.moved = JSON.stringify([ui.moved, ui.added, setup]); }
     if (key === 'calendar') placeCalendar(b, s);
     const talk = panel.querySelector('.cb-say'), letters = panel.querySelector('.cb-letters');
     if (talk) talk.scrollTop = talk.scrollHeight;
@@ -337,9 +341,9 @@
     const [name, text, label] = end ? ['That’s the whole visit', `${b.first} asked once. Nobody typed it in twice.`, ''] : cues[step](b);
     $('[data-who]').textContent = name; $('[data-say]').textContent = text;
     go.textContent = label; go.hidden = end || busy; $('[data-ask]').hidden = $('[data-again]').hidden = !end || busy;
-    root.classList.toggle('is-busy', busy); Object.assign(root.dataset, { biz, suite: setup.suite, chat: setup.chat, device: setup.device });
-    $$('[data-set]').forEach(el => { const [k, v] = el.dataset.set.split(':'); el.setAttribute('aria-pressed', String(setup[k] === v)); });
-    $('[data-uses]').innerHTML = '<small>Working together</small>' + [['go:inbox', 'inbox'], ['go:team', 'team'], ['go:customers', 'customers'], ['go:invoices', 'invoices']].map(([to, k]) => press(to, mark(app(k)) + `<span>${app(k)}</span>`, '', `title="${app(k)}"`)).join('');
+    root.classList.toggle('is-busy', busy); Object.assign(root.dataset, { biz, suite: setup.suite, chat: setup.chat, crm: setup.crm, pay: setup.pay, device: setup.device });
+    $$('.cb-on [data-set]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.set === 'device:' + setup.device)));
+    $('[data-uses]').innerHTML = '<small>Working together</small>' + [['go:inbox', 'inbox'], ['go:team', 'team'], ['go:customers', 'customers'], ['go:invoices', 'invoices'], ['book', 'book'], ['booked', 'books']].filter(([, k], i, all) => all.findIndex(x => app(x[1]) === app(k)) === i).map(([to, k]) => press(to, mark(app(k)) + `<span>${app(k)}</span>`, '', `title="${app(k)}"`)).join('');
     $('[data-ask]').textContent = setup.name ? `Build this for ${setup.name}` : 'Build one for my company';
     $$('[data-biz]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.biz === biz)));
     $$('[data-send]').forEach(btn => { btn.disabled = busy; });
@@ -352,7 +356,7 @@
   // Which screen holds the next Send button.
   const rest = s => s === 0 || s === 2 ? (small.matches ? 'phone' : s ? 'team' : 'home') : s === 1 || s === 3 ? 'inbox' : s === 4 ? 'team' : s === 5 ? 'invoices' : s === 6 ? (small.matches ? 'phone' : 'invoices') : 'home';
   // Bring every screen back to the customer in the story.
-  function follow(s) { Object.assign(ui, { mail: 'story', tab: 'all', room: 0, peek: null, person: null, bill: 'story', linking: false, find: '', cal: co().view, day: co().view === 'day' ? co().visit[0][0] : 0, off: new Set() }); Object.assign(ui.open, { inbox: true, team: true, invoices: true }); if (!s) ui.mail = '0'; }
+  function follow(s) { Object.assign(ui, { mail: 'story', tab: 'all', room: 0, peek: null, person: null, bill: 'story', linking: false, find: '', booking: false, cal: co().view, day: co().view === 'day' ? co().visit[0][0] : 0, off: new Set() }); Object.assign(ui.open, { inbox: true, team: true, invoices: true }); if (!s) ui.mail = '0'; }
 
   function jump(to, clean) {
     run++; busy = false; step = to;
@@ -406,6 +410,11 @@
     else if (what === 'flag') { ui.flagged[ui.flagged.has(ui.mail) ? 'delete' : 'add'](ui.mail); paint('inbox', step); }
     else if (what === 'unread') { ui.read.delete(ui.mail); paint('inbox', step); toast('Marked unread'); }
     else if (what === 'reply') { ui.replied.add(ui.mail); paint('inbox', step); toast('Sample reply sent'); }
+    else if (what === 'book') { const first = days.findIndex((_, i) => openTimes(b, i).length); to('calendar', { booking: true, peek: null, bookDay: Math.max(0, first) }); $('.cb-booker [aria-pressed=true]')?.focus({ preventScroll: true }); return cue(); }
+    else if (what === 'bookday') to('calendar', { bookDay: +id });
+    else if (what === 'unbook') { ui.booking = false; paint('calendar', step); $('.cb-book-go').focus({ preventScroll: true }); return; }
+    else if (what === 'take') { const [t, crew] = openTimes(b, ui.bookDay).find(x => x[0] === +id), people = [...b.people.keys()].reverse(), idle = people.filter(p => !b.events.some(e => e[5] === p && !past(b, step, e))), p = idle[0] ?? people[ui.added.length % people.length]; ui.added.push([ui.bookDay, t, 1, crew, b.people[p][1], p]); Object.assign(ui, { booking: false, peek: b.events.length, day: ui.bookDay, off: new Set() }); keys.forEach(key => paint(key, step)); show('calendar'); toast(`${b.people[p][0]} booked online`); $('.cb-peek button')?.focus({ preventScroll: true }); return cue(); }
+    else if (what === 'booked') to('invoices', { bill: '1047', linking: false });
     else if (what === 'today') to('calendar', { day: today(b, step), cal: b.view, peek: null });
     else if (what === 'cal') to('calendar', { cal: id, peek: null });
     else if (what === 'day') to('calendar', { day: +id, cal: 'day', peek: null });
@@ -445,16 +454,53 @@
     else if ('go' in hit.dataset || 'send' in hit.dataset) next();
     else if ('again' in hit.dataset) { jump(0, true); go.focus({ preventScroll: true }); }
     else if (hit.dataset.chapter) jump(chapters[hit.dataset.chapter][1]);
-    else if (hit.dataset.set) { const [key, value] = hit.dataset.set.split(':'); setup[key] = value; refresh(); if (key !== 'device') look(key === 'chat' ? 'team' : screen === 'calendar' ? screen : 'inbox'); }
+    else if (hit.dataset.set) choose(...hit.dataset.set.split(':'));
+    else if (hit.dataset.mode) { mode = hit.dataset.mode; drawStack(hit.closest('[data-stack]') ? '[data-slot]' : ''); }
+    else if (hit.dataset.slot) { opened = opened === hit.dataset.slot ? '' : hit.dataset.slot; drawStack(`[data-slot="${hit.dataset.slot}"]`); }
+    else if (hit.dataset.quiz) { const [q, v] = hit.dataset.quiz.split(':'); answers[q] = v; if (done()) { const set = stack.suggest(answers); for (const k in set) setup[k] = set[k][0]; refresh(); look(answers.first); } drawStack(`[data-quiz="${q}:${v}"]`); }
     else if (hit.dataset.biz) { biz = hit.dataset.biz; jump(0, true); }
     else if (hit.dataset.node || hit.dataset.look) look(hit.dataset.node || hit.dataset.look);
     else if ('swap' in hit.dataset) look(screen);
   });
+
+  // ---- the stack: pick each app, or answer four questions and get a set with reasons
+  let mode = 'pick', opened = '';
+  const answers = {}, done = () => Object.keys(questions).every(q => answers[q]);
+  function drawStack(focus) {
+    const box = $('[data-stack]');
+    $$('[data-mode]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.mode === mode)));
+    box.setAttribute('aria-label', mode === 'pick' ? 'Pick your apps' : 'Four quick questions');
+    const chips = opened && slots[opened];
+    if (mode === 'pick') box.innerHTML = `<div class="cb-slots">${Object.entries(slots).map(([key, v]) => `<button type="button" data-slot="${key}" aria-expanded="${key === opened}"><small>${v.label}</small><span>${mark(picked(key))}<b>${picked(key)}</b>${icon('<path d="m7 10 5 5 5-5"/>')}</span></button>`).join('')}</div>${chips ? `<div class="cb-apps" role="group" aria-label="${chips.label}">${Object.entries(chips.apps).map(([key, name]) => `<button type="button" data-set="${opened}:${key}" ${pressed(setup[opened] === key)}>${mark(name)}${name}</button>`).join('')}<p>Use something else? <a href="/start?offer=custom">Tell us</a> and we’ll check it.</p></div>` : ''}`;
+    else {
+      const set = done() && stack.suggest(answers);
+      box.innerHTML = `<div class="cb-quiz">${Object.entries(questions).map(([q, [text, options]]) => `<div role="group" aria-label="${text}"><b>${text}</b>${Object.entries(options).map(([v, label]) => `<button type="button" data-quiz="${q}:${v}" ${pressed(answers[q] === v)}>${label}</button>`).join('')}</div>`).join('')}</div>
+        <div class="cb-pick-out" aria-live="polite">${set ? `<h3>${setup.name ? `A good start for ${esc(setup.name)}` : 'A good start for you'}</h3><ul>${Object.entries(set).map(([key, [id, why]]) => `<li>${mark(slots[key].apps[id])}<span><small>${slots[key].label}</small><b>${slots[key].apps[id]}</b>${why}</span></li>`).join('')}</ul><p>It’s set up below, so click around. This is a starting point from your four answers. We go over it with you before anything is built.</p><div><button type="button" class="cb-swap-one" data-mode="pick">Swap an app</button><a href="/start?offer=custom">Ask us to build it</a></div>` : `<p>${Object.keys(answers).length ? `${4 - Object.keys(answers).length} to go.` : 'Four taps and we’ll set up the workspace below for you.'}</p>`}</div>`;
+    }
+    if (focus) $(focus)?.focus({ preventScroll: true });
+  }
+  // Show the screen the new app changes.
+  const shows = { suite: () => screen === 'calendar' ? screen : 'inbox', chat: () => 'team', crm: () => 'customers', pay: () => 'invoices', books: () => 'invoices', book: () => 'calendar' };
+  function choose(key, value) {
+    setup[key] = value;
+    if (key === 'crm') ui.person = null;
+    if (key === 'books') Object.assign(ui, { bill: '1047', linking: false });
+    refresh();
+    if (key === 'device') return;
+    look(shows[key]()); drawStack(`[data-set="${key}:${value}"]`);
+    if (key === 'book') { act('book').then(() => $(`[data-set="${key}:${value}"]`)?.focus({ preventScroll: true })); }
+  }
+  // Take the chosen apps along to the sign-up form, in this browser tab only.
+  root.addEventListener('click', event => {
+    if (!event.target.closest('a[href^="/start"]')) return;
+    try { sessionStorage.setItem('abacoaStack', JSON.stringify({ name: setup.name, apps: [...new Set(Object.keys(slots).map(picked))] })); } catch { /* The form still works without it. */ }
+  });
+
   // Repaint every screen where it stands, for a new name or a new tool.
   function refresh() { if (busy) jump(step + 1); phone(step); keys.forEach(key => paint(key, step)); show(view); cue(); }
   root.addEventListener('input', event => {
     const el = event.target;
-    if ('name' in el.dataset) { setup.name = el.value.trim(); refresh(); }
+    if ('name' in el.dataset) { setup.name = el.value.trim(); refresh(); if (mode === 'ask' && done()) drawStack(); }
     else if ('find' in el.dataset) { ui.find = el.value; $('.cb-mails').innerHTML = mailRows(co(), step); }
     else if (el.dataset.write) {
       const [what, id] = el.dataset.write.split(':'), text = esc(el.value);
@@ -483,7 +529,13 @@
   const room0 = form => Boolean(form.querySelector('[data-send]'));
 
   // Drag a visit to a new time, or to someone else in the day view. The buttons in its card do the same.
-  const fits = (id, d, t, c) => { const b = co(), h = b.events[id][2], alone = b.kind === 'chairs' || ui.cal === 'day'; return t >= b.from && t + h <= b.from + 8 && [...b.events.map((e, i) => i === id ? null : e), step ? visit(b, step) : null].every(e => !e || e[0] !== d || (alone && e[3] !== c) || t >= e[1] + e[2] || t + h <= e[1]); };
+  const clear = (b, d, t, h, c, skip, also = []) => t >= b.from && t + h <= b.from + 8 && [...b.events.map((e, i) => i === skip ? null : e), step ? visit(b, step) : null, ...also].every(e => !e || e[0] !== d || ((b.kind === 'chairs' || ui.cal === 'day') && e[3] !== c) || t >= e[1] + e[2] || t + h <= e[1]);
+  const fits = (id, d, t, c) => { const b = co(); return clear(b, d, t, b.events[id][2], c, id); };
+  // Hours a customer could still book, each with the first person who is free. Both times in the story stay clear.
+  function openTimes(b, d) {
+    const [nd, nt] = now(b, step), held = b.visit.map(v => [...v, 0]);
+    return Array.from({ length: 8 }, (_, i) => b.from + i).filter(t => d > nd || d === nd && t > nt).map(t => [t, b.crew.findIndex((_, c) => clear(b, d, t, 1, c, -1, held))]).filter(x => x[1] >= 0);
+  }
   const opening = id => { const b = co(), e = b.events[id]; for (let d = e[0]; d < 5; d++) for (let t = d === e[0] ? e[1] + .5 : b.from + 1; t + e[2] <= b.from + 8; t += .5) if (fits(id, d, t, e[3])) return [d, t, e[3]]; return null; };
   function move(id, spot) { ui.moved[id] = spot; delete ui.told[id]; Object.assign(ui, { peek: id, day: spot[0] }); keys.forEach(key => paint(key, step)); }
   let dragged = false;
@@ -512,8 +564,8 @@
     if (i < 0 || to === undefined) return;
     event.preventDefault(); look(seen[to].dataset.node); seen[to].focus();
   });
-  root.addEventListener('keydown', event => { if (event.key !== 'Escape' || busy) return; if (screen === 'calendar' && ui.peek !== null) act('unpeek'); else if (screen === 'customers' && ui.person !== null) act('unperson'); });
-  small.addEventListener('change', () => { if (!busy) show(rest(step)); });
+  root.addEventListener('keydown', event => { if (event.key !== 'Escape' || busy) return; if (screen === 'calendar' && ui.booking) act('unbook'); else if (screen === 'calendar' && ui.peek !== null) act('unpeek'); else if (screen === 'customers' && ui.person !== null) act('unperson'); });
+  small.addEventListener('change', () => { if (!busy) show(view === 'phone' ? rest(step) : screen); });
 
   // Other parts of the site link straight to one screen.
   const linked = { email: 'inbox', crm: 'customers', sheet: 'customers', projects: 'team', notes: 'team', reports: 'home', workflows: 'flows' };
@@ -523,7 +575,7 @@
     if (link && !event.defaultPrevented && !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) open(link.dataset.workspaceLink);
   });
 
-  jump(0, true); open(new URLSearchParams(location.search).get('tool'));
+  jump(0, true); drawStack(); open(new URLSearchParams(location.search).get('tool'));
   // The floating chat button would cover the screens on a phone.
   new IntersectionObserver(([entry]) => document.documentElement.classList.toggle('board-in-view', entry.isIntersecting), { rootMargin: '-35% 0px -25% 0px' }).observe($('.cb-scene'));
 })();
