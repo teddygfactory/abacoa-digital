@@ -104,7 +104,7 @@ a.process-step{color:inherit;text-decoration:none}
 .nav-cta .cta-short{display:none}
 @media(max-width:1240px){.nav-cta .cta-long{display:none}.nav-cta .cta-short{display:inline}}
 @media(max-width:1100px){
- .nav .nav-links.is-open{flex-direction:column;gap:0}
+ .nav .nav-links.is-open{flex-direction:column;align-items:stretch;gap:0}
  .nav .nav-links.is-open a{padding:14px 0;font-size:17px;border-bottom:1px solid var(--border-soft)}
  .nav-menu-toggle{min-height:44px}
 }
