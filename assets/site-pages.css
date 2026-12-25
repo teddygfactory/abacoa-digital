@@ -99,3 +99,36 @@ a.process-step{color:inherit;text-decoration:none}
 .machine-flow button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .machine-flow button:hover{color:var(--text)}.machine-flow button:hover span{border-color:var(--gold)}
 .machine-captured{gap:6px 16px}.machine-captured span{border:0;padding:0;background:none;font-size:12px}
+
+/* Header: one label for the demo line, shorter on small screens. */
+.nav-cta .cta-short{display:none}
+@media(max-width:1240px){.nav-cta .cta-long{display:none}.nav-cta .cta-short{display:inline}}
+@media(max-width:1100px){
+ .nav .nav-links.is-open{flex-direction:column;align-items:stretch;gap:0}
+ .nav .nav-links.is-open a{padding:14px 0;font-size:17px;border-bottom:1px solid var(--border-soft)}
+ .nav-menu-toggle{min-height:44px}
+}
+@media(max-width:560px){.nav .nav-cta{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;font-size:14px}}
+@media(max-width:430px){.logo-mark{display:none}}
+
+/* Services: price and next step on every line. */
+.service-price{color:var(--text)!important}
+.service-price b{font-weight:600;color:var(--gold)}
+.service-go{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:10px}
+
+/* Comfortable reading and tapping, most of all on a phone. */
+a.cap-tag{min-height:44px;font-size:15px;letter-spacing:0}
+.footer-meta{font-size:14px;letter-spacing:0;color:var(--text-dim)}
+.motion-toggle{min-height:44px;font-size:14px}
+.home-faq summary{padding-block:8px}
+.home-faq details{padding:12px 0}
+@media(max-width:760px){
+ .section-num,.hero-eyebrow{font-size:14px;letter-spacing:.06em}
+ .hero-globe .hero-note,.clip-card p,.home-steps p,.home-contact p,.home-faq details p,.policy-copy,.process-desc,.people-intro p,.section-lede,.call-film-copy .call-film-note,.home-film .film-scope-note{font-size:16px}
+ .hero-rail,.brand-film figcaption{font-size:14px}
+ .process-deliverable,.people-value dt,.people-value dd{font-size:15px}
+ .film-play small{font-size:14px}
+ .footer-meta{gap:0 22px}
+ .footer-meta a,.text-action,.jr-part{display:inline-flex;align-items:center;min-height:44px}
+ .footer-meta>span{align-self:center}
+}

@@ -53,7 +53,6 @@ section[id], [id="app-workbench"], [id="deskPanel"] { scroll-margin-top:100px; }
 }
 @media(max-width:560px) {
   .nav-actions { gap:6px; }
-  .nav-cta { display:none; }
   .studio-chat-dock { padding:9px; border-radius:50%; }
   .studio-chat-dock > span:not(.studio-avatar) { display:none; }
   .studio-chat-dock .studio-avatar { border-radius:50%; }

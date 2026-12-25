@@ -1,619 +1,37 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<script>
+  // Apply the saved choice before the page paints; storage may be unavailable.
+  try {
+    const choice = localStorage.getItem('abacoa-theme');
+    if (choice === 'light' || choice === 'dark') document.documentElement.dataset.theme = choice;
+  } catch (_) {}
+</script>
 <title>Sign up | Abacoa Digital</title>
-<meta name="description" content="Sign up for an Abacoa Digital service. You get the scope and price in writing before you pay." />
-<meta name="robots" content="noindex" />
+<meta name="description" content="Sign up for an Abacoa Digital service. You get the scope and price in writing before you pay.">
+<meta property="og:title" content="Sign up | Abacoa Digital">
+<meta property="og:description" content="Sign up for an Abacoa Digital service. You get the scope and price in writing before you pay.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abacoadigital.com/start">
+<meta property="og:image" content="https://abacoadigital.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Abacoa Digital. You do the work. We connect the rest.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign up | Abacoa Digital">
+<meta name="twitter:description" content="Sign up for an Abacoa Digital service. You get the scope and price in writing before you pay.">
+<meta name="twitter:image" content="https://abacoadigital.com/og.png">
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/page-base.css"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&amp;display=swap" rel="stylesheet">
 
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='8' fill='%230e1218'/><g stroke='%23d4af37' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M5 32 L17 8 L29 32'/><path d='M10 23 L24 23'/><path d='M17 8 Q34 8 34 20 Q34 32 29 32'/></g></svg>" />
-
-<style>
-:root {
-  --gold: #d4af37;
-  --gold-bright: #e7c560;
-  --gold-deep: #b8951f;
-  --serif: "Fraunces", "Times New Roman", serif;
-  --sans: "DM Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
-  --container: 920px;
-  --gutter: clamp(20px, 4vw, 48px);
-  --radius: 6px;
-}
-
-html[data-theme="dark"] {
-  --bg: #0e1218;
-  --bg-2: #131822;
-  --surface: #1a2030;
-  --surface-2: #222a3a;
-  --border: #2a3346;
-  --border-soft: #1d2433;
-  --input-bg: #131822;
-  --text: #f1ece1;
-  --text-dim: #c0b8a5;
-  --text-mute: #7d7565;
-  --gold-glow: rgba(212, 175, 55, 0.18);
-  --gold-glow-strong: rgba(212, 175, 55, 0.4);
-  --grain-opacity: 0.04;
-  --grain-blend: overlay;
-  --shadow-cta: 0 16px 40px -12px rgba(212, 175, 55, 0.45);
-  --error: #ff7b7b;
-}
-html[data-theme="light"] {
-  --bg: #faf7f0;
-  --bg-2: #f4efe2;
-  --surface: #ffffff;
-  --surface-2: #f9f5ea;
-  --border: #e2dac6;
-  --border-soft: #ece4d2;
-  --input-bg: #ffffff;
-  --text: #14181f;
-  --text-dim: #4d5260;
-  --text-mute: #8a8170;
-  --gold-glow: rgba(212, 175, 55, 0.14);
-  --gold-glow-strong: rgba(212, 175, 55, 0.35);
-  --grain-opacity: 0.025;
-  --grain-blend: multiply;
-  --shadow-cta: 0 14px 36px -10px rgba(212, 175, 55, 0.45);
-  --error: #c43d3d;
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: var(--sans);
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "ss01", "ss02";
-  min-height: 100vh;
-  transition: background 0.4s ease, color 0.4s ease;
-}
-body::before {
-  content: ""; position: fixed; inset: 0;
-  pointer-events: none; z-index: 1;
-  opacity: var(--grain-opacity);
-  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  mix-blend-mode: var(--grain-blend);
-}
-::selection { background: var(--gold); color: var(--bg); }
-a { color: inherit; text-decoration: none; }
-
-.container {
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
-  position: relative; z-index: 2;
-}
-
-/* ===== Header bar ===== */
-.bar {
-  padding: 22px 0;
-  border-bottom: 1px solid var(--border-soft);
-  position: sticky; top: 0;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  z-index: 50;
-}
-.bar-inner {
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
-  display: flex; align-items: center; justify-content: space-between; gap: 24px;
-}
-.logo {
-  display: flex; align-items: center; gap: 14px;
-  font-family: var(--sans);
-  font-weight: 500; letter-spacing: 0.18em;
-  font-size: 12px; text-transform: uppercase;
-  color: var(--text);
-}
-.logo-mark {
-  width: 36px; height: 36px;
-  display: grid; place-items: center;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border-soft);
-  flex-shrink: 0;
-}
-.logo-mark svg { width: 22px; height: 22px; }
-.logo-text span { color: var(--gold); }
-.bar-back {
-  font-family: var(--mono);
-  font-size: 12px; letter-spacing: 0.06em;
-  color: var(--text-dim);
-  display: inline-flex; align-items: center; gap: 8px;
-  transition: color 0.2s ease;
-}
-.bar-back:hover { color: var(--gold); }
-
-.bar-actions { display: flex; align-items: center; gap: 12px; }
-.theme-toggle {
-  width: 36px; height: 36px;
-  display: grid; place-items: center;
-  background: var(--surface);
-  border: 1px solid var(--border-soft);
-  border-radius: 999px;
-  cursor: pointer;
-  color: var(--text-dim);
-  transition: all 0.25s ease;
-  flex-shrink: 0;
-}
-.theme-toggle:hover { color: var(--gold); border-color: var(--gold); }
-.theme-toggle svg { width: 16px; height: 16px; }
-html[data-theme="dark"]  .theme-toggle .icon-light { display: block; }
-html[data-theme="dark"]  .theme-toggle .icon-dark  { display: none; }
-html[data-theme="light"] .theme-toggle .icon-light { display: none; }
-html[data-theme="light"] .theme-toggle .icon-dark  { display: block; }
-
-/* ===== Page header ===== */
-.page-head {
-  padding: 80px 0 40px;
-  position: relative;
-}
-.page-head::before {
-  content: ""; position: absolute;
-  top: -10%; right: -15%;
-  width: 50vw; height: 50vw;
-  max-width: 600px; max-height: 600px;
-  background: radial-gradient(circle, var(--gold-glow) 0%, transparent 65%);
-  pointer-events: none;
-}
-.page-eyebrow {
-  display: inline-flex; align-items: center; gap: 10px;
-  font-family: var(--mono);
-  font-size: 11px; letter-spacing: 0.2em;
-  text-transform: uppercase; color: var(--gold);
-  margin-bottom: 24px;
-}
-.page-eyebrow .dot {
-  width: 6px; height: 6px;
-  background: var(--gold);
-  border-radius: 50%;
-  box-shadow: 0 0 0 0 var(--gold-glow-strong);
-  animation: pulse 2.4s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 var(--gold-glow-strong); }
-  50%      { box-shadow: 0 0 0 8px transparent; }
-}
-.page-title {
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: clamp(40px, 6vw, 76px);
-  line-height: 1;
-  letter-spacing: -0.025em;
-  margin-bottom: 24px;
-  max-width: 16ch;
-}
-.page-title em { font-style: italic; color: var(--gold); font-weight: 400; }
-.page-sub {
-  font-size: 17px;
-  color: var(--text-dim);
-  max-width: 56ch;
-  line-height: 1.6;
-}
-
-/* ===== Form card ===== */
-.form-wrap {
-  padding-bottom: 100px;
-}
-.form-card {
-  background: var(--surface);
-  border: 1px solid var(--border-soft);
-  border-radius: 12px;
-  padding: clamp(28px, 4vw, 48px);
-  position: relative;
-  overflow: hidden;
-}
-.form-card::before {
-  content: ""; position: absolute;
-  top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  opacity: 0.6;
-}
-
-/* Progress */
-.progress {
-  margin-bottom: 40px;
-  display: flex; flex-direction: column; gap: 16px;
-}
-.progress-meta {
-  display: flex; justify-content: space-between; align-items: center;
-  font-family: var(--mono);
-  font-size: 11px; letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-}
-.progress-meta .step-name { color: var(--gold); }
-.progress-bar {
-  height: 3px;
-  background: var(--border-soft);
-  border-radius: 999px;
-  overflow: hidden;
-  position: relative;
-}
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
-  border-radius: 999px;
-  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  box-shadow: 0 0 12px var(--gold-glow);
-}
-
-/* Form steps */
-.step { display: none; animation: stepIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.step.active { display: block; }
-@keyframes stepIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.step h2 {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(24px, 3vw, 32px);
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-  margin-bottom: 8px;
-}
-.step h2 em { font-style: italic; color: var(--gold); font-weight: 400; }
-.step-desc {
-  color: var(--text-dim);
-  font-size: 15px;
-  margin-bottom: 32px;
-  max-width: 56ch;
-}
-
-/* Fields */
-.field { margin-bottom: 24px; }
-.field-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-@media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
-
-.label {
-  display: flex; align-items: center; gap: 8px;
-  font-family: var(--mono);
-  font-size: 11px; letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  margin-bottom: 10px;
-}
-.label .req { color: var(--gold); font-size: 10px; }
-.label .optional {
-  color: var(--text-mute);
-  font-size: 10px;
-  text-transform: none;
-  letter-spacing: 0.05em;
-}
-
-.input, .textarea {
-  width: 100%;
-  font-family: var(--sans);
-  font-size: 15.5px;
-  color: var(--text);
-  background: var(--input-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.input::placeholder, .textarea::placeholder { color: var(--text-mute); }
-.input:focus, .textarea:focus {
-  outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 4px var(--gold-glow);
-  background: var(--surface-2);
-}
-.textarea { min-height: 140px; resize: vertical; line-height: 1.55; }
-
-/* Chip groups (multi-select services) */
-.chips {
-  display: flex; flex-wrap: wrap; gap: 8px;
-}
-.chip {
-  position: relative;
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 11px 18px;
-  font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-dim);
-  background: var(--input-bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  cursor: pointer;
-  user-select: none;
-  transition: all 0.2s ease;
-}
-.chip:hover {
-  border-color: color-mix(in srgb, var(--gold) 50%, var(--border));
-  color: var(--text);
-}
-.chip input {
-  position: absolute; opacity: 0; pointer-events: none;
-}
-.chip .check {
-  width: 14px; height: 14px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  display: grid; place-items: center;
-  transition: all 0.2s ease;
-}
-.chip .check svg { width: 10px; height: 10px; opacity: 0; transition: opacity 0.2s ease; }
-.chip:has(input:checked),
-.chip.checked {
-  background: color-mix(in srgb, var(--gold) 12%, var(--input-bg));
-  border-color: var(--gold);
-  color: var(--text);
-}
-.chip:has(input:checked) .check,
-.chip.checked .check {
-  background: var(--gold);
-  border-color: var(--gold);
-}
-.chip:has(input:checked) .check svg,
-.chip.checked .check svg { opacity: 1; }
-
-/* Radio cards (budget, timeline) */
-.radio-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
-}
-.radio-card {
-  position: relative;
-  padding: 16px 18px;
-  background: var(--input-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  cursor: pointer;
-  user-select: none;
-  transition: all 0.2s ease;
-  display: flex; flex-direction: column; gap: 4px;
-}
-.radio-card:hover {
-  border-color: color-mix(in srgb, var(--gold) 50%, var(--border));
-}
-.radio-card input {
-  position: absolute; opacity: 0; pointer-events: none;
-}
-.radio-card .rc-label {
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: 16px;
-  color: var(--text);
-}
-.radio-card .rc-meta {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-}
-.radio-card:has(input:checked),
-.radio-card.checked {
-  background: color-mix(in srgb, var(--gold) 10%, var(--input-bg));
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px var(--gold-glow);
-}
-.radio-card:has(input:checked) .rc-label,
-.radio-card.checked .rc-label { color: var(--gold); }
-
-/* Errors */
-.field-error {
-  color: var(--error);
-  font-size: 12.5px;
-  margin-top: 8px;
-  font-family: var(--mono);
-  letter-spacing: 0.04em;
-  display: none;
-}
-.field.has-error .input,
-.field.has-error .textarea { border-color: var(--error); }
-.field.has-error .field-error { display: block; }
-
-/* Buttons */
-.actions {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 16px;
-  margin-top: 36px;
-  padding-top: 28px;
-  border-top: 1px solid var(--border-soft);
-}
-.btn {
-  display: inline-flex; align-items: center; gap: 10px;
-  font-family: var(--sans);
-  font-size: 14.5px;
-  font-weight: 500;
-  letter-spacing: 0.005em;
-  cursor: pointer;
-  border: 1px solid transparent;
-  white-space: nowrap;
-  transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-  background: none;
-}
-.btn .arrow { transition: transform 0.25s ease; }
-.btn:hover .arrow { transform: translateX(4px); }
-.btn-back {
-  background: transparent;
-  color: var(--text-dim);
-  padding: 13px 22px;
-  border-radius: 999px;
-}
-.btn-secondary {
-  background: transparent;
-  color: var(--text);
-  padding: 13px 22px;
-  border-radius: 999px;
-  border-color: var(--border);
-}
-.btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
-.btn-back:hover { color: var(--text); }
-.btn-back svg { transform: rotate(180deg); transition: transform 0.25s ease; }
-.btn-back:hover svg { transform: rotate(180deg) translateX(4px); }
-.btn-back:disabled { opacity: 0.3; cursor: not-allowed; }
-.btn-back:disabled:hover svg { transform: rotate(180deg); }
-
-.btn-primary {
-  position: relative;
-  background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 50%, var(--gold-deep) 100%);
-  color: #0e1218;
-  padding: 15px 30px;
-  border-radius: 999px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.25) inset,
-    0 -1px 0 rgba(0, 0, 0, 0.15) inset,
-    var(--shadow-cta);
-}
-.btn-primary::before {
-  content: ""; position: absolute; inset: -2px;
-  border-radius: 999px;
-  background: var(--gold);
-  filter: blur(14px);
-  opacity: 0.45;
-  z-index: -1;
-  transition: opacity 0.3s ease;
-}
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.3) inset,
-    0 -1px 0 rgba(0, 0, 0, 0.15) inset,
-    0 22px 50px -12px rgba(212, 175, 55, 0.6);
-}
-.btn-primary:hover::before { opacity: 0.7; }
-.btn-primary:active { transform: translateY(0); }
-.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-
-/* Consent microcopy under submit */
-.consent {
-  margin-top: 16px;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--text-mute);
-  text-align: right;
-  max-width: 62ch;
-  margin-left: auto;
-}
-.consent a { color: var(--text-dim); text-decoration: underline; }
-.consent a:hover { color: var(--gold); }
-@media (max-width: 600px) { .consent { text-align: left; } }
-
-/* Success state */
-.success {
-  display: none;
-  text-align: center;
-  padding: 40px 20px;
-}
-.success.active { display: block; animation: stepIn 0.6s ease; }
-.success-icon {
-  width: 72px; height: 72px;
-  margin: 0 auto 28px;
-  display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep));
-  border-radius: 50%;
-  box-shadow: 0 0 0 8px var(--gold-glow), 0 14px 36px -10px var(--gold-glow-strong);
-}
-.success-icon svg { width: 36px; height: 36px; color: #0e1218; }
-.success h2 {
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: clamp(28px, 4vw, 40px);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  margin-bottom: 16px;
-}
-.success h2 em { font-style: italic; color: var(--gold); font-weight: 400; }
-.success p { color: var(--text-dim); font-size: 16px; max-width: 50ch; margin: 0 auto 28px; line-height: 1.6; }
-.success .ref {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--text-mute);
-  letter-spacing: 0.1em;
-  padding: 8px 14px;
-  border: 1px dashed var(--border);
-  border-radius: 4px;
-  display: inline-block;
-}
-
-/* Footer */
-.foot {
-  padding: 28px 0 32px;
-  border-top: 1px solid var(--border-soft);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
-  color: var(--text-mute);
-  text-align: center;
-}
-.foot a { transition: color 0.2s ease; }
-.foot a:hover { color: var(--gold); }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-}
-
-/* ===== Plan summary ===== */
-.plan-summary {
-  background: var(--surface);
-  border: 1px solid var(--border-soft);
-  border-radius: 12px;
-  padding: clamp(24px, 3.5vw, 36px);
-  margin-bottom: 24px;
-  position: relative;
-  overflow: hidden;
-}
-.plan-summary::before {
-  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), transparent);
-}
-select.input { appearance: none; -webkit-appearance: none; padding-right: 44px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8951f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; }
-.order-pick { margin-bottom: 28px; }
-.ps-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-.ps-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
-.ps-name { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 4vw, 34px); line-height: 1.05; letter-spacing: -0.01em; }
-.ps-price { text-align: right; }
-.ps-amt { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 4.5vw, 40px); }
-.ps-per { font-size: 14px; color: var(--text-dim); margin-left: 2px; }
-.ps-setup { font-family: var(--mono); font-size: 12px; color: var(--text-dim); margin-top: 4px; }
-.ps-features { list-style: none; margin: 22px 0 0; padding: 22px 0 0; border-top: 1px solid var(--border-soft); display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
-@media (max-width: 560px) { .ps-features { grid-template-columns: 1fr; } }
-.ps-features li { font-size: 13.5px; color: var(--text-dim); padding-left: 22px; position: relative; line-height: 1.5; }
-.ps-features li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 8px; height: 8px; border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: rotate(45deg); }
-.ps-controls { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
-.ps-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 4px; background: var(--input-bg); }
-.ps-seg button { font-family: var(--sans); font-size: 12.5px; font-weight: 500; border: none; background: transparent; color: var(--text-dim); padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; }
-.ps-seg button.on { background: var(--gold); color: #0e1218; }
-.ps-seg-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-mute); align-self: center; margin-right: 2px; }
-
-/* ===== Reassurance ===== */
-.reassure {
-  display: flex; align-items: flex-start; gap: 12px;
-  background: color-mix(in srgb, var(--gold) 8%, var(--input-bg));
-  border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--border));
-  border-radius: var(--radius);
-  padding: 14px 16px; margin-top: 8px;
-  font-size: 14px; color: var(--text-dim); line-height: 1.55;
-}
-.reassure svg { width: 18px; height: 18px; color: var(--gold); flex-shrink: 0; margin-top: 1px; }
-.reassure strong { color: var(--text); font-weight: 500; }
-</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,&lt;svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'&gt;&lt;rect%20width='40'%20height='40'%20rx='8'%20fill='%230e1218'/&gt;&lt;g%20stroke='%23d4af37'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20fill='none'&gt;&lt;path%20d='M5%2032%20L17%208%20L29%2032'/&gt;&lt;path%20d='M10%2023%20L24%2023'/&gt;&lt;path%20d='M17%208%20Q34%208%2034%2020%20Q34%2032%2029%2032'/&gt;&lt;/g&gt;&lt;/svg&gt;">
 
 <!-- Meta Pixel Code — set FB_PIXEL_ID to your Meta Pixel ID to activate (inert until then) -->
 <script>
@@ -626,186 +44,148 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 44px; 
 })();
 </script>
 <!-- End Meta Pixel Code -->
-<style>.bar{top:0}.ps-seg[hidden],#psScope[hidden]{display:none}.page-head{padding-top:72px;overflow:hidden}</style>
-<link rel="canonical" href="https://abacoadigital.com/start">
+<link href="obsidian.css" rel="stylesheet">
+<link href="assets/launch-focus.css" rel="stylesheet">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/site-pages.css"><link rel="canonical" href="https://abacoadigital.com/start">
+<link rel="stylesheet" href="assets/contact.css"><link rel="stylesheet" href="assets/start.css">
 </head>
-
-<body>
-
-
-<header class="bar">
-  <div class="bar-inner">
-    <a href="index.html" class="logo" aria-label="Abacoa Digital home">
+<body data-site-page="start">
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="/" class="logo" aria-label="Abacoa Digital home">
       <span class="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 40 40" fill="none">
+        <svg viewbox="0 0 40 40" fill="none">
           <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
-            <path d="M5 32 L17 8 L29 32"/>
-            <path d="M10 23 L24 23"/>
-            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"/>
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
           </g>
         </svg>
       </span>
       <span class="logo-text">Abacoa <span>Digital</span></span>
     </a>
-    <div class="bar-actions">
-      <a href="index.html" class="bar-back">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        Back to home
-      </a>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" type="button">
-        <svg class="icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-        <svg class="icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li></ul>
+    <div class="nav-actions">
+<button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-controls="mainNavLinks" aria-expanded="false">Menu</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+        <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+        <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
       </button>
+<a href="tel:+15615897339" class="btn btn-primary nav-cta"><span class="cta-long">AI demo line (561) 589-7339</span><span class="cta-short">Call AI line</span></a>
     </div>
   </div>
-</header>
-
-<section class="page-head">
-  <div class="container">
-    <div class="page-eyebrow">
-      <span class="dot"></span>
-      <span id="oEyebrow">Sign up</span>
-    </div>
-    <h1 class="page-title">Let’s get you <em>started.</em></h1>
-    <p class="page-sub">
-      <span id="oIntro">Check the details, tell us where to reach you, and we’ll send the scope and price in writing. Nothing is charged today.</span>
-    </p>
-  </div>
-</section>
-
-<section class="form-wrap">
-  <div class="container">
-
-    <div class="plan-summary" id="planSummary">
-      <div class="field order-pick"><label class="label" for="offer">What would you like?</label><select id="offer" class="input"></select></div>
-      <div class="ps-top">
-        <div>
-          <div class="ps-eyebrow">What you get</div>
-          <div class="ps-name" id="psName">AI receptionist</div>
-        </div>
-        <div class="ps-price">
-          <span class="ps-amt" id="psAmt">$299</span><span class="ps-per" id="psPer">/ month</span>
-          <div class="ps-setup" id="psSetup">+ setup $750</div>
-        </div>
-      </div>
-      <ul class="ps-features" id="psFeatures"></ul>
-      <p id="psScope" class="step-desc" style="margin-top:18px"></p>
-      <p class="step-desc">Not sure which one fits? <a href="/contact">Tell us what you need</a> and we’ll point you to it.</p>
-    </div>
-
+</nav>
+<main id="main" class="contact-main start-main">
+  <div class="container contact-layout">
+    <header class="contact-intro">
+      <span class="section-num" id="oEyebrow">Sign up</span>
+      <h1>Let’s get you<br><em>started.</em></h1>
+      <p class="contact-lede" id="oIntro">Check the details, tell us where to reach you, and we’ll send the scope and price in writing. Nothing is charged today.</p>
+      <section class="plan-summary" id="planSummary" aria-label="What you picked">
+        <div class="field order-pick"><label for="offer">What would you like?</label><select id="offer"></select></div>
+        <div class="ps-top"><h2 id="psName">AI receptionist</h2><p class="ps-price"><b id="psAmt">$299</b> <span id="psPer">/ month</span><small id="psSetup">+ $750 setup, once</small></p></div>
+        <ul class="ps-features" id="psFeatures"></ul>
+        <p class="ps-scope" id="psScope"></p>
+      </section>
+      <p class="contact-reply">Not sure which one fits? <a href="/contact">Tell us what you need</a> and we’ll point you to it.</p>
+    </header>
     <div class="form-card">
-
       <form id="contactForm" novalidate>
-
-        <div class="step active">
-          <h2>Tell us about your <em>business.</em></h2>
-          <p class="step-desc">A few details so we can put your plan in writing.</p>
-
-          <div class="field-row">
-            <div class="field">
-              <label class="label" for="name">Your name <span class="req">●</span></label>
-              <input type="text" id="name" name="name" class="input" placeholder="Jane Doe" required autocomplete="name" />
-              <div class="field-error">Please enter your name.</div>
-            </div>
-            <div class="field">
-              <label class="label" for="business">Business name <span class="req">●</span></label>
-              <input type="text" id="business" name="business" class="input" placeholder="Acme Home Services" required autocomplete="organization" />
-              <div class="field-error">Please enter your business name.</div>
-            </div>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label class="label" for="email">Email <span class="req">●</span></label>
-              <input type="email" id="email" name="email" class="input" placeholder="jane@company.com" required autocomplete="email" />
-              <div class="field-error">Please enter a valid email.</div>
-            </div>
-            <div class="field">
-              <label class="label" for="phone">Phone <span id="phoneMark"></span></label>
-              <input type="tel" id="phone" name="phone" class="input" placeholder="(555) 123-4567" required autocomplete="tel" />
-              <div class="field-error">Please enter a phone number.</div>
-            </div>
-          </div>
-
+        <h2 class="contact-form-title">Tell us about your business.</h2>
+        <p class="contact-form-note">A few details so we can put your plan in writing.</p>
+        <div class="field-row">
           <div class="field">
-            <label class="label" for="bizType">Business type / what you do <span class="optional">(optional)</span></label>
-            <input type="text" id="bizType" name="bizType" class="input" placeholder="e.g. HVAC company, law firm, SaaS startup" />
+            <label for="name">Your name <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="name" name="name" type="text" placeholder="Your name" autocomplete="name" maxlength="200" required aria-describedby="nameError">
+            <p class="field-error" id="nameError">Please enter your name.</p>
           </div>
-
           <div class="field">
-            <label class="label" for="site">Website or Google listing <span class="optional">(optional)</span></label>
-            <input type="text" id="site" name="site" class="input" inputmode="url" maxlength="400" placeholder="yourcompany.com" />
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label class="label" for="day">Best day to reach you <span class="optional">(optional)</span></label>
-              <select id="day" class="input"><option value="">Any weekday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
-            </div>
-            <div class="field">
-              <label class="label" for="time">Best time <span class="optional">(optional)</span></label>
-              <select id="time" class="input"><option value="">Any time</option><option>Morning</option><option>Midday</option><option>Afternoon</option><option>Early evening</option></select>
-            </div>
-          </div>
-
-          <div class="field">
-            <label class="label" for="details">Anything else? <span class="optional">(optional)</span></label>
-            <textarea id="details" name="details" class="textarea" style="min-height:96px;" placeholder="A sentence is plenty."></textarea>
+            <label for="business">Business name <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="business" name="business" type="text" placeholder="Your business" autocomplete="organization" maxlength="200" required aria-describedby="businessError">
+            <p class="field-error" id="businessError">Please enter your business name.</p>
           </div>
         </div>
-
-        <p class="reassure">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-          <span><strong><span id="oReassure">Nothing is charged today. You see the scope and price in writing first.</span></strong></span>
-        </p>
-
-        <!-- Action bar -->
-        <div class="actions" id="actions" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-primary" id="btnSubmit">
-            <span id="btnSubmitLabel">Sign up</span>
-            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </button>
+        <div class="field-row">
+          <div class="field">
+            <label for="email">Email <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" placeholder="you@company.com" autocomplete="email" maxlength="200" required aria-describedby="emailError">
+            <p class="field-error" id="emailError">Please enter a valid email.</p>
+          </div>
+          <div class="field">
+            <label for="phone">Phone <span id="phoneMark"></span></label>
+            <input id="phone" name="phone" type="tel" placeholder="(561) 555-0100" autocomplete="tel" maxlength="80" aria-describedby="phoneError">
+            <p class="field-error" id="phoneError">Please enter a phone number with area code.</p>
+          </div>
         </div>
-        <p class="consent">
-          By submitting, you ask us to reply about your inquiry by email or phone. This does not opt you into marketing texts. See our <a href="/privacy">Privacy Policy</a>.
-        </p>
+          <div class="field">
+            <label for="bizType">What you do <span class="optional">Optional</span></label>
+            <input id="bizType" name="bizType" type="text" placeholder="e.g. roofing, plumbing, AC" maxlength="200">
+          </div>
+          <div class="field">
+            <label for="site">Website or Google listing <span class="optional">Optional</span></label>
+            <input id="site" name="site" type="text" placeholder="yourcompany.com" inputmode="url" maxlength="400">
+          </div>
+        <div class="field-row">
+          <div class="field"><label for="day">Best day to reach you <span class="optional">Optional</span></label><select id="day"><option value="">Any weekday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select></div>
+          <div class="field"><label for="time">Best time <span class="optional">Optional</span></label><select id="time"><option value="">Any time</option><option>Morning</option><option>Midday</option><option>Afternoon</option><option>Early evening</option></select></div>
+        </div>
+        <div class="field">
+          <label for="details">Anything else? <span class="optional">Optional</span></label>
+          <textarea id="details" name="details" rows="3" maxlength="8000" placeholder="A sentence is plenty."></textarea>
+        </div>
+        <div class="form-trap" aria-hidden="true"><label for="leaveBlank">Leave this blank</label><input id="leaveBlank" type="text" tabindex="-1" autocomplete="off"></div>
+        <p class="reassure" id="oReassure">Nothing is charged today. You see the scope and price in writing first.</p>
+        <div class="actions" id="actions"><button type="submit" class="btn btn-primary" id="btnSubmit" disabled><span id="btnSubmitLabel">Sign up</span><span aria-hidden="true">&nearr;</span></button></div>
+        <p class="consent">By submitting, you ask us to reply about your inquiry by email or phone. This does not opt you into marketing texts. See our <a href="/privacy">Privacy Policy</a>.</p>
       </form>
-
-      <p id="deliveryNotice" role="status" hidden style="margin:20px 0;color:var(--text-dim)">The form could not confirm delivery. If an email draft opened, review it and send it yourself. Otherwise email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>, or try again. Your form details remain above.</p>
-      <!-- Success state -->
-      <div class="success" id="success">
-        <div class="success-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-        <h2>You’re in. <em>Here’s what’s next.</em></h2>
-        <p>
-          <span id="oDone"></span>
-        </p>
-        <p style="margin-bottom: 36px;">
-          If anything is urgent, you can reach us directly at <a href="mailto:hello@abacoadigital.com" style="color: var(--gold);">hello@abacoadigital.com</a>.
-        </p>
-        <a id="payLink" href="#" rel="noopener" class="btn btn-primary" style="display:none;margin-right:12px">Pay now</a>
-        <a id="bookingLink" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="display: none; margin-right: 12px;">
-          Book the call now
-          <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </a>
-        <a href="index.html" class="btn btn-secondary">
-          Back to home
-        </a>
+      <noscript><p class="contact-noscript">To send this form, enable JavaScript or email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>.</p></noscript>
+      <p id="deliveryNotice" role="status" hidden>The form could not confirm delivery. If an email draft opened, review it and send it yourself. Otherwise email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>, or try again. Your form details remain above.</p>
+      <div class="success" id="success" tabindex="-1" role="status">
+        <span class="success-mark" aria-hidden="true">&check;</span>
+        <h2>You’re in.<br><em>Here’s what’s next.</em></h2>
+        <p id="oDone"></p>
+        <p>If anything is urgent, email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>.</p>
+        <a id="payLink" href="#" rel="noopener" class="btn btn-primary" style="display:none">Pay now</a>
+        <a id="bookingLink" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="display:none">Book the call now</a>
+        <a href="/" class="btn btn-ghost">Back to home <span aria-hidden="true">&nearr;</span></a>
       </div>
-
     </div>
   </div>
-</section>
-
-<footer class="foot">
-  <div class="container">
-    © 2026 Abacoa Digital · Jupiter, FL · <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a> · <a href="/privacy">Privacy Policy</a> · <a href="/pay">Pay an invoice</a>
+</main>
+<footer class="footer">
+  <div class="container footer-inner">
+    <a href="/" class="logo" aria-label="Abacoa Digital home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewbox="0 0 40 40" fill="none">
+          <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">Abacoa <span>Digital</span></span>
+    </a>
+    <div class="footer-meta">
+      <span>© 2026 Abacoa Digital</span>
+      <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>
+      <a href="tel:+15615897339">Call our AI demo line</a>
+      <a href="/contact?topic=support">Client help</a>
+      <a href="/pay">Pay an invoice</a>
       <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
-      <a href="/terms">Terms</a> · <a href="/about">About &amp; feedback</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/about#feedback">Feedback</a>
+      <a href="/about#partners">Partners</a>
+      <a href="/contact">Contact</a>
+    </div>
   </div>
 </footer>
-
+<script src="obsidian.js" defer></script>
+<script src="assets/launch-focus.js" defer></script>
+<script src="assets/page-navigation.js" defer></script>
 <script>
   // ===========================================================
   // CONFIG
@@ -841,22 +221,6 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 44px; 
       try { window.posthog.capture(name, props || {}); } catch (e) {}
     }
   }
-
-  // Theme toggle
-  const STORAGE_KEY = 'abacoa-theme';
-  const root = document.documentElement;
-  const toggle = document.getElementById('themeToggle');
-  let stored; try { stored = localStorage.getItem(STORAGE_KEY); } catch (_) {}
-  if (stored === 'light' || stored === 'dark') {
-    root.setAttribute('data-theme', stored);
-  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-    root.setAttribute('data-theme', 'light');
-  }
-  toggle.addEventListener('click', () => {
-    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
-  });
 
   // ===== What people can sign up for =====
   // pay: a live Stripe payment link. While it is empty the page takes the
@@ -902,8 +266,8 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 44px; 
       : pay ? 'Check the details, tell us where to reach you, then pay securely through Stripe.'
       : 'Check the details, tell us where to reach you, and we’ll send the scope and price in writing. Nothing is charged today.';
     $('oReassure').textContent = pay ? 'You pay on the next step, on Stripe’s secure page.' : 'Nothing is charged today. You see the scope and price in writing first.';
-    $('phoneMark').textContent = o.phone ? '●' : '(optional)';
-    $('phoneMark').className = o.phone ? 'req' : 'optional';
+    $('phoneMark').textContent = o.phone ? '*' : 'Optional';
+    $('phoneMark').className = o.phone ? 'required-mark' : 'optional';
     $('phone').required = !!o.phone;
     clearError($('phone').closest('.field'));
     btnSubmitLabel.textContent = submitLabel();
@@ -920,8 +284,17 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 44px; 
   const btnSubmit = document.getElementById('btnSubmit');
   const btnSubmitLabel = document.getElementById('btnSubmitLabel');
 
-  function clearError(field) { if (field) field.classList.remove('has-error'); }
-  function showError(field) { if (field) field.classList.add('has-error'); }
+  const openedAt = Date.now();
+
+  function clearError(field) {
+    if (!field) return;
+    field.classList.remove('has-error');
+    field.querySelector('input')?.removeAttribute('aria-invalid');
+  }
+  function showError(field) {
+    field.classList.add('has-error');
+    field.querySelector('input')?.setAttribute('aria-invalid', 'true');
+  }
 
   function validate() {
     let valid = true;
@@ -929,7 +302,7 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 44px; 
       { id: 'name' },
       { id: 'business' },
       { id: 'email', test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } },
-      { id: 'phone', test: function (v) { return !OFFERS[offerKey].phone || !!v; } },
+      { id: 'phone', test: function (v) { return v ? v.replace(/\D/g, '').length >= 10 : !OFFERS[offerKey].phone; } },
     ];
     checks.forEach(function (c) {
       const el = document.getElementById(c.id);
@@ -949,14 +322,16 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 44px; 
     if (f) clearError(f);
   });
 
-  btnSubmit.addEventListener('click', async () => {
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (btnSubmit.disabled) return;
     if (!validate()) {
-      const firstErr = document.querySelector('.field.has-error');
-      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.querySelector('.field.has-error input')?.focus();
       return;
     }
     await submitForm();
   });
+  btnSubmit.disabled = false;
 
   function collectData() {
     const val = function (id) { return $(id).value.trim(); };
@@ -1009,6 +384,8 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 44px; 
             email: data.email,
             company: data.business,
             message: buildEmailBody(data),
+            _hp: $('leaveBlank').value,
+            _elapsed_ms: Date.now() - openedAt,
             extra: {
               role: '',
               phone: data.phone,
@@ -1066,7 +443,8 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 44px; 
         bookingLink.style.display = 'inline-flex';
       }
     }
-    window.scrollTo({ top: document.querySelector('.form-card').offsetTop - 100, behavior: 'smooth' });
+    success.focus({ preventScroll: true });
+    success.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 </script>
 </body>

@@ -61,6 +61,7 @@
       if (position >= stops[i]) stage = (i + clamp((position - stops[i]) / Math.max(1, stops[i + 1] - stops[i]))) / 4;
     }
     destination = clamp(stage);
+    if (!raf && !document.hidden) { last = performance.now() - 42; raf = requestAnimationFrame(frame); }
   }
   function activate(section) {
     if (!section || section.key === activeSection?.key) return;
@@ -298,6 +299,8 @@
       nodes.forEach((node,i) => { energy[i] += (sectionEnergy(node) - energy[i]) * .08; });
       if (burst && clock - burst.start >= 1900) burst = null;
       draw();
+      // Below the first screen, rest once things settle. Scrolling wakes it again.
+      if (window.scrollY > height && !burst && Math.abs(destination - progress) < .01) { raf = 0; return; }
     }
     raf = requestAnimationFrame(frame);
   }
@@ -310,7 +313,7 @@
     followScroll();
     if (!document.hidden && !suspended) {
       draw(); last = performance.now();
-      if (!stopped) raf = requestAnimationFrame(frame);
+      if (!stopped && !raf) raf = requestAnimationFrame(frame);
     }
   }
   window.addEventListener('scroll', followScroll, {passive:true});

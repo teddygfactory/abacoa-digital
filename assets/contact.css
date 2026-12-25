@@ -316,3 +316,13 @@ html[data-theme="light"] .has-error > input {
 }
 #lookFields .contact-choice { display:flex; align-items:center; gap:12px; }
 #lookFields .contact-choice input { flex:none; margin:0; }
+.field-row.is-single { grid-template-columns:minmax(0,1fr); }
+/* A blank box people never see. Bots tend to fill it in. */
+.form-trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+.contact-form-note, .contact-reply { font-size:16px; color:var(--text-dim); }
+.contact-direct p, .contact-location { font-size:15px; color:var(--text-dim); }
+.field > label, .field > legend, .contact-choice, .field-error { font-size:16px; }
+.optional { font-size:14px; }
+.optional, .consent, .field input::placeholder, .field textarea::placeholder { color:var(--text-dim); }
+.consent { font-size:14px; }
+.contact-direct a { display:inline-flex; align-items:center; min-height:44px; }
