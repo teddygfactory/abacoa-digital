@@ -73,7 +73,7 @@
         <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
         <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
       </button>
-<a href="tel:+15615897339" class="btn btn-primary nav-cta">Try our AI receptionist</a>
+<a href="tel:+15615897339" class="btn btn-primary nav-cta"><span class="cta-long">AI demo line (561) 589-7339</span><span class="cta-short">Call AI line</span></a>
     </div>
   </div>
 </nav>
@@ -93,7 +93,28 @@
     <div class="form-card">
       <form id="contactForm" novalidate>
         <h2 class="contact-form-title" id="formTitle">Start a conversation.</h2>
-        <p class="contact-form-note">Name and email are required. Share as much detail as you like.</p>
+        <p class="contact-form-note" id="formNote">Name and email are required. Share as much detail as you like.</p>
+        <div id="lookFields" hidden>
+          <div class="field-row">
+            <div class="field">
+              <label for="business">Business name <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="business" name="business" type="text" autocomplete="organization" maxlength="200" aria-describedby="businessError">
+              <p class="field-error" id="businessError">Please enter your business name.</p>
+            </div>
+            <div class="field">
+              <label for="town">Town <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="town" name="town" type="text" autocomplete="address-level2" maxlength="120" aria-describedby="townError">
+              <p class="field-error" id="townError">Please enter your town.</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="site">Website <span class="optional">Optional</span></label>
+            <input id="site" name="site" type="text" inputmode="url" placeholder="yourcompany.com" maxlength="400">
+          </div>
+          <div class="field">
+            <label class="contact-choice"><input type="checkbox" id="ringOk"><span>It’s okay to ring my business line once as a test</span></label>
+          </div>
+        </div>
         <div class="field-row">
           <div class="field">
             <label for="name">Your name <span class="required-mark" aria-hidden="true">*</span></label>
@@ -106,46 +127,28 @@
             <p class="field-error" id="emailError">Please enter a valid email.</p>
           </div>
         </div>
-        <div class="field">
+        <div class="field" id="phoneField">
           <label for="phone">Phone <span class="optional">Optional</span></label>
           <input id="phone" name="phone" type="tel" placeholder="Your callback number" autocomplete="tel" maxlength="80">
-        </div>
-        <div id="lookFields" hidden>
-          <div class="field-row">
-            <div class="field">
-              <label for="business">Business name</label>
-              <input id="business" name="business" type="text" autocomplete="organization" maxlength="200">
-            </div>
-            <div class="field">
-              <label for="town">Town</label>
-              <input id="town" name="town" type="text" autocomplete="address-level2" maxlength="120">
-            </div>
-          </div>
-          <div class="field">
-            <label for="site">Website <span class="optional">Optional</span></label>
-            <input id="site" name="site" type="text" inputmode="url" placeholder="yourcompany.com" maxlength="400">
-          </div>
-          <div class="field">
-            <label class="contact-choice"><input type="checkbox" id="ringOk"><span>It’s okay to ring my business line once as a test</span></label>
-          </div>
         </div>
         <fieldset class="field contact-interests">
           <legend>What can we help with? <span class="optional">Choose any that fit</span></legend>
           <div class="contact-choices" id="fixChips">
-                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Website or landing page"><span>Website or landing page</span></label>
-                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Web or mobile app"><span>Web or mobile app</span></label>
-                <label class="contact-choice"><input type="checkbox" name="mainfix" value="AI agent / voice assistant"><span>AI agent / voice assistant</span></label>
-                <label class="contact-choice"><input type="checkbox" name="mainfix" value="CRM / customer follow-up"><span>CRM / customer follow-up</span></label>
-                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Automation / workflows"><span>Automation / workflows</span></label>
-                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Dashboards / data / analytics"><span>Dashboards / data / analytics</span></label>
-                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Brand / SEO / digital presence"><span>Brand / SEO / digital presence</span></label>
+                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Google listing improvements"><span>Google listing improvements</span></label>
+                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Website refresh or new website"><span>Website refresh or new website</span></label>
+                <label class="contact-choice"><input type="checkbox" name="mainfix" value="AI receptionist"><span>AI receptionist</span></label>
+                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Website care"><span>Website care</span></label>
+                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Customer follow-up"><span>Customer follow-up</span></label>
+                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Connected tools or reports"><span>Connected tools or reports</span></label>
+                <label class="contact-choice"><input type="checkbox" name="mainfix" value="App or customer portal"><span>App or customer portal</span></label>
                 <label class="contact-choice"><input type="checkbox" name="mainfix" value="Something else"><span>Something else</span></label>
           </div>
         </fieldset>
-        <div class="field">
+        <div class="field" id="detailsRow">
           <label for="details">Tell us a little more <span class="optional">Optional</span></label>
           <textarea id="details" name="details" rows="4" maxlength="8000" placeholder="What would you like to build, connect or improve?"></textarea>
         </div>
+        <div class="form-trap" aria-hidden="true"><label for="leaveBlank">Leave this blank</label><input id="leaveBlank" type="text" tabindex="-1" autocomplete="off"></div>
         <div class="actions" id="actions">
           <button type="submit" class="btn btn-primary" id="btnSubmit" disabled><span id="btnSubmitLabel">Send inquiry</span><span aria-hidden="true">&nearr;</span></button>
         </div>
@@ -181,7 +184,7 @@
     <div class="footer-meta">
       <span>© 2026 Abacoa Digital</span>
       <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>
-      <a href="tel:+15615897339">Try our AI receptionist</a>
+      <a href="tel:+15615897339">Call our AI demo line</a>
       <a href="/contact?topic=support">Client help</a>
       <a href="/pay">Pay an invoice</a>
       <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
@@ -234,6 +237,7 @@
 
   // Single-step submit controller
   const form = document.getElementById('contactForm');
+  const openedAt = Date.now();
   const topicNotes = {feedback:'Feedback on my experience with Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n', briar:'Please tell me when Briar is ready.\n',
     polish:'Please tell me when Polish is ready.\n', bramble:'Please tell me when Bramble is ready.\n'};
   const note = topicNotes[new URLSearchParams(location.search).get('topic')];
@@ -241,9 +245,8 @@
   if (note && !detailsField.value) detailsField.value = note;
   // Links from the services page arrive with the matching choice already ticked.
   const interests = {
-    website: ['Website or landing page', 'I am interested in a website.'], design: ['Website or landing page', 'I am interested in web design.'],
-    portal: ['Web or mobile app', 'I am interested in a customer portal.'], mobile: ['Web or mobile app', 'I am interested in a mobile app.'],
-    identity: ['Brand / SEO / digital presence', 'I am interested in brand identity.'], positioning: ['Brand / SEO / digital presence', 'I am interested in positioning and messaging.'],
+    website: ['Website refresh or new website', 'I am interested in a website.'],
+    found: ['Google listing improvements', 'I am interested in search setup or ads.'],
     support: ['Something else', 'I would like to ask about ongoing support.']
   };
   const interest = interests[new URLSearchParams(location.search).get('interest')];
@@ -264,13 +267,17 @@
     document.getElementById('contactIntro').textContent = topic[1];
     document.getElementById('formTitle').textContent = topic[2];
   }
-  // The free look asks four short questions in place of the service list.
+  // The free look only needs a business, a town and an email.
   const isLook = new URLSearchParams(location.search).get('topic') === 'fresh-eyes';
   if (isLook) {
     document.getElementById('lookFields').hidden = false;
     document.querySelector('.contact-interests').hidden = true;
     document.getElementById('btnSubmitLabel').textContent = 'Send me my page';
-    detailsField.placeholder = 'Anything you already know is bothering customers?';
+    document.getElementById('phoneField').hidden = true;
+    document.getElementById('detailsRow').hidden = true;
+    document.getElementById('name').closest('.field').hidden = true;
+    document.getElementById('email').closest('.field-row').classList.add('is-single');
+    document.getElementById('formNote').textContent = 'Your business, your town and an email. That’s all we need.';
   }
   function lookNote() {
     const value = id => document.getElementById(id).value.trim() || 'not given';
@@ -300,7 +307,11 @@
     const name = document.getElementById('name').value.trim();
     const email = document.getElementById('email').value.trim();
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    if (!name) { showError(nameField); valid = false; } else clearError(nameField);
+    if (!isLook && !name) { showError(nameField); valid = false; } else clearError(nameField);
+    if (isLook) for (const id of ['business', 'town']) {
+      const input = document.getElementById(id);
+      if (input.value.trim()) clearError(input.closest('.field')); else { showError(input.closest('.field')); valid = false; }
+    }
     if (!emailOk) { showError(emailField); valid = false; } else clearError(emailField);
     return valid;
   }
@@ -326,7 +337,7 @@
   function collectData() {
     const mainfix = Array.from(document.querySelectorAll('input[name="mainfix"]:checked')).map(i => i.value);
     return {
-      name:     document.getElementById('name').value.trim(),
+      name:     isLook ? document.getElementById('business').value.trim() : document.getElementById('name').value.trim(),
       email:    document.getElementById('email').value.trim(),
       company:  isLook ? document.getElementById('business').value.trim() : '',
       role:     '',
@@ -373,6 +384,8 @@
             email: data.email,
             company: data.company,
             message: buildEmailBody(data),
+            _hp: document.getElementById('leaveBlank').value,
+            _elapsed_ms: Date.now() - openedAt,
             extra: {
               role: data.role,
               phone: data.phone,

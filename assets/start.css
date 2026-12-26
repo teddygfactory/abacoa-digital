@@ -1,0 +1,18 @@
+/* Sign-up page: the picked plan sits beside the shared contact form. */
+.start-main .contact-intro h1 { margin:18px 0 20px; }
+.plan-summary { margin-top:28px; padding:clamp(20px,2.4vw,30px); background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--gold); border-radius:12px; }
+.ps-top { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px 24px; }
+.ps-top h2 { flex:1 1 170px; font:400 27px/1.2 var(--serif); }
+.ps-price { font:16px/1.5 var(--sans); color:var(--text-dim); }
+.ps-price b { font:500 32px/1.1 var(--serif); color:var(--text); }
+.ps-price small { display:block; margin-top:4px; font-size:15px; }
+.ps-features { display:grid; gap:9px; margin:20px 0 0; padding:20px 0 0; list-style:none; border-top:1px solid var(--border); }
+.ps-features li { position:relative; padding-left:26px; font:16px/1.55 var(--sans); }
+.ps-features li::before { content:'✓'; position:absolute; left:0; color:var(--gold); }
+.ps-scope { margin-top:18px; font:16px/1.65 var(--sans); color:var(--text-dim); }
+.start-main .contact-reply { font-size:16px; }
+.start-main .contact-reply a { color:var(--gold); text-decoration:underline; text-underline-offset:4px; }
+.start-main select { width:100%; min-height:50px; padding:12px 42px 12px 14px; font:16px/1.5 var(--sans); color:var(--text); background:var(--bg-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8951f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/18px; border:1px solid var(--border); border-radius:8px; appearance:none; cursor:pointer; }
+.start-main select:focus { outline:2px solid var(--gold); outline-offset:2px; }
+.reassure { padding:14px 16px; margin-bottom:20px; font:500 16px/1.55 var(--sans); border-left:3px solid var(--gold); background:color-mix(in srgb,var(--gold) 8%,var(--bg-2)); }
+.start-main .success .btn { margin:0 10px 10px 0; }

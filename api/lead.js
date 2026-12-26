@@ -9,13 +9,14 @@
 // Optional env vars (spam protection, see README):
 //   ALLOWED_ORIGINS       comma-separated extra origins allowed to post
 //                         (abacoadigital.com and www are always allowed)
-//   REQUIRE_FORM_SIGNALS  "1" once the updated forms are live: requires the
-//                         honeypot field and the fill timer on every request
+//   REQUIRE_FORM_SIGNALS  the hidden blank field and the fill timer are required
+//                         on every request; set "0" to stop requiring them
 //   TURNSTILE_SECRET      Cloudflare Turnstile secret key; when set, every
 //                         request must carry a valid Turnstile token
 //
-// Rejected submissions never reach the agent. Return a visible non-success
-// response so real visitors can retry or use the form's email fallback.
+// Rejected submissions never become leads. They go to the agent's quiet holding
+// list, and the visitor sees a visible non-success response so a real person can
+// retry or use the form's email fallback.
 // Origin and client-side signals are filters, not proof of a human visitor.
 
 export const config = { runtime: 'edge' };
@@ -24,6 +25,7 @@ const DEFAULT_ORIGINS = ['https://abacoadigital.com', 'https://www.abacoadigital
 const MIN_FILL_MS = 3000;
 const MAX_BODY_BYTES = 50000;
 const UPSTREAM_TIMEOUT_MS = 12000;
+const HOLD_TIMEOUT_MS = 3000;
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const TURNSTILE_TIMEOUT_MS = 4000;
 const FORM_FIELDS = { name: 200, email: 200, company: 200, message: 10000 };
@@ -61,13 +63,6 @@ export async function handle(req, { env, fetchImpl }) {
   }
   if (!validPayload(payload)) return json({ ok: false, error: 'invalid payload' }, 400, origin, true);
 
-  const verdict = await screen(payload, { env, fetchImpl, originOk, ip: clientIp(req) });
-  if (verdict.block) {
-    // Reasons only; no names, emails or phone numbers in the logs.
-    console.log(JSON.stringify({ event: 'lead_blocked', reasons: verdict.reasons }));
-    return json({ ok: false, error: verdict.status === 503 ? 'verification unavailable; retry or email us' : 'submission not verified; retry or email us' }, verdict.status || 403, origin, originOk);
-  }
-
   // Public form input cannot assert internal state, verification or consent.
   const forward = {};
   for (const key of Object.keys(FORM_FIELDS)) if (key in payload) forward[key] = payload[key];
@@ -77,6 +72,15 @@ export async function handle(req, { env, fetchImpl }) {
       if (key in payload.extra) forward.extra[key] = payload.extra[key];
     }
   }
+
+  const verdict = await screen(payload, { env, fetchImpl, originOk, ip: clientIp(req) });
+  if (verdict.block) {
+    // Reasons only; no names, emails or phone numbers in the logs.
+    console.log(JSON.stringify({ event: 'lead_blocked', reasons: verdict.reasons }));
+    await holdRefused(forward, verdict.reasons, { url: LEADS_URL, secret: LEADS_SECRET, fetchImpl });
+    return json({ ok: false, error: verdict.status === 503 ? 'verification unavailable; retry or email us' : 'submission not verified; retry or email us' }, verdict.status || 403, origin, originOk);
+  }
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   try {
@@ -98,6 +102,28 @@ export async function handle(req, { env, fetchImpl }) {
   }
 }
 
+// Keep a refused form where it can be looked up later without alerting anyone.
+// Best effort: the visitor gets the same answer if this fails.
+async function holdRefused(form, reasons, { url, secret, fetchImpl }) {
+  const target = url.replace(/\/leads\/?$/, '/held-leads');
+  if (target === url) return;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), HOLD_TIMEOUT_MS);
+  try {
+    const res = await fetchImpl(target, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': secret },
+      body: JSON.stringify({ ...form, reasons }),
+      signal: controller.signal,
+    });
+    if (!res.ok) console.log(JSON.stringify({ event: 'hold_failed', status: res.status }));
+  } catch {
+    console.log(JSON.stringify({ event: 'hold_failed' }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // ---------------------------------------------------------------- screening
 
 export async function screen(payload, { env, fetchImpl, originOk, ip }) {
@@ -106,8 +132,8 @@ export async function screen(payload, { env, fetchImpl, originOk, ip }) {
   // 1. Browser-origin filter. A direct client can forge this header.
   if (!originOk) hard.push('origin');
 
-  // 2. Form signals (honeypot + fill time), enforced once the new forms are live.
-  const requireSignals = env.REQUIRE_FORM_SIGNALS === '1';
+  // 2. Form signals (honeypot + fill time). Both live forms send them.
+  const requireSignals = env.REQUIRE_FORM_SIGNALS !== '0';
   const hp = payload._hp;
   if (typeof hp === 'string' && hp.trim() !== '') hard.push('honeypot');
   const elapsed = payload._elapsed_ms;
@@ -125,9 +151,7 @@ export async function screen(payload, { env, fetchImpl, originOk, ip }) {
   // broad interests and camel-case names are not sufficient grounds to reject.
   const soft = contentSignals(payload);
   if (tooFast) soft.push('too_fast');
-  if (soft.includes('random_notes') && soft.some(reason => ['random_name', 'random_company', 'every_service_checked', 'too_fast'].includes(reason))) {
-    return { block: true, reasons: soft };
-  }
+  if (looksAutomated(soft)) return { block: true, reasons: soft };
 
   // 4. Cloudflare Turnstile, when configured.
   if (env.TURNSTILE_SECRET) {
@@ -139,17 +163,29 @@ export async function screen(payload, { env, fetchImpl, originOk, ip }) {
   return { block: false, reasons: soft };
 }
 
+// Each signal can happen to a real customer, so it takes a combination to block:
+// every box ticked plus something else odd, or gibberish in more than one field.
+export function looksAutomated(signals) {
+  const has = (...names) => names.some(name => signals.includes(name));
+  if (has('every_service_checked')) return has('random_name', 'random_notes', 'random_company', 'garbled_name', 'garbled_company', 'dotted_gmail', 'too_fast');
+  if (has('random_notes')) return has('random_name', 'random_company', 'garbled_name', 'garbled_company', 'too_fast');
+  return has('dotted_gmail') && has('random_name', 'garbled_name') && has('random_company', 'garbled_company');
+}
+
 export function contentSignals(payload) {
   const extra = payload.extra && typeof payload.extra === 'object' ? payload.extra : {};
   const signals = [];
 
   if (looksRandom(payload.name)) signals.push('random_name');
+  else if (looksGarbled(payload.name)) signals.push('garbled_name');
 
   const notes = [extra.notes, notesFromMessage(payload.message)].filter(Boolean);
-  if (notes.some(looksRandom)) signals.push('random_notes');
+  // Check line by line: the free-look form adds its own lines above the note.
+  if (notes.some(note => String(note).split('\n').some(looksRandom))) signals.push('random_notes');
 
   const company = [payload.company, extra.businessType].filter(Boolean);
   if (company.some((c) => looksRandom(stripSuffix(c)))) signals.push('random_company');
+  else if (company.some((c) => looksGarbled(stripSuffix(c)))) signals.push('garbled_company');
 
   const services = Array.isArray(extra.services) ? extra.services : [];
   if (services.length >= 7) signals.push('every_service_checked');
@@ -174,7 +210,15 @@ export function looksRandom(value) {
   return flips >= 3;
 }
 
-// Advisory metadata only. Dotted Gmail addresses never justify a rejection.
+// Five or more consonants in a row inside a word: "Vpxlcxcn", "Dnhtlen".
+// Some real names do this ("Goldschmidt"), so it never blocks by itself.
+// Short all-capital words are skipped, so "BCDFG LLC" reads as initials.
+export function looksGarbled(value) {
+  if (typeof value !== 'string') return false;
+  return value.split(/[^A-Za-z]+/).some(word => !(word.length <= 6 && word === word.toUpperCase()) && /[bcdfghjklmnpqrstvwxz]{5}/i.test(word));
+}
+
+// Dotted Gmail addresses are common and never justify a rejection alone.
 export function dottedGmail(email) {
   if (typeof email !== 'string') return false;
   const m = email.trim().toLowerCase().match(/^([^@]+)@(gmail|googlemail)\.com$/);
