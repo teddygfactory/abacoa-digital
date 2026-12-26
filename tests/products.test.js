@@ -78,6 +78,20 @@ test('card picker: paid-in-full cards first, then reward, never one without room
   const p = B.pick(S.cards, 'travel', 100, day).find(x => x.card.id === 'nightjar');
   assert.equal(p.reward, 4); assert.ok(Math.abs(p.interest - 100 * 0.2749 / 12) < 1e-9);
 });
+test('choosing a home: asks before replacing your own plan or answers', () => {
+  const fresh = { plan: { place: 'Sample', rent: 1, deposit: 1, moveIn: '2027-01-13' }, done: ['verify'], extra: [], planned: false, answered: false, answers: {}, about: '', saved: [], mine: [], sample: true }, home = H[1];
+  assert.equal(M.planFrom(fresh, home, '2027-01-17').plan.place, home.name);
+  const old = M.restore({ plan: { place: 'Mine', rent: 1700, deposit: 900, moveIn: '2027-03-01' }, done: ['lease'], extra: [{ id: 'x' }], answers: { seen: 'yes' }, sample: false }, fresh), copy = JSON.stringify(old);
+  assert.equal(M.planFrom(old, home, '2027-01-17'), null); assert.equal(M.checkFrom(old, home, []), null); assert.equal(JSON.stringify(old), copy);
+  const next = M.planFrom(old, home, '2027-01-17', true); assert.equal(next.plan.rent, home.rent); assert.deepEqual([next.done, next.extra, next.planned], [[], [], true]); assert.deepEqual(next.answers, { seen: 'yes' });
+  assert.equal(M.restore(JSON.parse(JSON.stringify({ ...fresh, saved: ['loft'], sample: false })), fresh).planned, false); assert.equal(M.restore(null, fresh), fresh);
+});
+test('bonus rates: what the form shows is exactly what is saved', () => {
+  const two = { all: 1, groceries: 4, home: 3 }; assert.deepEqual(B.bonuses(two), [['groceries', 4], ['home', 3]]);
+  assert.deepEqual(B.ratesFrom(1, B.bonuses(two)).rates, two); assert.deepEqual(B.ratesFrom(1, [['', 4], ['home', 3]]).rates, { all: 1, home: 3 });
+  assert.deepEqual(B.ratesFrom(1, [['groceries', 0], ['', '']]).rates, { all: 1 }); assert.equal(B.ratesFrom(1, [['gas', 2], ['gas', 3]]).twice, 'gas');
+  for (const c of S.cards.concat(S.gallery)) assert.deepEqual(B.ratesFrom(c.rates.all, B.bonuses(c.rates)).rates, c.rates);
+});
 test('rental search: filters, move-in cost, distance, and only the copied listing is flagged', () => {
   assert.ok(H.filter(h => M.matches(h, { max: 2500, beds: 0, pets: false })).every(h => h.rent <= 2500));
   assert.deepEqual(H.filter(h => M.matches(h, { max: 2500, beds: 2, pets: true })).map(h => h.id), ['duplex', 'porch', 'cottage'].filter(i => H.find(h => h.id === i).beds >= 2));

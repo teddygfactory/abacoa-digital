@@ -2,12 +2,12 @@
   'use strict';
   const { esc, money, short, when, plural } = Kit, L = BrambleLogic, view = document.getElementById('view'), saved = Kit.store('abacoa-bramble-1');
   const today = () => Kit.startOfDay(new Date());
-  const fresh = () => ({ plan: { place: Samples.move.place, rent: Samples.move.rent, deposit: Samples.move.deposit, moveIn: Kit.iso(Kit.addDays(today(), Samples.move.inDays)) }, done: Samples.move.done.slice(), extra: [], answers: {}, about: '', saved: [], mine: [], filter: { max: 0, beds: 0, pets: false }, work: { x: 1660, y: 2170 }, sample: true });
+  const fresh = () => ({ plan: { place: Samples.move.place, rent: Samples.move.rent, deposit: Samples.move.deposit, moveIn: Kit.iso(Kit.addDays(today(), Samples.move.inDays)) }, done: Samples.move.done.slice(), extra: [], planned: false, answered: false, answers: {}, about: '', saved: [], mine: [], filter: { max: 0, beds: 0, pets: false }, work: { x: 1660, y: 2170 }, sample: true });
   /* The sample lease uses the plan's own date and rent. Its deposit is $250 too high, so there is something to catch. */
   const cash = n => money(n, Number(n) % 1 !== 0);
   const leaseFor = plan => { const d = Kit.fromIso(plan.moveIn) || today(), long = x => x.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); return Samples.lease.replace('{start}', long(d)).replace('{end}', long(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate() - 1))).replace('{rent}', cash(plan.rent)).replace('{deposit}', cash((Number(plan.deposit) || 0) + 250)); };
   let state = saved.load(), tab = 'find', focus = null, lease = null, terms = null, note = null;
-  state = state && state.plan && Array.isArray(state.done) ? { ...fresh(), ...state } : fresh();
+  state = L.restore(state, fresh());
   const leaseText = () => lease == null ? leaseFor(state.plan) : lease;
   const label = () => { document.getElementById('dataLabel').textContent = Kit.flags.touring ? 'Demo' : state.sample ? 'Made-up homes' : 'Your search, saved in this browser'; };
   const keep = () => { state.sample = false; saved.save(state); label(); };
@@ -56,13 +56,24 @@
   const find = BrambleFind({
     view, get: () => state, keep,
     got(h) {
-      state.plan = { place: h.name, rent: h.rent, deposit: h.deposit, moveIn: Kit.iso(Kit.addDays(today(), 22)) }; state.done = []; state.extra = []; focus = note = terms = lease = null;
-      keep(); go('plan'); top(); Kit.say('Your move-in plan is ready.');
+      const use = agreed => {
+        const next = L.planFrom(state, h, Kit.iso(Kit.addDays(today(), 22)), agreed); if (!next) return false;
+        state = next; focus = note = terms = lease = null; keep(); find.home(); go('plan'); top(); Kit.say('Your move-in plan is ready.'); return true;
+      };
+      if (use(false)) return; const own = state.extra.length, done = state.done.length;
+      ask({ title: 'Replace your move-in plan?', text: `You already have a plan${state.plan.place ? ' for ' + state.plan.place : ''}. Starting one for ${h.name} erases its details${done ? ', ' + plural(done, 'finished task') : ''}${own ? ' and ' + plural(own, 'task') + ' you added' : ''}.`, keep: 'Keep my plan', replace: 'Replace it' }, () => use(true));
     },
     check(h, odd) {
-      state.about = h.name; state.answers = { ...(h.heard || {}) }; odd.forEach(o => { state.answers[o.id] = 'yes'; }); keep(); go('pay'); top();
+      const use = agreed => { const next = L.checkFrom(state, h, odd, agreed); if (!next) return false; state = next; keep(); find.home(); go('pay'); top(); return true; };
+      if (!use(false)) ask({ title: 'Replace your answers?', text: `You already answered questions${state.about ? ' about ' + state.about : ' about a rental'}. Checking ${h.name} erases those answers.`, keep: 'Keep my answers', replace: 'Replace them' }, () => use(true));
     }
   });
+  /* Closing this any other way, such as with Escape, keeps what the visitor has. */
+  const box = document.createElement('dialog'); box.id = 'replace'; box.setAttribute('aria-labelledby', 'replaceTitle'); document.getElementById('app').append(box);
+  const ask = (words, yes) => {
+    box.innerHTML = `<form method="dialog"><h2 id="replaceTitle">${esc(words.title)}</h2><p>${esc(words.text)}</p><div class="row"><button class="btn" value="keep" autofocus>${words.keep}</button><button class="btn quiet" value="replace">${words.replace}</button></div></form>`;
+    box.returnValue = ''; box.onclose = () => { if (box.returnValue === 'replace') yes(); }; box.showModal();
+  };
   const top = () => { if (!Kit.flags.touring) document.getElementById('app').scrollIntoView({ block: 'nearest' }); };
   const draw = key => { view.classList.toggle('flush', tab === 'find'); if (tab === 'find') return find.draw(); find.leave(); Kit.draw(view, { plan, pay, lease: read }[tab](), key); };
   const refresh = key => draw(key);
@@ -86,14 +97,14 @@
   });
   view.addEventListener('change', e => {
     const t = e.target;
-    if (t.dataset.act === 'done') { note = null; state.done = t.checked ? state.done.concat(t.dataset.id) : state.done.filter(x => x !== t.dataset.id); if (focus === t.dataset.id) focus = null; keep(); refresh('t-' + t.dataset.id); }
-    else if (t.dataset.plan) { const k = t.dataset.plan; if (k === 'moveIn' && !Kit.fromIso(t.value)) { t.value = state.plan.moveIn; return; } state.plan[k] = t.value.trim(); note = null; keep(); /* leave the fields alone so the next one keeps its focus */ document.getElementById('left').innerHTML = left(); document.getElementById('letter').innerHTML = letter(current(tasks())); }
-    else if (t.type === 'radio' && L.CHECKS.some(c => c.id === t.name)) { state.answers[t.name] = t.value; keep(); document.getElementById('verdict').innerHTML = verdict(); }
+    if (t.dataset.act === 'done') { note = null; state.done = t.checked ? state.done.concat(t.dataset.id) : state.done.filter(x => x !== t.dataset.id); state.planned = true; if (focus === t.dataset.id) focus = null; keep(); refresh('t-' + t.dataset.id); }
+    else if (t.dataset.plan) { const k = t.dataset.plan; if (k === 'moveIn' && !Kit.fromIso(t.value)) { t.value = state.plan.moveIn; return; } state.plan[k] = t.value.trim(); state.planned = true; note = null; keep(); /* leave the fields alone so the next one keeps its focus */ document.getElementById('left').innerHTML = left(); document.getElementById('letter').innerHTML = letter(current(tasks())); }
+    else if (t.type === 'radio' && L.CHECKS.some(c => c.id === t.name)) { state.answers[t.name] = t.value; state.answered = true; keep(); document.getElementById('verdict').innerHTML = verdict(); }
   });
   view.addEventListener('submit', e => {
     if (e.target.id !== 'addTask') return; e.preventDefault(); const title = e.target.elements.title.value.trim(); if (!title) return;
     const days = Math.max(0, Kit.daysBetween(today(), Kit.fromIso(state.plan.moveIn)));
-    state.extra.push({ id: 'x' + Date.now().toString(36), before: Math.min(3, days), title }); keep(); refresh('new'); Kit.say('Task added.');
+    state.extra.push({ id: 'x' + Date.now().toString(36), before: Math.min(3, days), title }); state.planned = true; keep(); refresh('new'); Kit.say('Task added.');
   });
   const go = Kit.tabs(name => { tab = name; draw(); });
   let arm = 0;

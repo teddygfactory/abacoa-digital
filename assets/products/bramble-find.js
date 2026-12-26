@@ -176,7 +176,7 @@
         if (voice) { voice.pause(); voice = null; } else { const a = voice = new Audio('/assets/products/audio/voicemail.mp3'), over = () => { if (voice === a) { voice = null; const b = document.getElementById('voice'); if (b) b.textContent = 'Play voicemail'; } }; a.onended = over; a.play().catch(over); }
         const b = document.getElementById('voice'); if (b) b.textContent = voice ? 'Stop' : 'Play voicemail';
       },
-      got() { const h = find(open); quiet(); open = null; panel = 'list'; got(h); }, check() { const h = find(open); quiet(); open = null; panel = 'list'; check(h, L.inspect(h, all())); },
+      got() { const h = find(open); quiet(); got(h); }, check() { const h = find(open); quiet(); check(h, L.inspect(h, all())); },
       drop() { const s = get(), id = open; s.mine = s.mine.filter(h => h.id !== id); s.saved = s.saved.filter(x => x !== id); keep(); open = null; back(); },
       work() { aim('work'); view.querySelector('.aim button').focus({ preventScroll: true }); }, center() { land(map.center()); }, cancel() { aim(null); }
     };

@@ -59,7 +59,14 @@
     const carries = !c.full && c.balance > 0, interest = carries ? amount * c.apr / 1200 : 0, fits = c.balance + amount <= c.limit;
     return { card: c, rate, reward, interest, carries, fits, value: reward - interest, days: Kit.daysBetween(today, nextDue(c.dueDay, today)) };
   }).sort((a, b) => b.fits - a.fits || a.carries - b.carries || b.value - a.value || b.days - a.days);
+  /* The bonus rates on a card, highest first, and back again. What the form shows is exactly what is saved. */
+  const bonuses = rates => Object.entries(rates || {}).filter(([k, n]) => k !== 'all' && n > 0).sort((a, b) => b[1] - a[1]);
+  const ratesFrom = (all, rows) => {
+    const rates = { all };
+    for (const [kind, n] of rows) if (kind && n > 0) { if (kind in rates) return { twice: kind }; rates[kind] = n; }
+    return { rates };
+  };
   const cents = n => Math.round(n * 100) / 100;
   const plan = (cards, extra, order) => ({ plan: payoff(cards, extra, order, true), minimum: payoff(cards, 0, order, false) });
-  return { KINDS, pick, cents, nextDue, dueIn, rule, upcoming, totals, payoff, plan };
+  return { bonuses, ratesFrom, KINDS, pick, cents, nextDue, dueIn, rule, upcoming, totals, payoff, plan };
 });

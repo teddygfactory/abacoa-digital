@@ -93,13 +93,16 @@
 
   const open = card => {
     editing = card; const f = dialog.querySelector('form'); f.reset(); document.getElementById('cardTitle').textContent = card ? 'Edit ' + card.name : 'Add a card';
-    if (card) { for (const k of ['name', 'balance', 'limit', 'apr', 'min', 'dueDay']) f.elements[k].value = card[k]; const t = card.rates || {}, k = Object.keys(t).filter(x => x !== 'all').sort((a, b) => t[b] - t[a])[0]; f.elements.all.value = t.all || ''; f.elements.kind.value = k || ''; f.elements.bonus.value = k ? t[k] : ''; f.elements.full.checked = !!card.full; }
+    if (card) { for (const k of ['name', 'balance', 'limit', 'apr', 'min', 'dueDay']) f.elements[k].value = card[k]; f.elements.all.value = (card.rates || {}).all || ''; f.elements.full.checked = !!card.full; }
+    const more = L.bonuses(card && card.rates); while (more.length < 2) more.push(['', '']);
+    document.getElementById('bonusRows').innerHTML = more.map(([k, n], i) => `<label>Pays more on<select name="kind" aria-label="Pays more on, ${i + 1}"><option value="">Nothing extra</option>${Object.keys(kinds).filter(x => x !== 'other' || k === x).map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${kinds[x][0].toUpperCase() + kinds[x].slice(1)}</option>`).join('')}</select></label><label>Extra rate (%)<input name="bonus" aria-label="Extra rate in percent, ${i + 1}" type="number" min="0" max="20" step="0.1" inputmode="decimal" value="${n}"></label>`).join('');
     dialog.querySelector('[data-act=remove]').hidden = !card; if (Kit.flags.touring) { dialog.show(); document.activeElement.blur(); } else dialog.showModal();
   };
   dialog.querySelector('form').addEventListener('submit', e => {
     e.preventDefault(); const f = e.target.elements, n = k => Math.max(0, parseFloat(f[k].value) || 0);
-    const card = { name: f.name.value.trim(), balance: n('balance'), limit: n('limit'), apr: n('apr'), min: n('min'), dueDay: Math.min(31, Math.max(1, Math.round(n('dueDay')))), full: f.full.checked, rates: { ...(editing && editing.rates), all: n('all') } };
-    if (f.kind.value && n('bonus')) card.rates[f.kind.value] = n('bonus');
+    const rows = [...dialog.querySelectorAll('[name=bonus]')], picked = [...dialog.querySelectorAll('[name=kind]')], made = L.ratesFrom(n('all'), picked.map((k, i) => [k.value, parseFloat(rows[i].value) || 0]));
+    if (made.twice) { picked[picked.length - 1].focus(); return Kit.say('You listed ' + kinds[made.twice] + ' twice. Pick it once.'); }
+    const card = { name: f.name.value.trim(), balance: n('balance'), limit: n('limit'), apr: n('apr'), min: n('min'), dueDay: Math.min(31, Math.max(1, Math.round(n('dueDay')))), full: f.full.checked, rates: made.rates };
     if (!card.name) return;
     if (editing) Object.assign(editing, card); else state.cards.push({ id: 'c' + Date.now().toString(36), color: 4 + state.cards.length % 2, earned: 0, ...card });
     const key = 'card-' + (editing || state.cards[state.cards.length - 1]).id;
