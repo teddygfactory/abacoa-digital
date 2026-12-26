@@ -186,6 +186,7 @@
 <script src="obsidian.js" defer></script>
 <script src="assets/launch-focus.js" defer></script>
 <script src="assets/page-navigation.js" defer></script>
+<script src="assets/connected-board-rules.js"></script>
 <script>
   // ===========================================================
   // CONFIG
@@ -317,13 +318,15 @@
   setOffer(new URLSearchParams(location.search).get('offer'));
 
   // Bring along the apps someone picked in the See it work example. They can edit or delete it.
-  if (offerKey === 'custom') {
-    try {
-      const kept = JSON.parse(sessionStorage.getItem('abacoaStack'));
-      if (kept && Array.isArray(kept.apps) && !$('details').value) $('details').value = 'Apps I picked on your site: ' + kept.apps.join(', ') + '.';
-      if (kept && kept.name && !$('business').value) $('business').value = kept.name;
-    } catch (e) {}
-  }
+  // Only the link they just clicked brings picks. Any other way here starts with an empty form.
+  let pickNote = '';
+  try {
+    const kept = window.connectedBoardRules.readPicks(sessionStorage, offerKey === 'custom' ? new URLSearchParams(location.search).get('picks') : null, Date.now());
+    if (kept && kept.apps.length && !$('details').value) $('details').value = pickNote = 'Apps I picked on your site: ' + kept.apps.join(', ') + '.';
+    if (kept && kept.name && !$('business').value) $('business').value = kept.name;
+  } catch (e) {}
+  // The note belongs to custom tools, so it leaves with a switch to another service, unless they edited it.
+  picker.addEventListener('change', function () { if (pickNote && offerKey !== 'custom' && $('details').value === pickNote) $('details').value = ''; });
 
   // Clear errors as the user types
   form.addEventListener('input', (e) => {
@@ -445,6 +448,7 @@
       : 'We have your sign-up for ' + o.name + '. We aim to send your written agreement and a secure payment link within two business days. Nothing has been charged.';
     if (pay) { $('payLink').href = o.pay; $('payLink').textContent = o.payLabel; $('payLink').style.display = 'inline-flex'; }
     success.classList.add('active');
+    try { window.connectedBoardRules.clearPicks(sessionStorage); } catch (e) {}
     if (BOOKING_URL) {
       const bookingLink = document.getElementById('bookingLink');
       if (bookingLink) {

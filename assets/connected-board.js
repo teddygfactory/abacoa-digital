@@ -2,8 +2,8 @@
 // The sample businesses live in connected-board-data.js. Everything is made up and nothing is sent anywhere.
 (() => {
   const root = document.getElementById('app-workbench');
-  const businesses = window.connectedBoardData, stack = window.connectedBoardStack, photos = window.connectedBoardPhotos;
-  if (!root || !businesses || !stack || !photos) return;
+  const businesses = window.connectedBoardData, stack = window.connectedBoardStack, photos = window.connectedBoardPhotos, rules = window.connectedBoardRules;
+  if (!root || !businesses || !stack || !photos || !rules) return;
 
   const tools = {
     home: ['Dashboard', '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'],
@@ -153,6 +153,9 @@
     const [nd, nt] = now(b, s), line = box.querySelector('hr');
     line.dataset.day = nd; Object.entries({ '--d': nd, '--t': Math.min(7.95, Math.max(0, nt - b.from)) }).forEach(([k, v]) => line.style.setProperty(k, v));
     box.querySelectorAll('.cb-lanes [data-day]').forEach(e => { const lane = e.style.getPropertyValue('--c'); e.classList.toggle('is-away', day && +e.dataset.day !== ui.day || lane !== '' && ui.off.has(+lane) || both() && ui.hide.has(e.dataset.src)); });
+    // Two people can be busy at the same hour, so the week shows those visits next to each other.
+    const drawn = [...b.events.map((e, i) => [e, box.querySelector(`.cb-lanes [data-act="event:${i}"]`)]), ...(s ? [[visit(b, s), el]] : []), ...(s === 3 ? [[[...b.visit[1], 0], box.querySelector('.cb-hold')]] : [])];
+    rules.sideBySide(drawn.map(x => x[0])).forEach(([place, count], i) => { const node = drawn[i][1]; node.classList.toggle('is-shared', count > 1); node.classList.toggle('is-tight', count > 2); node.style.setProperty('--i', place); node.style.setProperty('--n', count); });
     box.querySelectorAll('[data-act^="src:"]').forEach((el, i) => el.setAttribute('aria-pressed', String(!ui.hide.has(String(i)))));
     box.querySelectorAll('[data-act^="day:"]').forEach(el => { const i = +el.dataset.act.slice(4); el.classList.toggle('is-today', i === nd); el.setAttribute('aria-pressed', String(day && i === ui.day)); });
     box.querySelectorAll('[data-act^="cal:"]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.act === 'cal:' + ui.cal)));
@@ -608,8 +611,10 @@
   }
   // Take the chosen apps along to the sign-up form, in this browser tab only.
   root.addEventListener('click', event => {
-    if (!event.target.closest('a[href^="/start"]')) return;
-    try { sessionStorage.setItem('abacoaStack', JSON.stringify({ name: setup.name, apps: [...new Set(Object.keys(slots).map(picked))] })); } catch { /* The form still works without it. */ }
+    const link = event.target.closest('a[href^="/start"]');
+    if (!link) return;
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    try { rules.savePicks(sessionStorage, { name: setup.name, apps: [...new Set(Object.keys(slots).map(picked))] }, id, Date.now()); link.href = `/start?offer=custom&picks=${id}`; } catch { /* The form still works without it. */ }
   });
 
   // Repaint every screen where it stands, for a new name or a new tool.
@@ -653,12 +658,11 @@
   const room0 = form => Boolean(form.querySelector('[data-send]'));
 
   // Drag a visit to a new time, or to someone else in the day view. The buttons in its card do the same.
-  const clear = (b, d, t, h, c, skip, also = []) => t >= b.from && t + h <= b.from + 8 && [...b.events.map((e, i) => i === skip ? null : e), step ? visit(b, step) : null, ...also].every(e => !e || e[0] !== d || ((b.kind === 'chairs' || ui.cal === 'day') && e[3] !== c) || t >= e[1] + e[2] || t + h <= e[1]);
-  const fits = (id, d, t, c) => { const b = co(); return clear(b, d, t, b.events[id][2], c, id); };
+  const busyTimes = (b, skip) => [...b.events.filter((_, i) => i !== skip), ...(step ? [visit(b, step)] : [])];
+  const fits = (id, d, t, c) => { const b = co(); return rules.isFree(b.from, busyTimes(b, id), [d, t, b.events[id][2], c]); };
   // Hours a customer could still book, each with the first person who is free. Both times in the story stay clear.
   function openTimes(b, d) {
-    const [nd, nt] = now(b, step), held = b.visit.map(v => [...v, 0]);
-    return Array.from({ length: 8 }, (_, i) => b.from + i).filter(t => d > nd || d === nd && t > nt).map(t => [t, b.crew.findIndex((_, c) => clear(b, d, t, 1, c, -1, held))]).filter(x => x[1] >= 0);
+    return rules.openTimes(b.from, b.crew.length, [...busyTimes(b, -1), ...b.visit.map(v => [...v, 0])], d, now(b, step));
   }
   const opening = id => { const b = co(), e = b.events[id]; for (let d = e[0]; d < 5; d++) for (let t = d === e[0] ? e[1] + .5 : b.from + 1; t + e[2] <= b.from + 8; t += .5) if (fits(id, d, t, e[3])) return [d, t, e[3]]; return null; };
   function move(id, spot) { ui.moved[id] = spot; delete ui.told[id]; Object.assign(ui, { peek: id, day: spot[0] }); keys.forEach(key => paint(key, step)); }
@@ -716,7 +720,7 @@
 
   // Other parts of the site link straight to one screen.
   const linked = { email: 'inbox', crm: 'customers', sheet: 'customers', projects: 'team', notes: 'team', reports: 'home', workflows: 'flows' };
-  const open = name => { if (name in linked) { jump(name === 'email' ? 1 : name === 'reports' ? last : 2); show(linked[name]); } };
+  const open = name => { const to = rules.lookup(linked, name); if (to) { jump(name === 'email' ? 1 : name === 'reports' ? last : 2); show(to); } };
   document.addEventListener('click', event => {
     const link = event.target.closest?.('[data-workspace-link]');
     if (link && !event.defaultPrevented && !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) open(link.dataset.workspaceLink);
