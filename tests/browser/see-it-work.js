@@ -84,6 +84,15 @@ check('The owner’s day link does not carry picks from the workspace', async (p
   await pickThenGo(page, base); await demo(page, base); await click(page, '#owner-day [data-at="5"]'); await page.evaluate(() => document.querySelector('#owner-day .is-front a').click());
   await page.waitForURL(/\/start\?offer=custom$/); assert.equal(await page.inputValue('#details'), '');
 });
+check('The systems map opens and explains all six systems', async (page, base) => {
+  await demo(page, base); await page.click('.system-explainer summary');
+  const seen = new Set();
+  for (const id of ['systemIntake', 'systemAssistant', 'systemCrm', 'systemCalendar', 'systemTeam', 'systemInsights']) {
+    await page.click('#' + id); assert.equal(await page.getAttribute('#' + id, 'aria-selected'), 'true', id); assert.equal(await page.getAttribute('#systemMapPanel', 'aria-labelledby'), id);
+    seen.add(await page.locator('#systemMapPanel').innerText());
+  }
+  assert.equal(seen.size, 6);
+});
 for (const width of [320, 390, 768, 1024, 1440]) check(`No page errors or sideways scrolling at ${width} px`, async (page, base) => {
   for (const address of ['/see-it-work', '/start?offer=custom', '/services']) { await page.goto(base + address, { waitUntil: 'load' }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), address); }
 }, width);
