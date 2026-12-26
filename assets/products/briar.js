@@ -2,26 +2,63 @@
   'use strict';
   const { esc, money, short, when, plural, iso } = Kit, L = BriarLogic, view = document.getElementById('view'), dialog = document.getElementById('cardDialog');
   const saved = Kit.store('abacoa-briar-1');
-  const fresh = () => ({ cards: Samples.cards.map(c => ({ ...c })), paid: {}, extra: 100, order: 'rate', sample: true });
-  let state = saved.load(), tab = 'cards', editing = null;
-  if (!state || !Array.isArray(state.cards)) state = fresh();
+  const fresh = () => ({ cards: Samples.cards.map(c => ({ ...c })), spent: JSON.parse(JSON.stringify(Samples.spent)), paid: {}, extra: 100, order: 'rate', sample: true });
+  let state = saved.load(), tab = 'cards', editing = null, page = null, shop = null, choice = null, receipt = null;
+  state = state && Array.isArray(state.cards) ? { ...fresh(), spent: {}, ...state } : fresh();
   const today = () => Kit.startOfDay(new Date());
   const keep = () => { saved.save(state); label(); };
-  const label = () => { document.getElementById('dataLabel').textContent = Kit.flags.touring ? 'Demo' : state.sample ? 'Sample data' : 'Your cards, saved in this browser'; };
+  const label = () => { document.getElementById('dataLabel').textContent = Kit.flags.touring ? 'Demo' : state.sample ? 'Made-up cards' : 'Your wallet, saved in this browser'; };
+
+  const cash = n => money(n, Math.round(n * 100) % 100 !== 0), kinds = L.KINDS;
+  const back = c => { const r = c.rates || {}, best = Object.keys(r).filter(k => k !== 'all').sort((a, b) => r[b] - r[a])[0]; return best ? r[best] + '% back on ' + kinds[best] : r.all ? r.all + '% back on everything' : c.rewards || ''; };
+  /* One card face, used in the wallet, the gallery and at checkout. */
+  const face = (c, foot, attrs, tag = 'button') => `<${tag} class="plastic f${c.color % 6}" ${c.art ? `style="--art:url(/assets/products/cards/${c.art}.webp)"` : ''} ${attrs}><span class="row"><span><b>${esc(c.name)}</b>${c.bank ? `<small>${esc(c.bank)}</small>` : ''}</span><span class="num">${cash(c.balance)}</span></span><span class="chip" aria-hidden="true"></span><span class="row foot"><span>${foot}</span>${c.last ? `<span class="num">•••• ${esc(c.last)}</span>` : ''}</span></${tag}>`;
+  const icons = { groceries: '<path d="M5 9h14l-1.500 10h-11zM8 9l3-5M16 9l-3-5"/>', dining: '<path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>', gas: '<path d="M5 20V5h8v15M4 20h10M7 8h4M13 11h3v6a2 2 0 0 0 4 0V9l-3-3"/>', travel: '<path d="M3 14l18-8-6 14-3-6z"/>', home: '<path d="M14 6l4 4M4 20l9-9M12 5l3-2 6 6-2 3z"/>', other: '<path d="M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0"/>' };
+  const icon = k => `<i class="kind k-${k}" aria-hidden="true"><svg viewBox="0 0 24 24">${icons[k].replace('1.500', '1.5')}</svg></i>`;
+  const kindOf = name => (Samples.shops.find(s => s.name === name) || { kind: name === 'Low Tide Inn' ? 'travel' : 'other' }).kind;
 
   /* The wallet is stacked like a real one: the card due next sits in front. */
-  const cards = () => {
-    const t = L.totals(state.cards), up = L.upcoming(state.cards, today(), state.paid), due = up.filter(u => !u.paid && u.days <= 30);
-    const strip = up.filter(u => u.days <= 30);
-    return `<div class="sums"><div><b class="num">${money(t.balance)}</b><span class="sub">owed on ${plural(state.cards.length, 'card')}</span></div>
-      <div><b class="num">${money(t.limit - t.balance)}</b><span class="sub">left to use of ${money(t.limit)} (${Math.round(t.used)}% used)</span></div>
-      <div><b class="num">${money(due.reduce((n, u) => n + Math.min(u.card.min, u.card.balance), 0))}</b><span class="sub">minimums due in 30 days</span></div></div>
-      <div class="wallet">${up.slice().reverse().map(u => { const c = u.card; return `<button class="plastic f${c.color % 4}" data-act="edit" data-id="${esc(c.id)}" data-key="card-${esc(c.id)}">
-        <span class="row"><b>${esc(c.name)}</b><span class="num">${money(c.balance)}</span></span><span><strong>${u.paid ? 'Marked paid' : 'Due ' + short(u.due)}</strong>${money(c.limit - c.balance)} left of ${money(c.limit)} · ${c.apr}% APR</span>
-        <span class="row"><span>${esc(c.rewards)}</span><span class="edit">Edit</span></span></button>`; }).join('')}
-        <button class="add" data-act="add" data-key="add">+ Add a card</button></div>
+  const wallet = () => {
+    const t = L.totals(state.cards), up = L.upcoming(state.cards, today(), state.paid), strip = up.filter(u => u.days <= 30), due = strip.filter(u => !u.paid);
+    return `<div class="sums"><div><b class="num">${money(t.balance)}</b><span class="sub">on ${plural(state.cards.length, 'card')}</span></div>
+      <div><b class="num">${money(t.limit - t.balance)}</b><span class="sub">left to use</span></div>
+      <div><b class="num">${money(due.reduce((n, u) => n + Math.min(u.card.min, u.card.balance), 0))}</b><span class="sub">due in 30 days</span></div></div>
+      <div class="wallet">${up.slice().reverse().map(u => face(u.card, `<strong>${u.paid ? 'Marked paid' : 'Due ' + short(u.due)}</strong>${esc(back(u.card))}`, `data-act="card" data-id="${esc(u.card.id)}" data-key="card-${esc(u.card.id)}"`)).join('')}
+        <button class="add" data-act="gallery" data-key="add">+ Add a card</button></div>
       ${strip.length ? `<div class="strip"><h2>The next 30 days</h2><div class="days">${lanes(strip)}
         <span class="tick" style="left:0">Today</span><span class="tick" style="left:50%">${short(Kit.addDays(today(), 15))}</span><span class="tick" style="left:100%">${short(Kit.addDays(today(), 30))}</span></div></div>` : ''}`;
+  };
+  const card = c => {
+    const u = L.upcoming([c], today(), state.paid)[0], list = state.spent[c.id] || [];
+    return `<button class="link" data-act="wallet" data-key="wallet">← Wallet</button><div class="solo">${face(c, `<strong>${u.paid ? 'Marked paid' : 'Due ' + short(u.due)}</strong>${esc(back(c))}`, '', 'div')}</div>
+      <div class="trio"><div><b class="num">${cash(c.limit - c.balance)}</b><span class="sub">left to use</span></div><div><b class="num">${cash(Math.min(c.min, c.balance))}</b><span class="sub">minimum</span></div><div><b class="num">${money(c.earned || 0, true)}</b><span class="sub">earned back</span></div></div>
+      <form id="payCard" class="payrow"><label>Record a payment ($)<input name="amount" type="number" min="0.01" step="0.01" max="${c.balance}" inputmode="decimal" value="${c.full ? c.balance : Math.min(c.min, c.balance)}" data-key="pay-amount"></label><button class="btn">Record</button></form>
+      <h2>Purchases</h2>${list.length ? `<ul class="ledger">${list.map(x => `<li>${icon(x[3] || kindOf(x[0]))}<span><b>${esc(x[0])}</b><span class="sub">${x[2] === 0 ? 'Today' : short(Kit.addDays(today(), -x[2]))}</span></span><b class="num">${money(x[1], true)}</b></li>`).join('')}</ul>` : '<p class="sub">Nothing yet. Try the Pay tab.</p>'}
+      <button class="btn quiet" data-act="edit" data-id="${esc(c.id)}" data-key="edit" style="margin-top:16px">Edit this card</button>`;
+  };
+  const gallery = () => {
+    const left = Samples.gallery.concat(Samples.cards).filter(c => !state.cards.some(x => x.id === c.id));
+    return `<button class="link" data-act="wallet" data-key="wallet">← Wallet</button><h2 style="margin:6px 0 4px">Pick a card to add</h2><p class="sub" style="margin-bottom:14px">These cards and banks are made up. Tap one to try it.</p>
+      <div class="picks">${left.map(c => face({ ...c }, `<strong>${esc(back(c))}</strong>${c.apr}% APR`, `data-act="take" data-id="${c.id}" data-key="take-${c.id}"`)).join('')}</div><button class="add" data-act="add" data-key="own">Enter one of your own</button><p class="sub" style="margin-top:10px">Use a nickname. Briar never asks for a card number.</p>`;
+  };
+  const cards = () => { const c = page && state.cards.find(x => x.id === page); return page === 'gallery' ? gallery() : c ? card(c) : wallet(); };
+
+  /* Pay: pick a made-up shop, see which card fits, and tap to pay. */
+  const pays = p => p.rate ? `${p.rate}% back, about ${money(p.reward, true)}` : 'No rewards';
+  const why = (p, kind) => !p.fits ? 'Not enough credit left for this.' : p.carries ? `${pays(p)}. But you carry a balance here, so interest could run about ${money(p.interest, true)} a month.` : `${pays(p)} on ${kinds[kind]}. Payment is due ${when(p.days)}.`;
+  const amountOf = () => Math.max(0, Math.round((Number(shop.amount) || 0) * 100) / 100);
+  const ranked = () => L.pick(state.cards, shop.kind, amountOf(), today());
+  const options = () => {
+    const all = ranked(), best = all[0], on = all.find(p => p.card.id === choice) || best, good = best.fits && !best.carries;
+    return `<h3 style="margin:18px 0 8px">${!best.fits ? 'No card has room for this' : good ? 'Use ' + esc(best.card.name) : 'Every card with room carries a balance'}</h3><div class="ranks">${all.map(p => `<label class="rank${p.fits ? '' : ' off'}"><input type="radio" name="use" value="${esc(p.card.id)}" data-key="use-${esc(p.card.id)}" ${p === on ? 'checked' : ''} ${p.fits ? '' : 'disabled'}><span class="mini f${p.card.color % 6}" ${p.card.art ? `style="--art:url(/assets/products/cards/${p.card.art}.webp)"` : ''}></span><span><b>${esc(p.card.name)}</b>${p === best && good ? ' <span class="pill found">Best fit</span>' : ''}<span class="sub">${why(p, shop.kind)}</span></span></label>`).join('')}</div>
+      <button class="btn paynow" data-act="tap" data-key="tap" ${on.fits && amountOf() ? '' : 'disabled'}>Pay ${money(amountOf(), true)} with ${esc(on.card.name)}</button><p class="sub" style="margin-top:8px;text-align:center">Pretend purchase. No money moves.</p>`;
+  };
+  const pay = () => {
+    if (receipt) return `<div class="paid-ok"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 21-23"/></svg><h2>Paid with ${esc(receipt.card)}</h2><p class="big num">${money(receipt.amount, true)}</p><p>${esc(receipt.shop)}</p><p class="sub">${receipt.reward >= 0.005 ? `You earned ${money(receipt.reward, true)} back. ` : ''}The wallet and due dates are updated.</p><button class="btn" data-act="see" data-key="see">See the card</button><button class="btn quiet" data-act="again" data-key="again">Buy something else</button></div>`;
+    if (shop) return `<button class="link" data-act="shops" data-key="shops">← Shops</button><div class="till">${icon(shop.kind)}<div>${shop.own ? `<h2>Somewhere else</h2>` : `<h2>${esc(shop.name)}</h2>`}<span class="sub">${kinds[shop.kind][0].toUpperCase() + kinds[shop.kind].slice(1)}</span></div></div>
+      ${shop.own ? `<div class="fields" style="margin-top:12px"><label class="wide">Store<input data-shop="name" maxlength="30" value="${esc(shop.name)}" data-key="s-name"></label><label class="wide">What you’re buying<select data-shop="kind" data-key="s-kind">${Object.keys(kinds).map(k => `<option value="${k}" ${k === shop.kind ? 'selected' : ''}>${kinds[k]}</option>`).join('')}</select></label></div>` : ''}
+      <label class="amount">Amount ($)<input data-shop="amount" type="number" min="0.01" max="99999" step="0.01" inputmode="decimal" value="${shop.amount}" data-key="s-amount"></label><div id="options" aria-live="polite">${options()}</div>`;
+    return `<h2>Where are you paying?</h2><p class="sub" style="margin:4px 0 14px">Made-up shops. Briar shows which of your cards fits best.</p><div class="shops">${Samples.shops.map(s => `<button data-act="shop" data-id="${s.id}" data-key="shop-${s.id}">${icon(s.kind)}<b>${esc(s.name)}</b><span class="sub num">${money(s.amount, true)}</span></button>`).join('')}</div><button class="add" data-act="shop" data-id="own" data-key="shop-own">Somewhere else</button>`;
   };
   /* Cards due close together share one marker so names never overlap. */
   const lanes = strip => {
@@ -52,30 +89,48 @@
         <label><input type="radio" name="order" value="small" data-key="o2" ${state.order === 'small' ? 'checked' : ''}><span><b>The smallest balance first</b><br><span class="sub">Clears one card sooner</span></span></label></fieldset>
       <p class="sub" style="margin-top:20px">This is an estimate. It assumes no new purchases, a rate that doesn’t change, and today’s minimum staying the same. It isn’t financial advice.</p></div>
       <div id="planResult" aria-live="polite">${result()}</div></div>`;
-  const draw = key => Kit.draw(view, state.cards.length || tab === 'cards' ? { cards, dates, payoff }[tab]() : '<p>Add a card first, and it will show up here.</p>', key);
+  const draw = key => Kit.draw(view, state.cards.length || tab === 'cards' ? { cards, pay, dates, payoff }[tab]() : '<p>Add a card first, and it will show up here.</p>', key);
 
   const open = card => {
     editing = card; const f = dialog.querySelector('form'); f.reset(); document.getElementById('cardTitle').textContent = card ? 'Edit ' + card.name : 'Add a card';
-    if (card) for (const k of ['name', 'balance', 'limit', 'apr', 'min', 'dueDay', 'rewards']) f.elements[k].value = card[k];
+    if (card) { for (const k of ['name', 'balance', 'limit', 'apr', 'min', 'dueDay']) f.elements[k].value = card[k]; f.elements.all.value = (card.rates || {}).all || ''; f.elements.full.checked = !!card.full; }
+    const more = L.bonuses(card && card.rates); while (more.length < 2) more.push(['', '']);
+    document.getElementById('bonusRows').innerHTML = more.map(([k, n], i) => `<label>Pays more on<select name="kind" aria-label="Pays more on, ${i + 1}"><option value="">Nothing extra</option>${Object.keys(kinds).filter(x => x !== 'other' || k === x).map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${kinds[x][0].toUpperCase() + kinds[x].slice(1)}</option>`).join('')}</select></label><label>Extra rate (%)<input name="bonus" aria-label="Extra rate in percent, ${i + 1}" type="number" min="0" max="20" step="0.1" inputmode="decimal" value="${n}"></label>`).join('');
     dialog.querySelector('[data-act=remove]').hidden = !card; if (Kit.flags.touring) { dialog.show(); document.activeElement.blur(); } else dialog.showModal();
   };
   dialog.querySelector('form').addEventListener('submit', e => {
     e.preventDefault(); const f = e.target.elements, n = k => Math.max(0, parseFloat(f[k].value) || 0);
-    const card = { name: f.name.value.trim(), balance: n('balance'), limit: n('limit'), apr: n('apr'), min: n('min'), dueDay: Math.min(31, Math.max(1, Math.round(n('dueDay')))), rewards: f.rewards.value.trim() };
+    const rows = [...dialog.querySelectorAll('[name=bonus]')], picked = [...dialog.querySelectorAll('[name=kind]')], made = L.ratesFrom(n('all'), picked.map((k, i) => [k.value, parseFloat(rows[i].value) || 0]));
+    if (made.twice) { picked[picked.length - 1].focus(); return Kit.say('You listed ' + kinds[made.twice] + ' twice. Pick it once.'); }
+    const card = { name: f.name.value.trim(), balance: n('balance'), limit: n('limit'), apr: n('apr'), min: n('min'), dueDay: Math.min(31, Math.max(1, Math.round(n('dueDay')))), full: f.full.checked, rates: made.rates };
     if (!card.name) return;
-    if (editing) Object.assign(editing, card); else state.cards.push({ id: 'c' + Date.now().toString(36), color: state.cards.length, ...card });
+    if (editing) Object.assign(editing, card); else state.cards.push({ id: 'c' + Date.now().toString(36), color: 4 + state.cards.length % 2, earned: 0, ...card });
     const key = 'card-' + (editing || state.cards[state.cards.length - 1]).id;
-    state.sample = false; keep(); dialog.close(); draw(key); Kit.say(card.name + ' saved.');
+    state.sample = false; page = editing ? editing.id : null; keep(); dialog.close(); draw(editing ? 'edit' : key); Kit.say(card.name + ' saved.');
   });
   dialog.addEventListener('click', e => {
     const act = e.target.dataset.act;
     if (act === 'cancel') dialog.close();
-    if (act === 'remove' && editing) { state.cards = state.cards.filter(c => c !== editing); state.sample = false; keep(); dialog.close(); draw('add'); Kit.say(editing.name + ' removed.'); }
+    if (act === 'remove' && editing) { state.cards = state.cards.filter(c => c !== editing); delete state.spent[editing.id]; page = null; state.sample = false; keep(); dialog.close(); draw('add'); Kit.say(editing.name + ' removed.'); }
   });
   view.addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
-    if (b.dataset.act === 'add') open(null);
-    if (b.dataset.act === 'edit') open(state.cards.find(c => c.id === b.dataset.id));
+    const act = b.dataset.act, id = b.dataset.id, to = (p, key) => { page = p; draw(key); view.scrollTop = 0; };
+    if (act === 'add') open(null);
+    if (act === 'edit') open(state.cards.find(c => c.id === id));
+    if (act === 'gallery') to('gallery', 'wallet');
+    if (act === 'card') to(id, 'wallet');
+    if (act === 'wallet') { const was = page; to(null, was === 'gallery' ? 'add' : 'card-' + was); }
+    if (act === 'take') { const c = Samples.gallery.concat(Samples.cards).find(x => x.id === id); state.cards.push({ ...c }); state.spent[c.id] = (Samples.spent[c.id] || []).map(x => x.slice()); state.sample = false; keep(); to(null, 'card-' + c.id); Kit.say(c.name + ' is in your wallet.'); }
+    if (act === 'shop') { shop = id === 'own' ? { own: true, name: 'Another store', kind: 'other', amount: 50 } : { ...Samples.shops.find(x => x.id === id) }; choice = null; draw('shops'); view.scrollTop = 0; }
+    if (act === 'shops') { shop = null; draw(); }
+    if (act === 'tap') {
+      const p = ranked().find(x => x.card.id === choice) || ranked()[0], amount = amountOf(); if (!p.fits || !amount) return;
+      p.card.balance = L.cents(p.card.balance + amount); p.card.earned = L.cents((p.card.earned || 0) + p.reward); (state.spent[p.card.id] = state.spent[p.card.id] || []).unshift([shop.name.trim() || 'Another store', amount, 0, shop.kind]);
+      receipt = { card: p.card.name, id: p.card.id, amount, shop: shop.name.trim() || 'Another store', reward: p.reward }; state.sample = false; keep(); draw('see'); view.scrollTop = 0;
+    }
+    if (act === 'again') { receipt = shop = null; draw(); }
+    if (act === 'see') { const c = receipt.id; receipt = shop = null; page = c; go('cards'); }
     if (b.dataset.act === 'calendar') {
       Kit.download('card-due-dates.ics', Kit.calendar(state.cards.map(c => ({ id: 'briar-' + c.id, date: L.nextDue(c.dueDay, today()), title: 'Pay ' + c.name, note: 'Minimum was ' + money(c.min) + ' when you saved this. Check your statement for the current amount.', rule: L.rule(c.dueDay), alarmDays: 3 }))), 'text/calendar');
       Kit.say(Kit.flags.touring ? 'Outside the demo, this downloads a calendar file.' : 'Calendar file downloaded. Open it to add the dates.');
@@ -87,30 +142,35 @@
     if (t.name === 'order') { state.order = t.value; keep(); document.getElementById('planResult').innerHTML = result(); }
   });
   view.addEventListener('input', e => {
+    const k = e.target.dataset.shop; if (k) { shop[k] = e.target.value; choice = null; document.getElementById('options').innerHTML = options(); }
+    if (e.target.name === 'use') { choice = e.target.value; const key = e.target.dataset.key; document.getElementById('options').innerHTML = options(); view.querySelector('[data-key="' + CSS.escape(key) + '"]').focus({ preventScroll: true }); }
     if (e.target.id !== 'extra') return;
     state.extra = +e.target.value; document.getElementById('extraNow').textContent = money(state.extra); document.getElementById('planResult').innerHTML = result(); keep();
   });
-  const go = Kit.tabs(name => { tab = name; draw(); });
-  document.getElementById('reset').addEventListener('click', () => { if (!state.sample && !armed()) return; saved.clear(); state = fresh(); label(); go('cards'); Kit.say('Back to the sample cards.'); });
-  let arm = 0; const armed = () => { if (Date.now() - arm < 5000) { arm = 0; return true; } arm = Date.now(); Kit.say('This erases your cards. Press again to confirm.'); return false; };
+  view.addEventListener('submit', e => {
+    if (e.target.id !== 'payCard') return; e.preventDefault(); const c = state.cards.find(x => x.id === page), n = Math.min(c.balance, L.cents(Number(e.target.elements.amount.value) || 0)); if (n <= 0) return Kit.say('Nothing is owed on this card.');
+    c.balance = L.cents(c.balance - n); state.sample = false; keep(); draw('pay-amount'); Kit.say(cash(n) + ' payment recorded here. Pay the real bill with your bank.');
+  });
+  const go = Kit.tabs(name => { if (tab === name && name === 'cards') page = null; if (tab !== name && name !== 'cards') page = null; tab = name; if (name !== 'pay') { shop = receipt = null; } draw(); view.scrollTop = 0; });
+  document.getElementById('reset').addEventListener('click', () => { if (!state.sample && !armed()) return; saved.clear(); state = fresh(); page = null; label(); go('cards'); Kit.say('Back to the made-up cards.'); });
+  let arm = 0; const armed = () => { if (Date.now() - arm < 5000) { arm = 0; return true; } arm = Date.now(); Kit.say('This erases your wallet. Press again to confirm.'); return false; };
   label(); draw();
 
   let kept = null;
-  const soon = Kit.addDays(today(), 9);
   Kit.tour({
     relabel: label,
-    outro: { title: 'Four cards, one list, nothing missed', text: 'A statement became a card, a due date, a reminder and a payoff plan.' },
-    begin() { if (!kept) kept = { state, tab }; if (dialog.open) dialog.close(); state = fresh(); label(); go('cards'); },
-    end() { if (dialog.open) dialog.close(); state = kept.state; const t = kept.tab; kept = null; label(); go(t); },
+    outro: { title: 'The right card at the counter, and nothing paid late', text: 'It picked a card for the groceries, set the reminders and planned the way out.' },
+    begin() { if (!kept) kept = { state, tab, page }; if (dialog.open) dialog.close(); state = fresh(); page = null; label(); go('cards'); },
+    end() { if (dialog.open) dialog.close(); state = kept.state; const t = kept.tab, p = kept.page; kept = null; label(); go(t); page = p; draw(); },
     steps: [
-      { title: 'A new statement arrives', text: 'You already carry three cards. Now a fourth one wants a payment, on its own date.', prop: `<div class="paper"><b>Cedar card statement</b><dl><dt>Balance</dt><dd>$640</dd><dt>Minimum</dt><dd>$30</dd><dt>Due</dt><dd>${short(soon)}</dd></dl></div>`,
-        async run(t) { await t.look('.plastic:nth-last-of-type(2)'); } },
-      { title: 'Add it to the wallet', text: 'A nickname and the numbers from the statement are enough. Briar never asks for the card number.',
-        async run(t) { await t.click('.add'); for (const [k, v] of [['name', 'Cedar'], ['balance', '640'], ['limit', '3000'], ['apr', '22.9'], ['min', '30'], ['dueDay', String(soon.getDate())]]) await t.type('#cardDialog [name=' + k + ']', v); await t.click('#cardDialog .btn:not(.quiet)'); await t.look('.wallet'); } },
-      { title: 'See what to pay first', text: 'All four due dates are now in one list, soonest at the top.',
-        async run(t) { await t.click('#tab-dates'); await t.look('.list li:first-child'); } },
-      { title: 'Set the reminders', text: 'One tap makes a calendar file for every card. It repeats each month and warns you three days ahead.', prop: '<div class="paper"><b>Calendar reminder</b><p>In 3 days: pay the card due next</p></div>',
-        async run(t) { await t.click('[data-act=calendar]'); await t.wait(700); await t.click('.list li:first-child input'); } },
+      { title: 'Build the wallet', text: 'Pick a made-up card and it drops into the wallet. You can enter your own later, by nickname.',
+        async run(t) { await t.look('.plastic:nth-last-of-type(2)'); await t.click('[data-act=gallery]'); await t.click('[data-act=take][data-id=cedar]'); } },
+      { title: 'Which card at the store?', text: 'Briar compares the rewards and the interest. Pine pays 3% on groceries, but it carries a balance.', prop: '<div class="paper"><b>Gull &amp; Grain</b><dl><dt>Groceries</dt><dd>$84.20</dd></dl></div>',
+        async run(t) { await t.click('#tab-pay'); await t.click('[data-act=shop][data-id=market]'); await t.look('.ranks'); await t.click('[data-act=tap]'); await t.wait(700); } },
+      { title: 'It’s on the card', text: 'The purchase, the reward and the new balance show up right away.',
+        async run(t) { await t.click('[data-act=see]'); await t.look('.ledger li:first-child'); } },
+      { title: 'Know what’s due', text: 'Every due date in one list. One tap makes a calendar file that repeats each month and warns you three days ahead.',
+        async run(t) { await t.click('#tab-dates'); await t.look('.list li:first-child'); await t.click('[data-act=calendar]'); await t.wait(500); await t.click('.list li:first-child input'); } },
       { title: 'Plan the way out', text: 'Slide the extra payment up and watch the finish date and the interest drop.',
         async run(t) { await t.click('#tab-payoff'); await t.slide('#extra', 250); await t.look('#planResult'); } }
     ]

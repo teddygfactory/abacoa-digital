@@ -2,12 +2,14 @@
   'use strict';
   const { esc, money, short, when, plural } = Kit, L = BrambleLogic, view = document.getElementById('view'), saved = Kit.store('abacoa-bramble-1');
   const today = () => Kit.startOfDay(new Date());
-  const fresh = () => ({ plan: { place: Samples.move.place, rent: Samples.move.rent, deposit: Samples.move.deposit, moveIn: Kit.iso(Kit.addDays(today(), Samples.move.inDays)) }, done: Samples.move.done.slice(), extra: [], answers: {}, sample: true });
-  /* The sample lease starts on the sample move-in day, so the two always agree. */
-  const leaseFor = iso => { const d = Kit.fromIso(iso), long = x => x.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); return Samples.lease.replace('{start}', long(d)).replace('{end}', long(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate() - 1))); };
-  let state = saved.load(), tab = 'plan', focus = null, lease = leaseFor(fresh().plan.moveIn), terms = null, note = null;
-  if (!state || !state.plan || !Array.isArray(state.done)) state = fresh();
-  const label = () => { document.getElementById('dataLabel').textContent = Kit.flags.touring ? 'Demo' : state.sample ? 'Sample data' : 'Your move, saved in this browser'; };
+  const fresh = () => ({ plan: { place: Samples.move.place, rent: Samples.move.rent, deposit: Samples.move.deposit, moveIn: Kit.iso(Kit.addDays(today(), Samples.move.inDays)) }, done: Samples.move.done.slice(), extra: [], planned: false, answered: false, answers: {}, about: '', saved: [], mine: [], filter: { max: 0, beds: 0, pets: false }, work: { x: 1660, y: 2170 }, sample: true });
+  /* The sample lease uses the plan's own date and rent. Its deposit is $250 too high, so there is something to catch. */
+  const cash = n => money(n, Number(n) % 1 !== 0);
+  const leaseFor = plan => { const d = Kit.fromIso(plan.moveIn) || today(), long = x => x.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); return Samples.lease.replace('{start}', long(d)).replace('{end}', long(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate() - 1))).replace('{rent}', cash(plan.rent)).replace('{deposit}', cash((Number(plan.deposit) || 0) + 250)); };
+  let state = saved.load(), tab = 'find', focus = null, lease = null, terms = null, note = null;
+  state = L.restore(state, fresh());
+  const leaseText = () => lease == null ? leaseFor(state.plan) : lease;
+  const label = () => { document.getElementById('dataLabel').textContent = Kit.flags.touring ? 'Demo' : state.sample ? 'Made-up homes' : 'Your search, saved in this browser'; };
   const keep = () => { state.sample = false; saved.save(state); label(); };
   const tasks = () => L.schedule(Kit.fromIso(state.plan.moveIn) || today(), L.TASKS.concat(state.extra), today());
   const isDone = t => state.done.includes(t.id);
@@ -39,10 +41,10 @@
     return `<div class="verdict ${r.level}"><h2>${text[0]}</h2><p>${text[1]}</p>${out.length ? `<ul>${out.map(f => `<li><b>${esc(f.next)}</b>${esc(f.why)}</li>`).join('')}</ul>` : ''}</div>
       <p class="sub">Based on the FTC’s <a href="https://consumer.ftc.gov/articles/rental-listing-scams" target="_blank" rel="noopener">advice on rental listing scams</a>. Already paid? Call your bank, then report it at <a href="https://reportfraud.ftc.gov" target="_blank" rel="noopener">ReportFraud.ftc.gov</a>.</p>`;
   };
-  const pay = () => `<div class="split"><div><h2>Before you send any money</h2><p class="sub" style="margin-top:6px">Eight questions about this rental.</p>${L.CHECKS.map(c => `<fieldset class="q"><legend>${esc(c.q)}</legend><div class="choice">${[['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']].map(([v, t]) => `<label><input type="radio" name="${c.id}" value="${v}" ${state.answers[c.id] === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`).join('')}</div>
+  const pay = () => `<div class="split"><div><h2>Before you send any money</h2><p class="sub" style="margin-top:6px">${state.about ? `About <b>${esc(state.about)}</b>. We filled in what the listing already tells you.` : 'Eight questions about the rental.'}</p>${L.CHECKS.map(c => `<fieldset class="q"><legend>${esc(c.q)}</legend><div class="choice">${[['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']].map(([v, t]) => `<label><input type="radio" name="${c.id}" value="${v}" ${state.answers[c.id] === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`).join('')}</div>
     <div class="side" id="verdict" aria-live="polite">${verdict()}</div></div>`;
   const read = () => {
-    if (!terms) return `<h2>Find the parts of a lease that cost you</h2><p class="sub" style="margin:6px 0 16px">Paste a lease, or use the made-up one below. The text is read in this browser and isn’t saved.</p><textarea id="leaseText" rows="14" aria-label="Lease text" data-key="lease">${esc(lease)}</textarea><div style="margin-top:14px"><button class="btn" data-act="read" data-key="read">Read the lease</button></div>`;
+    if (!terms) return `<h2>Find the parts of a lease that cost you</h2><p class="sub" style="margin:6px 0 16px">Paste a lease, or use the made-up one below. The text is read in this browser and isn’t saved.</p><textarea id="leaseText" rows="14" aria-label="Lease text" data-key="lease">${esc(leaseText())}</textarea><div style="margin-top:14px"><button class="btn" data-act="read" data-key="read">Read the lease</button></div>`;
     const found = terms.filter(t => t.quote), missing = terms.filter(t => !t.quote), diff = L.compare(terms, state.plan).filter(c => !c.same);
     if (!found.length) return `<h2>No lease terms found</h2><p style="margin:8px 0 14px">Check that the whole lease was pasted. A scanned lease may need to be typed or converted to text first.</p><button class="btn quiet" data-act="again" data-key="again">Try different text</button>`;
     return `<div class="row" style="margin-bottom:16px"><h2>${plural(found.length, 'term')} found</h2><button class="btn quiet" data-act="again" data-key="again">Read another lease</button></div>
@@ -51,11 +53,34 @@
       <div class="side">${missing.length ? `<div><h3>Not found. Ask about these.</h3><ul class="terms">${missing.map(t => `<li><b>${esc(t.label)}</b><br><span class="sub">${esc(t.ask)}</span></li>`).join('')}</ul></div><button class="btn quiet" data-act="copyAsk" data-key="copyAsk">Copy these questions</button>` : ''}
       <p class="note">Bramble looks for common lease wording and shows the sentence it used. It can miss things, so read the whole lease. It isn’t legal advice.</p></div></div>`;
   };
-  const draw = key => Kit.draw(view, { plan, pay, lease: read }[tab](), key);
+  const find = BrambleFind({
+    view, get: () => state, keep,
+    got(h) {
+      const use = agreed => {
+        const next = lease != null && !agreed ? null : L.planFrom(state, h, Kit.iso(Kit.addDays(today(), 22)), agreed); if (!next) return false;
+        state = next; focus = note = terms = lease = null; keep(); find.home(); go('plan'); top(); Kit.say('Your move-in plan is ready.'); return true;
+      };
+      if (use(false)) return;
+      const own = state.extra.length, done = state.done.length, lost = ['its details', done && plural(done, 'finished task'), own && plural(own, 'task') + ' you added', lease != null && 'the lease you pasted'].filter(Boolean), last = lost.pop();
+      ask({ title: 'Replace your move-in plan?', text: `You already have a plan${state.plan.place ? ' for ' + state.plan.place : ''}. Starting one for ${h.name} erases ${lost.length ? lost.join(', ') + ' and ' : ''}${last}.`, keep: 'Keep my plan', replace: 'Replace it' }, () => use(true));
+    },
+    check(h, odd) {
+      const use = agreed => { const next = L.checkFrom(state, h, odd, agreed); if (!next) return false; state = next; keep(); find.home(); go('pay'); top(); return true; };
+      if (!use(false)) ask({ title: 'Replace your answers?', text: `You already answered questions${state.about ? ' about ' + state.about : ' about a rental'}. Checking ${h.name} erases those answers.`, keep: 'Keep my answers', replace: 'Replace them' }, () => use(true));
+    }
+  });
+  /* Closing this any other way, such as with Escape, keeps what the visitor has. */
+  const box = document.createElement('dialog'); box.id = 'replace'; box.setAttribute('aria-labelledby', 'replaceTitle'); document.getElementById('app').append(box);
+  const ask = (words, yes) => {
+    box.innerHTML = `<form method="dialog"><h2 id="replaceTitle">${esc(words.title)}</h2><p>${esc(words.text)}</p><div class="row"><button class="btn" value="keep" autofocus>${words.keep}</button><button class="btn quiet" value="replace">${words.replace}</button></div></form>`;
+    box.returnValue = ''; box.onclose = () => { if (box.returnValue === 'replace') yes(); }; box.showModal();
+  };
+  const top = () => { if (!Kit.flags.touring) document.getElementById('app').scrollIntoView({ block: 'nearest' }); };
+  const draw = key => { view.classList.toggle('flush', tab === 'find'); if (tab === 'find') return find.draw(); find.leave(); Kit.draw(view, { plan, pay, lease: read }[tab](), key); };
   const refresh = key => draw(key);
 
   view.addEventListener('click', e => {
-    const b = e.target.closest('button[data-act]'); if (!b) return; const act = b.dataset.act;
+    const b = e.target.closest('button[data-act]'); if (!b || tab === 'find') return; const act = b.dataset.act;
     if (act === 'askdiff') {
       const d = L.compare(terms, state.plan).find(x => x.id === b.dataset.id), what = d.label.toLowerCase();
       note = { title: 'Ask about: ' + what, text: 'Hi, the lease for ' + (state.plan.place || 'my new place') + ' lists the ' + what + ' as ' + money(d.lease, d.lease % 1 !== 0) + '. We agreed on ' + money(d.mine, d.mine % 1 !== 0) + '. Could you confirm the amount and send me a corrected copy before I sign? Thank you.' };
@@ -64,7 +89,7 @@
     if (act === 'ask') { note = null; focus = b.dataset.id; refresh('message'); document.getElementById('letter').scrollIntoView({ block: 'nearest' }); }
     if (act === 'copy') Kit.copyAndSay(document.getElementById('message').value, 'Message copied.');
     if (act === 'copyAsk') Kit.copyAndSay(terms.filter(t => !t.quote).map(t => '- ' + t.ask).join('\n'), 'Questions copied.');
-    if (act === 'read') { lease = document.getElementById('leaseText').value; if (!lease.trim()) return Kit.say('Paste some lease text first.'); terms = L.readLease(lease); draw('again'); }
+    if (act === 'read') { const now = document.getElementById('leaseText').value; if (now !== leaseText()) lease = now; if (!now.trim()) return Kit.say('Paste some lease text first.'); terms = L.readLease(now); draw('again'); }
     if (act === 'again') { terms = null; draw('lease'); }
     if (act === 'calendar') {
       const open = tasks().filter(t => !isDone(t)); if (!open.length) return Kit.say('Every task is done.');
@@ -73,20 +98,20 @@
   });
   view.addEventListener('change', e => {
     const t = e.target;
-    if (t.dataset.act === 'done') { note = null; state.done = t.checked ? state.done.concat(t.dataset.id) : state.done.filter(x => x !== t.dataset.id); if (focus === t.dataset.id) focus = null; keep(); refresh('t-' + t.dataset.id); }
-    else if (t.dataset.plan) { const k = t.dataset.plan; if (k === 'moveIn' && !Kit.fromIso(t.value)) { t.value = state.plan.moveIn; return; } state.plan[k] = t.value.trim(); note = null; keep(); /* leave the fields alone so the next one keeps its focus */ document.getElementById('left').innerHTML = left(); document.getElementById('letter').innerHTML = letter(current(tasks())); }
-    else if (t.type === 'radio') { state.answers[t.name] = t.value; keep(); document.getElementById('verdict').innerHTML = verdict(); }
+    if (t.dataset.act === 'done') { note = null; state.done = t.checked ? state.done.concat(t.dataset.id) : state.done.filter(x => x !== t.dataset.id); state.planned = true; if (focus === t.dataset.id) focus = null; keep(); refresh('t-' + t.dataset.id); }
+    else if (t.dataset.plan) { const k = t.dataset.plan; if (k === 'moveIn' && !Kit.fromIso(t.value)) { t.value = state.plan.moveIn; return; } state.plan[k] = t.value.trim(); state.planned = true; note = null; keep(); /* leave the fields alone so the next one keeps its focus */ document.getElementById('left').innerHTML = left(); document.getElementById('letter').innerHTML = letter(current(tasks())); }
+    else if (t.type === 'radio' && L.CHECKS.some(c => c.id === t.name)) { state.answers[t.name] = t.value; state.answered = true; keep(); document.getElementById('verdict').innerHTML = verdict(); }
   });
   view.addEventListener('submit', e => {
     if (e.target.id !== 'addTask') return; e.preventDefault(); const title = e.target.elements.title.value.trim(); if (!title) return;
     const days = Math.max(0, Kit.daysBetween(today(), Kit.fromIso(state.plan.moveIn)));
-    state.extra.push({ id: 'x' + Date.now().toString(36), before: Math.min(3, days), title }); keep(); refresh('new'); Kit.say('Task added.');
+    state.extra.push({ id: 'x' + Date.now().toString(36), before: Math.min(3, days), title }); state.planned = true; keep(); refresh('new'); Kit.say('Task added.');
   });
   const go = Kit.tabs(name => { tab = name; draw(); });
   let arm = 0;
   document.getElementById('reset').addEventListener('click', () => {
-    if (!state.sample && Date.now() - arm > 5000) { arm = Date.now(); return Kit.say('This erases your plan. Press again to confirm.'); }
-    arm = 0; saved.clear(); state = fresh(); focus = null; terms = null; note = null; lease = leaseFor(state.plan.moveIn); label(); go('plan'); Kit.say('Back to the sample move.');
+    if (!state.sample && Date.now() - arm > 5000) { arm = Date.now(); return Kit.say('This erases your homes and your plan. Press again to confirm.'); }
+    arm = 0; saved.clear(); state = fresh(); focus = null; terms = note = lease = null; find.home(); label(); go('find'); Kit.say('Back to the start.');
   });
   label(); draw();
 
@@ -94,22 +119,21 @@
   const text = (who, body) => `<div class="sms"><small>${who}</small><p>${body}</p></div>`;
   Kit.tour({
     relabel: label,
-    outro: { title: 'From approved to keys, with no surprises', text: 'It caught a fake wire request and a deposit that was $250 too high.' },
+    outro: { title: 'From searching to keys, with no surprises', text: 'It caught a copied listing, a wire request and a deposit that was $250 too high.' },
     begin() {
       if (!kept) kept = { state, tab, focus, lease, terms, note };
-      state = fresh(); state.plan.place = ''; state.done = []; focus = terms = note = null;
-      state.plan.moveIn = Kit.iso(Kit.addDays(today(), 22)); lease = leaseFor(state.plan.moveIn); label(); go('plan');
+      state = fresh(); state.done = []; focus = terms = note = lease = null; find.home(); label(); go('find');
     },
-    end() { ({ state, focus, lease, terms, note } = kept); const t = kept.tab; kept = null; label(); go(t); },
+    end() { ({ state, focus, lease, terms, note } = kept); const t = kept.tab; kept = null; find.home(); label(); go(t); },
     steps: [
-      { title: 'You’re approved', text: 'Add the address and move-in day. Bramble builds the list and dates every task.', prop: text('Leasing office', 'Good news, you’re approved for Unit 3B!'),
-        async run(t) { await t.type('[data-plan=place]', 'Palm Court, Unit 3B'); await t.look('#tasks'); } },
-      { title: 'Someone wants a wire', text: 'Answer a few questions before you pay. This one matches the warning signs, so Bramble says stop.', prop: text('Unknown number', 'Hi! Please wire the $1,850 deposit today or the unit goes to someone else.'),
-        async run(t) { await t.click('#tab-pay'); await t.click('label:has([name=method][value=yes])'); await t.click('label:has([name=owner][value=no])'); await t.click('label:has([name=rush][value=yes])'); await t.look('#verdict'); } },
-      { title: 'The real lease arrives', text: 'You called the office and they sent the lease. Bramble pulls out the terms and spots a deposit that doesn’t match.', prop: text('Leasing office', 'That wasn’t us. Here’s your lease to review.'),
-        async run(t) { await t.click('#tab-lease'); await t.click('[data-act=read]'); await t.look('.mismatch'); await t.look('.terms'); } },
-      { title: 'Fix it before you sign', text: 'The message is already written, with both amounts in it. Copy it and send it yourself.',
-        async run(t) { await t.click('[data-act=askdiff]'); await t.look('#message'); await t.click('[data-act=copy]'); } },
+      { title: 'Search the map', text: 'Set a budget, see the distance to work, and open a home to look inside.',
+        async run(t) { await t.type('.filters [name=max]', '2500'); await t.look('.homes li:first-child'); await t.click('.pin[data-id=courtyard]'); if (t.live) { await t.click('[data-act=look]'); await t.wait(2200); } await t.click('.panel [data-act=save]'); } },
+      { title: 'Too good to be true', text: 'Three bedrooms by the beach for $1,100. The photos belong to another listing, and the owner wants a wire. Bramble says stop.',
+        async run(t) { await t.click('.panel [data-act=back]', 0.6); await t.click('.pin[data-id=cottage]'); await t.look('.mismatch'); await t.click('[data-act=ask]'); if (t.live) { await t.click('[data-act=voice]'); await t.wait(7600); } await t.click('[data-act=check]'); await t.look('#verdict'); } },
+      { title: 'You got the real one', text: 'One tap turns the listing into a plan, with a date for every task and the message already written.', prop: text('Leasing office', 'Good news, you’re approved for Unit 3B!'),
+        async run(t) { await t.click('#tab-find', 0.7); await t.click('.homes [data-id=courtyard].open', 0.7); await t.click('[data-act=got]'); await t.look('#tasks'); } },
+      { title: 'The lease arrives', text: 'Bramble pulls out the terms and spots a deposit that doesn’t match the listing. The message to the office is one tap away.',
+        async run(t) { await t.click('#tab-lease'); await t.click('[data-act=read]'); await t.look('.mismatch'); await t.click('[data-act=askdiff]'); await t.look('#message'); } },
       { title: 'Pick up the keys', text: 'Check off the rest as you go. When the list is done, so are you.', prop: text('Leasing office', 'Fixed, the deposit is $1,850. See you at 10 for the keys!'),
         async run(t) { for (let i = 0; i < 11; i++) await t.click('.task:not(.done) .tickbox', i < 3 ? 1 : 0.35); await t.look('#left h2'); } }
     ]

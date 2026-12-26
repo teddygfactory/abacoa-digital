@@ -47,6 +47,26 @@
     }
     return { months: month, interest: interest / 100, cards: list };
   };
+  /*
+   * Which card to use for one purchase. Cards paid in full come first, by reward and then
+   * by the later due date. A card that carries a balance usually loses its grace period, so
+   * a new purchase starts costing interest right away. Those rank below, and cards without
+   * enough credit left come last.
+   */
+  const KINDS = { groceries: 'groceries', dining: 'dining', gas: 'gas', travel: 'travel', home: 'home and hardware', other: 'other shopping' };
+  const pick = (cards, kind, amount, today) => cards.map(c => {
+    const rates = c.rates || { all: 0 }, rate = rates[kind] || rates.all || 0, reward = amount * rate / 100;
+    const carries = !c.full && c.balance > 0, interest = carries ? amount * c.apr / 1200 : 0, fits = c.balance + amount <= c.limit;
+    return { card: c, rate, reward, interest, carries, fits, value: reward - interest, days: Kit.daysBetween(today, nextDue(c.dueDay, today)) };
+  }).sort((a, b) => b.fits - a.fits || a.carries - b.carries || b.value - a.value || b.days - a.days);
+  /* The bonus rates on a card, highest first, and back again. What the form shows is exactly what is saved. */
+  const bonuses = rates => Object.entries(rates || {}).filter(([k, n]) => k !== 'all' && n > 0).sort((a, b) => b[1] - a[1]);
+  const ratesFrom = (all, rows) => {
+    const rates = { all };
+    for (const [kind, n] of rows) if (kind && n > 0) { if (kind in rates) return { twice: kind }; rates[kind] = n; }
+    return { rates };
+  };
+  const cents = n => Math.round(n * 100) / 100;
   const plan = (cards, extra, order) => ({ plan: payoff(cards, extra, order, true), minimum: payoff(cards, 0, order, false) });
-  return { nextDue, dueIn, rule, upcoming, totals, payoff, plan };
+  return { bonuses, ratesFrom, KINDS, pick, cents, nextDue, dueIn, rule, upcoming, totals, payoff, plan };
 });

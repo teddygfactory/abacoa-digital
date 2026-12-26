@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const Kit = require('../assets/products/common.js'), B = require('../assets/products/briar-logic.js');
 const M = require('../assets/products/bramble-logic.js'), P = require('../assets/products/polish-logic.js');
-const S = require('../assets/products/samples.js');
+const S = require('../assets/products/samples.js'), H = require('../assets/products/homes.js'), fs = require('node:fs');
 const D = (y, m, d) => new Date(y, m - 1, d);
 
 test('due dates: today counts, months roll over, the 31st falls back', () => {
@@ -39,7 +39,7 @@ test('payment check: one banned method stops, clean answers never read as safe',
 });
 const val = (t, id) => t.find(x => x.id === id).value;
 test('lease reader: sample', () => {
-  const t = M.readLease(S.lease.replace('{start}', 'February 1, 2027').replace('{end}', 'January 31, 2028'));
+  const t = M.readLease(S.lease.replace('{start}', 'February 1, 2027').replace('{end}', 'January 31, 2028').replace('{rent}', '$1,850').replace('{deposit}', '$2,100'));
   assert.equal(val(t, 'rent'), '$1,850'); assert.equal(val(t, 'deposit'), '$2,100'); assert.equal(val(t, 'late'), '$75');
   assert.equal(val(t, 'notice'), '60 days'); assert.equal(val(t, 'entry'), '24 hours'); assert.equal(val(t, 'early'), null);
   assert.equal(val(t, 'term'), 'February 1, 2027 to January 31, 2028');
@@ -61,10 +61,48 @@ const run = (n, t) => P.check(n, t).notes.map(x => x.status + ':' + x.flags.map(
 test('Polish: sample meeting', () => {
   const r = P.check(S.notes, S.transcript);
   assert.deepEqual(r.notes.map(x => x.flags.map(f => f.id).join('+')), ['hedge', '', 'number+owner', 'question', '', 'missing']);
-  assert.deepEqual(r.missed.map(x => x.time), ['02:07', '02:40']);
+  assert.deepEqual(r.missed.map(x => x.time), ['00:32', '00:35']);
 });
 test('Polish: reads a .vtt file', () => {
   const r = P.parseTranscript('WEBVTT\n\n1\n00:00:04.000 --> 00:00:07.000\n<v Ana Ruiz>I will send the quote.</v>\n\n2\n00:01:08.000 --> 00:01:09.000\nBen: Thanks.');
   assert.deepEqual(r.map(x => [x.speaker, x.time]), [['Ana Ruiz', '00:04'], ['Ben', '01:08']]);
 });
 module.exports = { run };
+
+test('card picker: paid-in-full cards first, then reward, never one without room', () => {
+  const day = D(2026, 12, 24), top = (cards, kind, n) => B.pick(cards, kind, n, day)[0];
+  assert.equal(top(S.cards, 'travel', 312).card.id, 'harbor'); /* Nightjar pays more but carries a balance */
+  assert.equal(top(S.cards.concat(S.gallery[0]), 'groceries', 84.2).card.id, 'cedar');
+  const full = S.cards.map(c => ({ ...c, balance: c.id === 'harbor' ? c.limit : c.balance }));
+  assert.notEqual(top(full, 'dining', 20).card.id, 'harbor'); assert.equal(top(S.cards, 'dining', 99999).fits, false);
+  const p = B.pick(S.cards, 'travel', 100, day).find(x => x.card.id === 'nightjar');
+  assert.equal(p.reward, 4); assert.ok(Math.abs(p.interest - 100 * 0.2749 / 12) < 1e-9);
+});
+test('choosing a home: asks before replacing your own plan or answers', () => {
+  const fresh = { plan: { place: 'Sample', rent: 1, deposit: 1, moveIn: '2027-01-13' }, done: ['verify'], extra: [], planned: false, answered: false, answers: {}, about: '', saved: [], mine: [], sample: true }, home = H[1];
+  assert.equal(M.planFrom(fresh, home, '2027-01-17').plan.place, home.name);
+  const old = M.restore({ plan: { place: 'Mine', rent: 1700, deposit: 900, moveIn: '2027-03-01' }, done: ['lease'], extra: [{ id: 'x' }], answers: { seen: 'yes' }, sample: false }, fresh), copy = JSON.stringify(old);
+  assert.equal(M.planFrom(old, home, '2027-01-17'), null); assert.equal(M.checkFrom(old, home, []), null); assert.equal(JSON.stringify(old), copy);
+  const next = M.planFrom(old, home, '2027-01-17', true); assert.equal(next.plan.rent, home.rent); assert.deepEqual([next.done, next.extra, next.planned], [[], [], true]); assert.deepEqual(next.answers, { seen: 'yes' });
+  assert.equal(M.restore(JSON.parse(JSON.stringify({ ...fresh, saved: ['loft'], sample: false })), fresh).planned, false); assert.equal(M.restore(null, fresh), fresh);
+});
+test('bonus rates: what the form shows is exactly what is saved', () => {
+  const two = { all: 1, groceries: 4, home: 3 }; assert.deepEqual(B.bonuses(two), [['groceries', 4], ['home', 3]]);
+  assert.deepEqual(B.ratesFrom(1, B.bonuses(two)).rates, two); assert.deepEqual(B.ratesFrom(1, [['', 4], ['home', 3]]).rates, { all: 1, home: 3 });
+  assert.deepEqual(B.ratesFrom(1, [['groceries', 0], ['', '']]).rates, { all: 1 }); assert.equal(B.ratesFrom(1, [['gas', 2], ['gas', 3]]).twice, 'gas');
+  for (const c of S.cards.concat(S.gallery)) assert.deepEqual(B.ratesFrom(c.rates.all, B.bonuses(c.rates)).rates, c.rates);
+});
+test('rental search: filters, move-in cost, distance, and only the copied listing is flagged', () => {
+  assert.ok(H.filter(h => M.matches(h, { max: 2500, beds: 0, pets: false })).every(h => h.rent <= 2500));
+  assert.deepEqual(H.filter(h => M.matches(h, { max: 2500, beds: 2, pets: true })).map(h => h.id), ['duplex', 'porch', 'cottage'].filter(i => H.find(h => h.id === i).beds >= 2));
+  assert.equal(M.upfront(H[0]), 1850 + 1850 + 60); assert.equal(M.miles({ x: 0, y: 0 }, { x: 0, y: 1609.344 }).toFixed(3), '5.000');
+  assert.deepEqual(H.filter(h => M.inspect(h, H).length).map(h => h.id), ['cottage']);
+  assert.deepEqual(M.inspect(H.find(h => h.id === 'cottage'), H).map(f => f.id), ['duplicate', 'price']);
+  assert.equal(M.inspect({ id: 'mine', rent: 900, deposit: 0, beds: 2 }, H)[0].id, 'price');
+  for (const h of H) { h.photos.forEach(p => assert.ok(fs.existsSync(`assets/products/homes/${p[0]}.webp`), p[0])); if (h.look) assert.ok(fs.existsSync(`assets/products/homes/${h.look}-360.webp`)); }
+});
+test('meeting audio: one cue per spoken sentence, in order, matching the printed times', () => {
+  const rows = P.parseTranscript(S.transcript); assert.equal(rows.length, S.cues.length);
+  S.cues.forEach(([a, b], i) => { assert.ok(b > a && (!i || a >= S.cues[i - 1][1])); });
+  rows.forEach((r, i) => { if (!i || rows[i - 1].time !== r.time) assert.equal(r.time, '00:' + String(Math.floor(S.cues[i][0])).padStart(2, '0')); });
+});

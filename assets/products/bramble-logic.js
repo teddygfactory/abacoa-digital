@@ -50,6 +50,38 @@
     return { flags, unsure, left, level };
   };
 
+  /* Rental search. Distances are straight lines: map steps are 5 metres. */
+  const miles = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * 5 / 1609.344;
+  const matches = (h, f) => (!f.max || h.rent <= f.max) && (!f.beds || h.beds >= f.beds) && (!f.pets || h.pets !== false);
+  const upfront = h => (Number(h.rent) || 0) + (Number(h.deposit) || 0) + (Number(h.fee) || 0);
+  const middle = list => { const a = list.slice().sort((x, y) => x - y), m = a.length >> 1; return a.length ? (a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2) : null; };
+  /* What looks odd about a listing next to the others: reused photos, and a rent far below homes with as many bedrooms. */
+  const inspect = (home, all) => {
+    const others = all.filter(h => h.id !== home.id), out = [];
+    const pics = (home.photos || []).map(p => p[0]), twin = others.find(h => (h.photos || []).some(p => pics.includes(p[0])));
+    if (twin) out.push({ id: 'duplicate', twin: twin.id, text: 'The same photos are on “' + twin.name + '” for ' + Kit.money(twin.rent) + ' a month.' });
+    const like = others.filter(h => h.beds >= home.beds && h.beds <= home.beds + 1), mid = middle(like.map(h => h.rent));
+    if (like.length > 1 && home.rent < mid * 0.6) out.push({ id: 'price', text: 'Similar homes here rent for about ' + Kit.money(Math.round(mid / 50) * 50) + '. This one asks ' + Kit.money(home.rent) + '.' });
+    /* Only the higher rent of two listings with the same photos is treated as the original. */
+    return twin && twin.rent < home.rent ? out.filter(f => f.id !== 'duplicate') : out;
+  };
+
+  /*
+   * Choosing a home may replace the sample plan, never the visitor's own without a yes.
+   * planned and answered mark work the visitor did. Older saves have no marks, so they count as the visitor's.
+   */
+  const restore = (saved, fresh) => {
+    if (!saved || !saved.plan || !Array.isArray(saved.done)) return fresh;
+    return { ...fresh, planned: !saved.sample, answered: Object.keys(saved.answers || {}).length > 0, ...saved };
+  };
+  const planFrom = (state, home, moveIn, agreed) => state.planned && !agreed ? null
+    : { ...state, plan: { place: home.name, rent: home.rent, deposit: home.deposit, moveIn }, done: [], extra: [], planned: true };
+  const checkFrom = (state, home, odd, agreed) => {
+    if (state.answered && !agreed) return null;
+    const answers = { ...(home.heard || {}) }; odd.forEach(o => { answers[o.id] = 'yes'; });
+    return { ...state, about: home.name, answers, answered: false };
+  };
+
   /* Lease reader: finds common terms by wording and always shows the sentence it used. */
   const sentences = text => String(text).replace(/\r/g, '').split(/\n\s*\n|\n(?=\s*(?:\d+[.)]|[A-Z][A-Z ]{3,}))/)
     .flatMap(p => p.replace(/\s+/g, ' ').trim()
@@ -91,5 +123,5 @@
     const t = terms.find(x => x.id === id), lease = t && t.quote ? dollars(t.value)[0] : null, mine = Number(plan[id]);
     return lease == null || !mine ? null : { id, label: t.label, lease, mine, same: Math.abs(lease - mine) < 0.005 };
   }).filter(Boolean);
-  return { TASKS, CHECKS, TERMS, schedule, message, check, readLease, compare, sentences };
+  return { restore, planFrom, checkFrom, miles, matches, upfront, inspect, TASKS, CHECKS, TERMS, schedule, message, check, readLease, compare, sentences };
 });

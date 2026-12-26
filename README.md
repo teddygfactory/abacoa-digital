@@ -10,7 +10,7 @@ Static HTML pages plus one Vercel Edge function. No build step. Deploys to Verce
 - `contact.html` — one-page inquiry form; `?topic=fresh-eyes` shows the short free-look version
 - `pay.html` — invoice payments for customers with a signed agreement
 - `robots.txt`, `sitemap.xml` — for search engines; add new public pages to the sitemap
-- `briar.html`, `bramble.html`, `polish.html` — working prototypes; code in `assets/products/`, no server, nothing typed is sent. Tests: `node --test tests/products.test.js`
+- `briar.html`, `bramble.html`, `polish.html` — working prototypes; code in `assets/products/`, no server, nothing typed is sent. Tests: `node --test tests/*.test.js` (the browser ones need Playwright, and are skipped without it). Assets: map from OpenStreetMap and Overture Maps (ODbL, keep the credit on the map), room and card photos from Poly Haven (CC0), voices made with Kokoro-82M (Apache-2.0).
 - `api/lead.js` — Vercel Edge function that proxies form submissions to the abacoa-agent webhook on Railway
 - `vercel.json` — sensible security headers for Vercel deploys
 
