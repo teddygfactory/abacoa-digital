@@ -57,11 +57,12 @@
     view, get: () => state, keep,
     got(h) {
       const use = agreed => {
-        const next = L.planFrom(state, h, Kit.iso(Kit.addDays(today(), 22)), agreed); if (!next) return false;
+        const next = lease != null && !agreed ? null : L.planFrom(state, h, Kit.iso(Kit.addDays(today(), 22)), agreed); if (!next) return false;
         state = next; focus = note = terms = lease = null; keep(); find.home(); go('plan'); top(); Kit.say('Your move-in plan is ready.'); return true;
       };
-      if (use(false)) return; const own = state.extra.length, done = state.done.length;
-      ask({ title: 'Replace your move-in plan?', text: `You already have a plan${state.plan.place ? ' for ' + state.plan.place : ''}. Starting one for ${h.name} erases its details${done ? ', ' + plural(done, 'finished task') : ''}${own ? ' and ' + plural(own, 'task') + ' you added' : ''}.`, keep: 'Keep my plan', replace: 'Replace it' }, () => use(true));
+      if (use(false)) return;
+      const own = state.extra.length, done = state.done.length, lost = ['its details', done && plural(done, 'finished task'), own && plural(own, 'task') + ' you added', lease != null && 'the lease you pasted'].filter(Boolean), last = lost.pop();
+      ask({ title: 'Replace your move-in plan?', text: `You already have a plan${state.plan.place ? ' for ' + state.plan.place : ''}. Starting one for ${h.name} erases ${lost.length ? lost.join(', ') + ' and ' : ''}${last}.`, keep: 'Keep my plan', replace: 'Replace it' }, () => use(true));
     },
     check(h, odd) {
       const use = agreed => { const next = L.checkFrom(state, h, odd, agreed); if (!next) return false; state = next; keep(); find.home(); go('pay'); top(); return true; };

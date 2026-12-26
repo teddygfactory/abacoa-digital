@@ -45,6 +45,10 @@ test('Briar and Bramble in a browser', { skip: chromium ? false : 'Playwright is
       const p = await visit('bramble'); await p.click('#tab-plan'); await act(p); const was = await stored(p, 'bramble'); await pick(p, 'duplex'); assert.deepEqual((await stored(p, 'bramble')).plan, was.plan); assert.ok(await p.isVisible('#replace'));
     }
   });
+  await t.test('a pasted lease is not cleared without asking', async () => {
+    const p = await visit('bramble'), mineText = 'Rent is $1,234 per month, due on the 1st.'; await p.click('#tab-lease'); await p.fill('#leaseText', mineText); await p.click('[data-act=read]'); await pick(p, 'duplex');
+    assert.match(await p.innerText('#replace'), /the lease you pasted/); await p.click('#replace [value=keep]'); await p.click('#tab-lease'); await p.click('[data-act=again]'); assert.equal(await p.inputValue('#leaseText'), mineText);
+  });
   await t.test('checking another home never replaces your own answers without asking', async () => {
     const p = await visit('bramble', { ...mine, answers: { seen: 'yes', lease: 'yes' } }); await p.click('.open[data-id=cottage]'); await p.click('[data-act=ask]'); await p.click('[data-act=check]');
     assert.deepEqual((await stored(p, 'bramble'))?.answers, { seen: 'yes', lease: 'yes' }); await p.click('#replace [value=keep]'); assert.deepEqual((await stored(p, 'bramble')).answers, { seen: 'yes', lease: 'yes' });
