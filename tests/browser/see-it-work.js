@@ -59,6 +59,41 @@ check('A time that person already has is refused in either view', async (page, b
     assert.equal(await page.locator(board + '.cb-toast').textContent(), 'That time is taken', view);
   }
 });
+// Every visit on the calendar, by person: no two may overlap, and none may sit on a time the story will use.
+const clashes = (page, biz) => page.evaluate(biz => {
+  const seen = [...document.querySelectorAll('#app-workbench .cb-lanes .is-loose')].map(el => ['--d', '--t', '--h', '--c'].map(k => +el.style.getPropertyValue(k)).concat(el.dataset.act));
+  const b = window.connectedBoardData[biz], story = b.visit.map((v, i) => [v[0], v[1] - b.from, v[2], 0, 'story time ' + (i + 1)]), out = [];
+  const meet = (x, y) => x[3] === y[3] && x[0] === y[0] && x[1] < y[1] + y[2] && y[1] < x[1] + x[2];
+  seen.forEach((x, i) => [...seen.slice(i + 1), ...story].forEach(y => { if (meet(x, y)) out.push(x[4] + ' on ' + y[4]); }));
+  return out;
+}, biz);
+check('A visit cannot be dragged onto the time the sample customer will book, before or after the story uses it', async (page, base) => {
+  // Drag the technician's Tuesday 1 PM visit onto Tuesday 10 AM, at the start and after the customer has moved to Thursday.
+  for (const chapter of [0, 1, 2]) for (const view of ['day', 'week']) {
+    await demo(page, base); await page.addStyleTag({ content: '.nav{display:none!important}html{scroll-behavior:auto!important}' });
+    await click(page, `${board}[data-chapter="${chapter}"]`); await click(page, board + '[data-node=calendar]'); await click(page, `${board}[data-act="cal:${view}"]`);
+    if (view === 'day') await click(page, board + '.cb-month [data-act="day:1"]');
+    await page.locator(board + '.cb-lanes').evaluate(el => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(950);
+    const from = await page.locator(board + '.cb-lanes [data-act="event:3"]').boundingBox(), lanes = await page.locator(board + '.cb-lanes').boundingBox();
+    await page.mouse.move(from.x + 12, from.y + 8); await page.mouse.down(); await page.mouse.move(from.x + 14, from.y + 8 - lanes.height * 3 / 8, { steps: 8 }); await page.mouse.up();
+    assert.equal(await page.locator(board + '.cb-toast').textContent(), 'Keep that time open for Dana', `${view}, chapter ${chapter}`);
+    assert.deepEqual(await clashes(page, 'ac'), [], `${view}, chapter ${chapter}`);
+  }
+});
+check('Moving visits with the buttons never double-books anyone, for every business', async (page, base) => {
+  await demo(page, base);
+  let moved = 0;
+  // Choosing the business again puts every visit back, so each button starts from the sample week.
+  for (const biz of names) for (const button of ['late', 'free']) {
+    await click(page, `${board}[data-biz=${biz}]`); await click(page, board + '[data-node=calendar]');
+    const count = await page.locator(board + '.cb-lanes .is-loose').count();
+    for (let id = 0; id < count; id++) {
+      await click(page, `${board}.cb-lanes [data-act="event:${id}"]`); await click(page, `${board}[data-act="${button}:${id}"]`);
+      assert.deepEqual(await clashes(page, biz), [], `${biz}, visit ${id}, ${button}`); moved += await page.locator(`${board}[data-act="tell:${id}"]`).count();
+    }
+  }
+  assert.ok(moved > 80, 'visits really moved: ' + moved);
+});
 check('A link with an inherited name opens the usual first screen', async (page, base) => {
   for (const [tool, title] of [['constructor', 'Dashboard'], ['toString', 'Dashboard'], ['__proto__', 'Dashboard'], ['crm', 'Customers'], ['email', 'Mail']]) {
     await demo(page, base, '?tool=' + tool); assert.equal(await page.locator(board + '[data-title]').textContent(), title, tool);

@@ -658,11 +658,13 @@
   const room0 = form => Boolean(form.querySelector('[data-send]'));
 
   // Drag a visit to a new time, or to someone else in the day view. The buttons in its card do the same.
-  const busyTimes = (b, skip) => [...b.events.filter((_, i) => i !== skip), ...(step ? [visit(b, step)] : [])];
+  // Both times in the story stay clear at every step, because a visitor can jump back and play it again.
+  const kept = b => b.visit.map(v => [...v, 0]);
+  const busyTimes = (b, skip) => [...b.events.filter((_, i) => i !== skip), ...kept(b)];
   const fits = (id, d, t, c) => { const b = co(); return rules.isFree(b.from, busyTimes(b, id), [d, t, b.events[id][2], c]); };
-  // Hours a customer could still book, each with the first person who is free. Both times in the story stay clear.
+  // Hours a customer could still book, each with the first person who is free.
   function openTimes(b, d) {
-    return rules.openTimes(b.from, b.crew.length, [...busyTimes(b, -1), ...b.visit.map(v => [...v, 0])], d, now(b, step));
+    return rules.openTimes(b.from, b.crew.length, busyTimes(b, -1), d, now(b, step));
   }
   const opening = id => { const b = co(), e = b.events[id]; for (let d = e[0]; d < 5; d++) for (let t = d === e[0] ? e[1] + .5 : b.from + 1; t + e[2] <= b.from + 8; t += .5) if (fits(id, d, t, e[3])) return [d, t, e[3]]; return null; };
   function move(id, spot) { ui.moved[id] = spot; delete ui.told[id]; Object.assign(ui, { peek: id, day: spot[0] }); keys.forEach(key => paint(key, step)); }
@@ -680,7 +682,7 @@
       el.classList.add('is-dragged'); el.classList.toggle('is-clash', !fits(id, ...spot));
       Object.entries({ '--d': spot[0], '--t': t - b.from, '--c': spot[2] }).forEach(([k, v]) => el.style.setProperty(k, v)); el.querySelector('small').textContent = time(t);
     };
-    const drop = () => { removeEventListener('pointermove', drag); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); if (!spot) return; const ok = fits(id, ...spot); $('#cb-calendar').dataset.moved = ''; if (ok) move(id, spot); else { paint('calendar', step); toast('That time is taken'); } cue(); setTimeout(() => { dragged = false; }, 0); };
+    const drop = () => { removeEventListener('pointermove', drag); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); if (!spot) return; const ok = fits(id, ...spot); $('#cb-calendar').dataset.moved = ''; if (ok) move(id, spot); else { paint('calendar', step); const b = co(), e = [spot[0], spot[1], b.events[id][2], spot[2]]; toast(rules.isFree(b.from, kept(b), e) ? 'That time is taken' : `Keep that time open for ${b.first}`); } cue(); setTimeout(() => { dragged = false; }, 0); };
     addEventListener('pointermove', drag); addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   });
 
