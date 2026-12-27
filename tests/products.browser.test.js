@@ -185,4 +185,24 @@ test('Briar and Bramble in a browser', { skip: chromium ? false : 'Playwright is
     await home(p, 'm1'); assert.match(await answer(p), /\$55 left/); await p.click('[data-act=drop]'); await undo(p); assert.match(await answer(p), /\$55 left/);
     await p.focus('#cash'); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.type('2445'); assert.match(await answer(p), /nothing left/); assert.equal(await p.getAttribute('#cashAnswer', 'role'), 'status'); assert.equal(await p.evaluate(() => document.activeElement.id), 'cash');
   });
+
+  const way = (p, id) => p.click(`[data-way=${id}] summary`), rows = p => p.$$eval('#ways details', a => a.map(d => d.dataset.way + (d.open ? '*' : '')));
+  await t.test('short on cash: options appear closed, one opens at a time, and they go when the cash is enough', async () => {
+    const p = await visit('bramble'); await home(p, 'loft'); assert.deepEqual(await rows(p), []); await p.fill('#cash', '4000'); assert.deepEqual(await rows(p), [], 'nothing jumps in while typing'); await p.waitForSelector('#ways details'); assert.deepEqual(await rows(p), ['split', 'save', 'homes']);
+    await way(p, 'split'); assert.match(await p.innerText('[data-way=split]'), /\$1,900 of the deposit now[\s\S]*\$150[\s\S]*\$2,200/); await way(p, 'save'); assert.deepEqual(await rows(p), ['split', 'save*', 'homes']);
+    await p.fill('#weekly', '50'); assert.match(await p.innerText('#weekAnswer'), /3 weeks/); await p.fill('#cash', '4100'); assert.match(await p.innerText('#weekAnswer'), /1 week\b/); assert.deepEqual(await rows(p), ['split', 'save*', 'homes'], 'the open one stays open');
+    await p.fill('#cash', '4150'); assert.deepEqual(await rows(p), []); await p.fill('#cash', '2000'); await p.waitForSelector('#ways details'); assert.deepEqual(await rows(p), ['save*'], 'rent and fees are not covered, and nothing else fits');
+    await p.reload(); await home(p, 'loft'); await way(p, 'save'); assert.equal(await p.inputValue('#weekly'), '50'); assert.deepEqual(p.errors, []);
+  });
+  await t.test('short on cash: homes that fit follow the filters and open, and the message is ready to copy', async () => {
+    const p = await visit('bramble', { ...mine, cash: '4000' }); await p.context().grantPermissions(['clipboard-read', 'clipboard-write']); await home(p, 'loft'); await way(p, 'split'); await p.click('[data-act=copySplit]'); await p.waitForSelector('.toast.on');
+    assert.match(await p.evaluate(() => navigator.clipboard.readText()), /White brick loft[\s\S]*\$1,900[\s\S]*\$150/); await way(p, 'homes'); assert.match(await p.innerText('[data-way=homes]'), /duplex[\s\S]*\$260 left[\s\S]*Courtyard[\s\S]*No pets[\s\S]*\$240 left/);
+    await p.click('[data-act=back]'); await p.check('.filters [name=pets]'); await home(p, 'loft'); await way(p, 'homes'); assert.doesNotMatch(await p.innerText('[data-way=homes]'), /Courtyard/); await p.click('[data-way=homes] [data-id=duplex]'); assert.match(await answer(p), /\$260 left/); assert.deepEqual(await rows(p), []);
+  });
+  await t.test('short on cash: a suspicious listing never gets help paying for it', async () => {
+    const p = await visit('bramble', { ...mine, cash: '2100', mine: [{ ...found, rent: 1500, deposit: 300, fee: 0 }] }); await home(p, 'cottage'); assert.match(await answer(p), /\$100 short/); assert.deepEqual(await rows(p), ['homes']);
+  });
+  await t.test('short on cash: works from the keyboard', async () => {
+    const p = await visit('bramble', { ...mine, cash: '4000' }); await home(p, 'loft'); await p.focus('#cash'); await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); assert.deepEqual(await rows(p), ['split*', 'save', 'homes']); await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.dataset.act), 'copySplit');
+  });
 });

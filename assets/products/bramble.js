@@ -2,7 +2,7 @@
   'use strict';
   const { esc, money, short, when, plural } = Kit, L = BrambleLogic, view = document.getElementById('view'), saved = Kit.store('abacoa-bramble-1');
   const today = () => Kit.startOfDay(new Date());
-  const fresh = () => ({ plan: { place: Samples.move.place, rent: Samples.move.rent, deposit: Samples.move.deposit, moveIn: Kit.iso(Kit.addDays(today(), Samples.move.inDays)) }, done: Samples.move.done.slice(), extra: [], planned: false, answered: false, answers: {}, about: '', saved: [], mine: [], cash: '', filter: { max: 0, beds: 0, pets: false }, work: { x: 1660, y: 2170 }, sample: true });
+  const fresh = () => ({ plan: { place: Samples.move.place, rent: Samples.move.rent, deposit: Samples.move.deposit, moveIn: Kit.iso(Kit.addDays(today(), Samples.move.inDays)) }, done: Samples.move.done.slice(), extra: [], planned: false, answered: false, answers: {}, about: '', saved: [], mine: [], cash: '', weekly: '', filter: { max: 0, beds: 0, pets: false }, work: { x: 1660, y: 2170 }, sample: true });
   /* The sample lease uses the plan's own date and rent. Its deposit is $250 too high, so there is something to catch. */
   const cash = n => money(n, Number(n) % 1 !== 0);
   const leaseFor = plan => { const d = Kit.fromIso(plan.moveIn) || today(), long = x => x.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); return Samples.lease.replace('{start}', long(d)).replace('{end}', long(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate() - 1))).replace('{rent}', cash(plan.rent)).replace('{deposit}', cash((Number(plan.deposit) || 0) + 250)); };

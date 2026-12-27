@@ -72,6 +72,20 @@
   };
 
   /*
+   * When the cash falls short. split: pay less of the deposit now and the rest with next month's rent. It only
+   * works if the cash covers the first month and the fee. next is what that second month would cost.
+   */
+  const cents = n => Math.round(n * 100) / 100;
+  const split = (cash, h) => {
+    const n = leftover(cash, h), later = n == null ? 0 : -n, deposit = Number(h.deposit) || 0;
+    return later > 0 && later <= deposit ? { now: cents(deposit - later), later, next: cents(Number(h.rent) + later) } : null;
+  };
+  const weeks = (gap, weekly) => Number(weekly) > 0 ? Math.ceil(Math.round(gap * 100) / Math.round(Number(weekly) * 100)) : null;
+  /* Up to three other homes the cash does cover: enough bedrooms first, then the closest rent. Suspicious ones are left out. */
+  const within = (cash, home, some, all) => some.filter(h => h.id !== home.id && leftover(cash, h) >= 0 && leftover(cash, h) != null && !inspect(h, all).length)
+    .sort((a, b) => (b.beds >= home.beds) - (a.beds >= home.beds) || Math.abs(a.rent - home.rent) - Math.abs(b.rent - home.rent)).slice(0, 3);
+
+  /*
    * Choosing a home may replace the sample plan, never the visitor's own without a yes.
    * planned and answered mark work the visitor did. Older saves have no marks, so they count as the visitor's.
    */
@@ -128,5 +142,5 @@
     const t = terms.find(x => x.id === id), lease = t && t.quote ? dollars(t.value)[0] : null, mine = Number(plan[id]);
     return lease == null || !mine ? null : { id, label: t.label, lease, mine, same: Math.abs(lease - mine) < 0.005 };
   }).filter(Boolean);
-  return { restore, planFrom, checkFrom, miles, matches, upfront, leftover, inspect, TASKS, CHECKS, TERMS, schedule, message, check, readLease, compare, sentences };
+  return { restore, planFrom, checkFrom, miles, matches, upfront, leftover, split, weeks, within, inspect, TASKS, CHECKS, TERMS, schedule, message, check, readLease, compare, sentences };
 });
