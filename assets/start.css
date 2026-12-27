@@ -16,3 +16,7 @@
 .start-main select:focus { outline:2px solid var(--gold); outline-offset:2px; }
 .reassure { padding:14px 16px; margin-bottom:20px; font:500 16px/1.55 var(--sans); border-left:3px solid var(--gold); background:color-mix(in srgb,var(--gold) 8%,var(--bg-2)); }
 .start-main .success .btn { margin:0 10px 10px 0; }
+
+/* Not sure yet: no price or list to show, and one name field on its own line. */
+.is-help .ps-top,.is-help .ps-features { display:none; }
+.start-main .field-row:has(> [hidden]) { grid-template-columns:minmax(0,1fr); }
