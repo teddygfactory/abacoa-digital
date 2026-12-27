@@ -4,10 +4,15 @@
   const saved = Kit.store('abacoa-briar-1');
   const fresh = () => ({ cards: Samples.cards.map(c => ({ ...c })), spent: JSON.parse(JSON.stringify(Samples.spent)), paid: {}, extra: 100, order: 'rate', sample: true });
   let state = saved.load(), tab = 'cards', editing = null, page = null, shop = null, choice = null, receipt = null;
+  const undo = Kit.undoBar(view);
   state = state && Array.isArray(state.cards) ? { ...fresh(), spent: {}, ...state } : fresh();
   const today = () => Kit.startOfDay(new Date());
   const keep = () => { saved.save(state); label(); };
   const label = () => { document.getElementById('dataLabel').textContent = Kit.flags.touring ? 'Demo' : state.sample ? 'Made-up cards' : 'Your wallet, saved in this browser'; };
+
+  /* Undo puts cards and purchases back as they were. Any newer change to them ends the offer, so it can't overwrite one. */
+  const before = () => JSON.stringify({ cards: state.cards, spent: state.spent, sample: state.sample });
+  const offer = (words, was, then) => undo.offer(words, () => { Object.assign(state, JSON.parse(was)); keep(); Kit.say('Undone.'); then(); });
 
   const cash = n => money(n, Math.round(n * 100) % 100 !== 0), kinds = L.KINDS;
   const back = c => { const r = c.rates || {}, best = Object.keys(r).filter(k => k !== 'all').sort((a, b) => r[b] - r[a])[0]; return best ? r[best] + '% back on ' + kinds[best] : r.all ? r.all + '% back on everything' : c.rewards || ''; };
@@ -104,14 +109,14 @@
     if (made.twice) { picked[picked.length - 1].focus(); return Kit.say('You listed ' + kinds[made.twice] + ' twice. Pick it once.'); }
     const card = { name: f.name.value.trim(), balance: n('balance'), limit: n('limit'), apr: n('apr'), min: n('min'), dueDay: Math.min(31, Math.max(1, Math.round(n('dueDay')))), full: f.full.checked, rates: made.rates };
     if (!card.name) return;
-    if (editing) Object.assign(editing, card); else state.cards.push({ id: 'c' + Date.now().toString(36), color: 4 + state.cards.length % 2, earned: 0, ...card });
+    undo.clear(); if (editing) Object.assign(editing, card); else state.cards.push({ id: 'c' + Date.now().toString(36), color: 4 + state.cards.length % 2, earned: 0, ...card });
     const key = 'card-' + (editing || state.cards[state.cards.length - 1]).id;
     state.sample = false; page = editing ? editing.id : null; keep(); dialog.close(); draw(editing ? 'edit' : key); Kit.say(card.name + ' saved.');
   });
   dialog.addEventListener('click', e => {
     const act = e.target.dataset.act;
     if (act === 'cancel') dialog.close();
-    if (act === 'remove' && editing) { state.cards = state.cards.filter(c => c !== editing); delete state.spent[editing.id]; page = null; state.sample = false; keep(); dialog.close(); draw('add'); Kit.say(editing.name + ' removed.'); }
+    if (act === 'remove' && editing) { const was = before(), { id, name } = editing; state.cards = state.cards.filter(c => c !== editing); delete state.spent[editing.id]; page = null; state.sample = false; keep(); dialog.close(); draw('add'); offer(name + ' removed.', was, () => { if (tab === 'cards' && !page) page = id; draw(page === id ? 'edit' : null); }); }
   });
   view.addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
@@ -121,13 +126,14 @@
     if (act === 'gallery') to('gallery', 'wallet');
     if (act === 'card') to(id, 'wallet');
     if (act === 'wallet') { const was = page; to(null, was === 'gallery' ? 'add' : 'card-' + was); }
-    if (act === 'take') { const c = Samples.gallery.concat(Samples.cards).find(x => x.id === id); state.cards.push({ ...c }); state.spent[c.id] = (Samples.spent[c.id] || []).map(x => x.slice()); state.sample = false; keep(); to(null, 'card-' + c.id); Kit.say(c.name + ' is in your wallet.'); }
+    if (act === 'take') { undo.clear(); const c = Samples.gallery.concat(Samples.cards).find(x => x.id === id); state.cards.push({ ...c }); state.spent[c.id] = (Samples.spent[c.id] || []).map(x => x.slice()); state.sample = false; keep(); to(null, 'card-' + c.id); Kit.say(c.name + ' is in your wallet.'); }
     if (act === 'shop') { shop = id === 'own' ? { own: true, name: 'Another store', kind: 'other', amount: 50 } : { ...Samples.shops.find(x => x.id === id) }; choice = null; draw('shops'); view.scrollTop = 0; }
     if (act === 'shops') { shop = null; draw(); }
     if (act === 'tap') {
-      const p = ranked().find(x => x.card.id === choice) || ranked()[0], amount = amountOf(); if (!p.fits || !amount) return;
+      const p = ranked().find(x => x.card.id === choice) || ranked()[0], amount = amountOf(); if (!p.fits || !amount) return; const was = before(), bought = shop, used = choice;
       p.card.balance = L.cents(p.card.balance + amount); p.card.earned = L.cents((p.card.earned || 0) + p.reward); (state.spent[p.card.id] = state.spent[p.card.id] || []).unshift([shop.name.trim() || 'Another store', amount, 0, shop.kind]);
       receipt = { card: p.card.name, id: p.card.id, amount, shop: shop.name.trim() || 'Another store', reward: p.reward }; state.sample = false; keep(); draw('see'); view.scrollTop = 0;
+      offer(cash(amount) + ' purchase added to ' + p.card.name + '.', was, () => { receipt = null; if (!shop) { shop = bought; choice = used; } draw(tab === 'pay' ? 's-amount' : null); });
     }
     if (act === 'again') { receipt = shop = null; draw(); }
     if (act === 'see') { const c = receipt.id; receipt = shop = null; page = c; go('cards'); }
@@ -148,11 +154,11 @@
     state.extra = +e.target.value; document.getElementById('extraNow').textContent = money(state.extra); document.getElementById('planResult').innerHTML = result(); keep();
   });
   view.addEventListener('submit', e => {
-    if (e.target.id !== 'payCard') return; e.preventDefault(); const c = state.cards.find(x => x.id === page), n = Math.min(c.balance, L.cents(Number(e.target.elements.amount.value) || 0)); if (n <= 0) return Kit.say('Nothing is owed on this card.');
-    c.balance = L.cents(c.balance - n); state.sample = false; keep(); draw('pay-amount'); Kit.say(cash(n) + ' payment recorded here. Pay the real bill with your bank.');
+    if (e.target.id !== 'payCard') return; e.preventDefault(); const c = state.cards.find(x => x.id === page), n = Math.min(c.balance, L.cents(Number(e.target.elements.amount.value) || 0)); if (n <= 0) return Kit.say('Nothing is owed on this card.'); const was = before();
+    c.balance = L.cents(c.balance - n); state.sample = false; keep(); draw('pay-amount'); offer(cash(n) + ' payment recorded here. Pay the real bill with your bank.', was, () => draw(page === c.id ? 'pay-amount' : null));
   });
-  const go = Kit.tabs(name => { if (tab === name && name === 'cards') page = null; if (tab !== name && name !== 'cards') page = null; tab = name; if (name !== 'pay') { shop = receipt = null; } draw(); view.scrollTop = 0; });
-  document.getElementById('reset').addEventListener('click', () => { if (!state.sample && !armed()) return; saved.clear(); state = fresh(); page = null; label(); go('cards'); Kit.say('Back to the made-up cards.'); });
+  const go = Kit.tabs(name => { if (tab === name && name === 'cards') page = null; if (tab !== name && name !== 'cards') page = null; tab = name; if (name !== 'pay' && receipt) shop = receipt = null; /* a purchase still being typed is kept */ draw(); view.scrollTop = 0; });
+  document.getElementById('reset').addEventListener('click', () => { if (!state.sample && !armed()) return; saved.clear(); state = fresh(); page = shop = receipt = choice = null; undo.clear(); label(); go('cards'); Kit.say('Back to the made-up cards.'); });
   let arm = 0; const armed = () => { if (Date.now() - arm < 5000) { arm = 0; return true; } arm = Date.now(); Kit.say('This erases your wallet. Press again to confirm.'); return false; };
   label(); draw();
 
@@ -160,8 +166,8 @@
   Kit.tour({
     relabel: label,
     outro: { title: 'The right card at the counter, and nothing paid late', text: 'It picked a card for the groceries, set the reminders and planned the way out.' },
-    begin() { if (!kept) kept = { state, tab, page }; if (dialog.open) dialog.close(); state = fresh(); page = null; label(); go('cards'); },
-    end() { if (dialog.open) dialog.close(); state = kept.state; const t = kept.tab, p = kept.page; kept = null; label(); go(t); page = p; draw(); },
+    begin() { if (!kept) kept = { state, tab, page, shop, choice, receipt }; if (dialog.open) dialog.close(); state = fresh(); page = shop = choice = receipt = null; label(); go('cards'); },
+    end() { if (dialog.open) dialog.close(); state = kept.state; const { tab: t, ...rest } = kept; kept = null; label(); go(t); ({ page, shop, choice, receipt } = rest); draw(); },
     steps: [
       { title: 'Build the wallet', text: 'Pick a made-up card and it drops into the wallet. You can enter your own later, by nickname.',
         async run(t) { await t.look('.plastic:nth-last-of-type(2)'); await t.click('[data-act=gallery]'); await t.click('[data-act=take][data-id=cedar]'); } },

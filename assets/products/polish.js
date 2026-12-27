@@ -12,6 +12,18 @@
   const open = () => result.notes.filter(n => n.status !== 'found' && !settled(n));
   const seconds = t => String(t || '').split(':').reduce((n, x) => n * 60 + (parseFloat(x) || 0), 0);
   const run = () => { result = L.check(notes, script); hush(); now = -1; cues = sample() ? Samples.cues : result.rows.some(r => r.time) ? result.rows.map((r, i) => { const a = seconds(r.time), later = result.rows.slice(i).find(x => seconds(x.time) > a); return [a, later ? seconds(later.time) : a + 15]; }) : null; act = {}; extra = []; editing = false; on = Math.max(0, result.notes.findIndex(n => n.status !== 'found')); label(); };
+  /*
+   * Checking the same meeting again keeps what the visitor decided about each note whose wording did not change.
+   * "Kept" is an answer to what Polish found, so it also needs the same findings. A different transcript starts clean.
+   */
+  const recheck = () => {
+    const was = result, did = act, added = extra.map(i => was.missed[i]); run();
+    const lines = new Set(result.rows.map(r => r.text)); if (was.rows.filter(r => lines.has(r.text)).length * 2 < was.rows.length) return;
+    const same = (a, b) => JSON.stringify([a.status, a.flags, a.rows.map(r => r.text)]) === JSON.stringify([b.status, b.flags, b.rows.map(r => r.text)]), left = was.notes.slice();
+    for (const n of result.notes) { const i = left.findIndex(o => o.note === n.note); if (i < 0) continue; const [o] = left.splice(i, 1), d = did[o.n]; if (d && (d.done !== 'kept' || same(o, n))) act[n.n] = d; }
+    for (const r of added) { const i = result.missed.findIndex((m, k) => m.text === r.text && m.speaker === r.speaker && !extra.includes(k)); if (i >= 0) extra.push(i); }
+    const next = open()[0]; if (next) on = next.n;
+  };
 
   const heard = () => sample() || !!own;
   const hush = () => { until = null; sound.pause(); };
@@ -85,7 +97,7 @@
       add() { extra.push(+b.dataset.n); draw('copy', false); Kit.say('Added to your notes.'); },
       copy() { Kit.copyAndSay([...view.querySelectorAll('.final li')].map(x => '- ' + x.textContent).join('\n'), 'Notes copied.'); },
       back() { step = 'paste'; hush(); if (sample()) { notes = ''; script = ''; } draw('notes'); label(); },
-      check() { notes = document.getElementById('notes').value; script = document.getElementById('script').value; if (!notes.trim() || !script.trim()) return Kit.say('Add both the notes and the transcript.'); step = 'review'; if (!own || sample()) sound.src = OURS; else if (sound.src !== own.url) sound.src = own.url; run(); draw('n' + on); },
+      check() { notes = document.getElementById('notes').value; script = document.getElementById('script').value; if (!notes.trim() || !script.trim()) return Kit.say('Add both the notes and the transcript.'); step = 'review'; if (!own || sample()) sound.src = OURS; else if (sound.src !== own.url) sound.src = own.url; recheck(); draw('n' + on); },
       open() {
         const f = document.createElement('input'); f.type = 'file'; f.accept = '.txt,.vtt,.srt,.md,text/plain,text/vtt';
         f.onchange = async () => { if (!f.files[0]) return; if (f.files[0].size > 2e6) return Kit.say('That file is too big for this prototype.'); document.getElementById(b.dataset.for).value = await f.files[0].text(); };
@@ -94,7 +106,13 @@
     })[b.dataset.act]();
   });
   view.addEventListener('input', e => { if (e.target.id === 'seek') { until = null; sound.currentTime = +e.target.value; follow(); } });
-  document.getElementById('reset').addEventListener('click', () => { useOwn(null); sound.src = OURS; notes = Samples.notes; script = Samples.transcript; step = 'review'; run(); draw(); Kit.say('Back to the sample meeting.'); });
+  const ask = Kit.asker('erase');
+  const mine = () => { const typed = step === 'paste' ? [...view.querySelectorAll('textarea')].map(t => t.value).join('') : sample() ? '' : notes + script; return !!own || !!typed.trim(); };
+  const startOver = () => { useOwn(null); sound.src = OURS; notes = Samples.notes; script = Samples.transcript; step = 'review'; run(); draw(); Kit.say('Back to the sample meeting.'); };
+  document.getElementById('reset').addEventListener('click', () => {
+    if (!mine()) return startOver();
+    hush(); ask({ title: 'Erase your meeting?', text: 'This removes your notes, transcript, recording and decisions from this tab. Polish hasn’t saved a copy.', keep: 'Keep my meeting', replace: 'Erase it' }, startOver);
+  });
   run(); draw();
 
   let kept = null;
