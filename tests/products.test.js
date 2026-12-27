@@ -122,3 +122,14 @@ test('short on cash: part of the deposit later, weeks to save, and homes that fi
   assert.deepEqual(M.within('4000', by('loft'), H, H).map(h => h.id), ['duplex', 'courtyard']); assert.ok(!M.within('99999', by('loft'), H, H).some(h => h.id === 'cottage' || h.id === 'loft'), 'never the suspicious listing or the same home');
   assert.deepEqual(M.within('6000', by('bluedoor'), H, H).map(h => h.id), ['porch', 'duplex', 'loft'], 'homes with enough bedrooms first, then the closest rent'); assert.deepEqual(M.within('100', by('loft'), H, H), []);
 });
+
+test('pay it off later: interest, what is left of the reward, and the cheapest card', () => {
+  const day = new Date(2026, 11, 27), on = (id, m) => B.pick(S.cards, 'travel', 312, day, m).find(p => p.card.id === id), net = (id, m) => B.cents(B.cents(on(id, m).reward) - on(id, m).interest), top = m => B.pick(S.cards, 'travel', 312, day, m)[0].card.id;
+  assert.deepEqual([0, 3, 12].map(m => net('harbor', m)), [4.68, -5.32, -27.83]);
+  assert.deepEqual([top(0), top(3), top(12)], ['harbor', 'nightjar', 'harbor']); assert.equal(net('nightjar', 3), -1.81);
+  assert.ok(on('nightjar', 0).interest > 0, 'a card with a balance is never interest free');
+  for (const s of S.shops) assert.deepEqual(B.pick(S.cards, s.kind, s.amount, day, 0), B.pick(S.cards, s.kind, s.amount, day));
+  assert.equal(B.interestOver(0, 20, 3), 0); assert.equal(B.interestOver(100, 0, 12), 0); assert.equal(B.interestOver(0.01, 25, 12), 0);
+  const full = B.pick([{ id: 'x', apr: 1, limit: 100, balance: 90, dueDay: 5, rates: { all: 5 } }, { id: 'y', apr: 30, limit: 9000, balance: 0, dueDay: 5, rates: { all: 0 } }], 'other', 50, day, 3);
+  assert.deepEqual(full.map(p => p.card.id), ['y', 'x'], 'a card without room is never first');
+});

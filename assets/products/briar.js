@@ -50,19 +50,27 @@
 
   /* Pay: pick a made-up shop, see which card fits, and tap to pay. */
   const pays = p => p.rate ? `${p.rate}% back, about ${money(p.reward, true)}` : 'No rewards';
-  const why = (p, kind) => !p.fits ? 'Not enough credit left for this.' : p.carries ? `${pays(p)}. But you carry a balance here, so interest could run about ${money(p.interest, true)} a month.` : `${pays(p)} on ${kinds[kind]}. Payment is due ${when(p.days)}.`;
+  const why = (p, kind) => !p.fits ? 'Not enough credit left for this.' : shop.months ? `${pays(p)}. Interest would be about ${money(p.interest, true)}.` : p.carries ? `${pays(p)}. But you carry a balance here, so interest could run about ${money(p.interest, true)} a month.` : `${pays(p)} on ${kinds[kind]}. Payment is due ${when(p.days)}.`;
   const amountOf = () => Math.max(0, Math.round((Number(shop.amount) || 0) * 100) / 100);
-  const ranked = () => L.pick(state.cards, shop.kind, amountOf(), today());
+  const ranked = () => L.pick(state.cards, shop.kind, amountOf(), today(), shop.months);
+  /* What the purchase really costs on the chosen card: the reward, less the interest. */
+  const real = p => {
+    if (!p.fits || !amountOf()) return '';
+    const net = L.cents(L.cents(p.reward) - L.cents(p.interest)), about = p.interest ? 'about ' : '', on = 'With ' + esc(p.card.name) + ', ';
+    return `<p class="real">${net > 0 ? `${on}you’d come out ${about}${money(net, true)} ahead.` : net < 0 ? `${on}it would cost you about ${money(-net, true)} extra.` : on + 'it costs nothing extra.'}</p>${shop.months && p.interest ? `<p class="sub">An estimate, with equal payments.${p.carries ? '' : ' Other purchases on this card could cost interest too.'}</p>` : ''}`;
+  };
+  const terms = [[0, 'Next bill'], [3, '3 months'], [12, '12 months']];
+  const spread = () => `<fieldset class="spread"><legend>When would you pay it off?</legend><div>${terms.map(([n, words]) => `<label><input type="radio" name="months" value="${n}" data-key="m${n}" ${n === (shop.months || 0) ? 'checked' : ''}><span>${words}</span></label>`).join('')}</div></fieldset>`;
   const options = () => {
-    const all = ranked(), best = all[0], on = all.find(p => p.card.id === choice) || best, good = best.fits && !best.carries;
-    return `<h3 style="margin:18px 0 8px">${!best.fits ? 'No card has room for this' : good ? 'Use ' + esc(best.card.name) : 'Every card with room carries a balance'}</h3><div class="ranks">${all.map(p => `<label class="rank${p.fits ? '' : ' off'}"><input type="radio" name="use" value="${esc(p.card.id)}" data-key="use-${esc(p.card.id)}" ${p === on ? 'checked' : ''} ${p.fits ? '' : 'disabled'}><span class="mini f${p.card.color % 6}" ${p.card.art ? `style="--art:url(/assets/products/cards/${p.card.art}.webp)"` : ''}></span><span><b>${esc(p.card.name)}</b>${p === best && good ? ' <span class="pill found">Best fit</span>' : ''}<span class="sub">${why(p, shop.kind)}</span></span></label>`).join('')}</div>
+    const all = ranked(), best = all[0], on = all.find(p => p.card.id === choice) || best, good = best.fits && (shop.months ? amountOf() > 0 : !best.carries);
+    return `${real(on)}<h3 style="margin:18px 0 8px">${!best.fits ? 'No card has room for this' : good && shop.months ? esc(best.card.name) + ' costs least' : good ? 'Use ' + esc(best.card.name) : 'Every card with room carries a balance'}</h3><div class="ranks">${all.map(p => `<label class="rank${p.fits ? '' : ' off'}"><input type="radio" name="use" value="${esc(p.card.id)}" data-key="use-${esc(p.card.id)}" ${p === on ? 'checked' : ''} ${p.fits ? '' : 'disabled'}><span class="mini f${p.card.color % 6}" ${p.card.art ? `style="--art:url(/assets/products/cards/${p.card.art}.webp)"` : ''}></span><span><b>${esc(p.card.name)}</b>${p === best && good ? ' <span class="pill found">' + (shop.months ? 'Costs least' : 'Best fit') + '</span>' : ''}<span class="sub">${why(p, shop.kind)}</span></span></label>`).join('')}</div>
       <button class="btn paynow" data-act="tap" data-key="tap" ${on.fits && amountOf() ? '' : 'disabled'}>Pay ${money(amountOf(), true)} with ${esc(on.card.name)}</button><p class="sub" style="margin-top:8px;text-align:center">Pretend purchase. No money moves.</p>`;
   };
   const pay = () => {
     if (receipt) return `<div class="paid-ok"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 21-23"/></svg><h2>Paid with ${esc(receipt.card)}</h2><p class="big num">${money(receipt.amount, true)}</p><p>${esc(receipt.shop)}</p><p class="sub">${receipt.reward >= 0.005 ? `You earned ${money(receipt.reward, true)} back. ` : ''}The wallet and due dates are updated.</p><button class="btn" data-act="see" data-key="see">See the card</button><button class="btn quiet" data-act="again" data-key="again">Buy something else</button></div>`;
     if (shop) return `<button class="link" data-act="shops" data-key="shops">← Shops</button><div class="till">${icon(shop.kind)}<div>${shop.own ? `<h2>Somewhere else</h2>` : `<h2>${esc(shop.name)}</h2>`}<span class="sub">${kinds[shop.kind][0].toUpperCase() + kinds[shop.kind].slice(1)}</span></div></div>
       ${shop.own ? `<div class="fields" style="margin-top:12px"><label class="wide">Store<input data-shop="name" maxlength="30" value="${esc(shop.name)}" data-key="s-name"></label><label class="wide">What you’re buying<select data-shop="kind" data-key="s-kind">${Object.keys(kinds).map(k => `<option value="${k}" ${k === shop.kind ? 'selected' : ''}>${kinds[k]}</option>`).join('')}</select></label></div>` : ''}
-      <label class="amount">Amount ($)<input data-shop="amount" type="number" min="0.01" max="99999" step="0.01" inputmode="decimal" value="${shop.amount}" data-key="s-amount"></label><div id="options" aria-live="polite">${options()}</div>`;
+      <label class="amount">Amount ($)<input data-shop="amount" type="number" min="0.01" max="99999" step="0.01" inputmode="decimal" value="${shop.amount}" data-key="s-amount"></label>${spread()}<div id="options" aria-live="polite">${options()}</div>`;
     return `<h2>Where are you paying?</h2><p class="sub" style="margin:4px 0 14px">Made-up shops. Briar shows which of your cards fits best.</p><div class="shops">${Samples.shops.map(s => `<button data-act="shop" data-id="${s.id}" data-key="shop-${s.id}">${icon(s.kind)}<b>${esc(s.name)}</b><span class="sub num">${money(s.amount, true)}</span></button>`).join('')}</div><button class="add" data-act="shop" data-id="own" data-key="shop-own">Somewhere else</button>`;
   };
   /* Cards due close together share one marker so names never overlap. */
@@ -149,6 +157,8 @@
   });
   view.addEventListener('input', e => {
     const k = e.target.dataset.shop; if (k) { shop[k] = e.target.value; choice = null; document.getElementById('options').innerHTML = options(); }
+    /* The card stays put, so the visitor sees what waiting does to it. */
+    if (e.target.name === 'months') { choice = (ranked().find(p => p.card.id === choice) || ranked()[0]).card.id; shop.months = +e.target.value; document.getElementById('options').innerHTML = options(); }
     if (e.target.name === 'use') { choice = e.target.value; const key = e.target.dataset.key; document.getElementById('options').innerHTML = options(); view.querySelector('[data-key="' + CSS.escape(key) + '"]').focus({ preventScroll: true }); }
     if (e.target.id !== 'extra') return;
     state.extra = +e.target.value; document.getElementById('extraNow').textContent = money(state.extra); document.getElementById('planResult').innerHTML = result(); keep();
