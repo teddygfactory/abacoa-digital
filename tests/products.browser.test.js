@@ -205,4 +205,31 @@ test('Briar and Bramble in a browser', { skip: chromium ? false : 'Playwright is
   await t.test('short on cash: works from the keyboard', async () => {
     const p = await visit('bramble', { ...mine, cash: '4000' }); await home(p, 'loft'); await p.focus('#cash'); await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); assert.deepEqual(await rows(p), ['split*', 'save', 'homes']); await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.dataset.act), 'copySplit');
   });
+
+  const flight = async (p, m) => { await p.click('#tab-pay'); await p.click('[data-act=shop][data-id=' + await p.getAttribute('.shops button:has-text("Skiff Airways")', 'data-id') + ']'); if (m) await p.check(`[name=months][value="${m}"]`); }, says = p => p.innerText('.real');
+  await t.test('pay it off later: the flight gives each answer, and the cheapest card is marked', async () => {
+    const p = await visit('briar'); await flight(p); assert.equal(await says(p), 'With Harbor, you’d come out $4.68 ahead.'); assert.match(await p.innerText('.rank >> nth=0'), /Harbor\s+Best fit/);
+    await p.check('[name=months][value="3"]'); assert.equal(await says(p), 'With Harbor, it would cost you about $5.32 extra.'); assert.match(await p.innerText('.rank >> nth=0'), /Nightjar\s+Costs least/);
+    await p.check('[name=use][value=nightjar]'); assert.equal(await says(p), 'With Nightjar, it would cost you about $1.81 extra.');
+    await p.check('[name=use][value=harbor]'); await p.check('[name=months][value="12"]'); assert.equal(await says(p), 'With Harbor, it would cost you about $27.83 extra.'); assert.match(await p.innerText('.rank >> nth=0'), /Harbor\s+Costs least/);
+    await p.check('[name=months][value="0"]'); await p.check('[name=use][value=nightjar]'); assert.equal(await says(p), 'With Nightjar, you’d come out about $5.33 ahead.'); assert.deepEqual(p.errors, []);
+  });
+  await t.test('pay it off later: odd amounts, a tab change, and a new shop starts on the next bill', async () => {
+    const p = await visit('briar'); await flight(p, 3); const amount = '[data-shop=amount]';
+    for (const n of ['', '0', '-5']) { await p.fill(amount, n); assert.equal(await p.locator('.real').count(), 0); assert.ok(await p.isDisabled('[data-act=tap]')); }
+    await p.fill(amount, '99999'); assert.equal(await p.locator('.real').count(), 0); assert.match(await p.innerText('#options h3'), /No card has room/);
+    await p.fill(amount, '0.01'); assert.match(await says(p), /nothing extra/); await p.fill(amount, '2500'); assert.doesNotMatch(await p.innerText('.rank >> nth=0'), /Harbor/);
+    await p.fill(amount, '312'); assert.match(await says(p), /Nightjar.*\$1\.81 extra/); await p.click('#tab-dates'); await p.click('#tab-pay'); assert.ok(await p.isChecked('[name=months][value="3"]')); assert.match(await says(p), /\$1\.81 extra/);
+    await p.click('[data-act=shops]'); await p.click('[data-id=market]'); assert.ok(await p.isChecked('[name=months][value="0"]')); assert.deepEqual(p.errors, []);
+  });
+  await t.test('pay it off later: paying records only the purchase and its reward, and undo restores both', async () => {
+    const p = await visit('briar', wallet); await shopFor(p, '33.33'); await p.check('[name=months][value="12"]'); await p.check('[name=use][value=a]'); await p.click('[data-act=tap]');
+    const a = (await stored(p, 'briar')).cards[0]; assert.deepEqual([a.balance, a.earned], [133.43, 1.9]);
+    await undo(p); assert.deepEqual(await stored(p, 'briar'), wallet); assert.ok(await p.isChecked('[name=months][value="12"]')); assert.deepEqual(p.errors, []);
+  });
+  await t.test('pay it off later: works from the keyboard, keeps focus, and is announced', async () => {
+    const p = await visit('briar'); await flight(p); await p.focus('[name=months][value="0"]'); await p.keyboard.press('ArrowRight');
+    assert.equal(await p.evaluate(() => document.activeElement.value), '3'); assert.match(await says(p), /\$5\.32 extra/); await p.keyboard.press('ArrowRight'); assert.match(await says(p), /\$27\.83 extra/);
+    assert.ok(await p.evaluate(() => document.querySelector('.real').closest('[aria-live=polite]'))); assert.equal(await p.innerText('.spread legend'), 'When would you pay it off?');
+  });
 });

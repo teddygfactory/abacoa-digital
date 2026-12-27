@@ -54,11 +54,18 @@
    * enough credit left come last.
    */
   const KINDS = { groceries: 'groceries', dining: 'dining', gas: 'gas', travel: 'travel', home: 'home and hardware', other: 'other shopping' };
-  const pick = (cards, kind, amount, today) => cards.map(c => {
+  /* Interest on one purchase paid in equal monthly parts, counted from the day it is made. */
+  const interestOver = (amount, apr, months) => {
+    let left = Math.round(amount * 100), sum = 0; const part = left / months;
+    for (let m = 0; m < months; m++) { sum += Math.round(left * apr / 1200); left -= part; }
+    return sum / 100;
+  };
+  /* months: 0 pays with the next bill. Spread over months, every card costs interest, so the cheapest comes first. */
+  const pick = (cards, kind, amount, today, months = 0) => cards.map(c => {
     const rates = c.rates || { all: 0 }, rate = rates[kind] || rates.all || 0, reward = amount * rate / 100;
-    const carries = !c.full && c.balance > 0, interest = carries ? amount * c.apr / 1200 : 0, fits = c.balance + amount <= c.limit;
+    const carries = !c.full && c.balance > 0, interest = months ? interestOver(amount, c.apr, months) : carries ? amount * c.apr / 1200 : 0, fits = c.balance + amount <= c.limit;
     return { card: c, rate, reward, interest, carries, fits, value: reward - interest, days: Kit.daysBetween(today, nextDue(c.dueDay, today)) };
-  }).sort((a, b) => b.fits - a.fits || a.carries - b.carries || b.value - a.value || b.days - a.days);
+  }).sort((a, b) => b.fits - a.fits || (months ? 0 : a.carries - b.carries) || b.value - a.value || b.days - a.days);
   /* The bonus rates on a card, highest first, and back again. What the form shows is exactly what is saved. */
   const bonuses = rates => Object.entries(rates || {}).filter(([k, n]) => k !== 'all' && n > 0).sort((a, b) => b[1] - a[1]);
   const ratesFrom = (all, rows) => {
@@ -68,5 +75,5 @@
   };
   const cents = n => Math.round(n * 100) / 100;
   const plan = (cards, extra, order) => ({ plan: payoff(cards, extra, order, true), minimum: payoff(cards, 0, order, false) });
-  return { bonuses, ratesFrom, KINDS, pick, cents, nextDue, dueIn, rule, upcoming, totals, payoff, plan };
+  return { interestOver, bonuses, ratesFrom, KINDS, pick, cents, nextDue, dueIn, rule, upcoming, totals, payoff, plan };
 });
