@@ -66,14 +66,15 @@
       </span>
       <span class="logo-text">Abacoa <span>Digital</span></span>
     </a>
-    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li></ul>
+    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li><li class="nav-more"><a href="/start?offer=help">Get help choosing</a></li><li class="nav-more"><a href="tel:+15615897339">AI demo line (561) 589-7339</a></li></ul>
     <div class="nav-actions">
 <button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-controls="mainNavLinks" aria-expanded="false">Menu</button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
         <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
         <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
       </button>
-<a href="tel:+15615897339" class="btn btn-primary nav-cta"><span class="cta-long">AI demo line (561) 589-7339</span><span class="cta-short">Call AI line</span></a>
+<a href="tel:+15615897339" class="nav-demo"><span class="cta-long">AI demo line (561) 589-7339</span><span class="cta-short">Call AI line</span></a>
+<a href="/#pricing" class="btn btn-primary nav-cta">Sign up</a>
     </div>
   </div>
 </nav>
@@ -89,19 +90,21 @@
         <ul class="ps-features" id="psFeatures"></ul>
         <p class="ps-scope" id="psScope"></p>
       </section>
-      <p class="contact-reply">Not sure which one fits? <a href="/contact">Tell us what you need</a> and we’ll point you to it.</p>
+      <section class="help-row" aria-labelledby="helpTitle"><h2 id="helpTitle">Not sure what you need?</h2><p>That’s fine. Pick whichever is easiest and we’ll help you work it out.</p>
+        <div class="help-ways"><a href="tel:+15615897339"><b>Call us</b><span>(561) 589-7339. Our AI receptionist answers and takes a message.</span></a><a href="mailto:hello@abacoadigital.com?subject=Not%20sure%20where%20to%20start"><b>Email us</b><span>hello@abacoadigital.com</span></a><a href="/start?offer=help" data-help><b>Have us reach out</b><span>Just your name and email.</span></a></div>
+        <p class="help-note">Calls are turned into text, and our phone provider may keep audio.</p></section>
     </header>
     <div class="form-card">
       <form id="contactForm" novalidate>
-        <h2 class="contact-form-title">Tell us about your business.</h2>
-        <p class="contact-form-note">A few details so we can put your plan in writing.</p>
+        <h2 class="contact-form-title" id="oTitle">Tell us about your business.</h2>
+        <p class="contact-form-note" id="oNote">A few details so we can put your plan in writing.</p>
         <div class="field-row">
           <div class="field">
             <label for="name">Your name <span class="required-mark" aria-hidden="true">*</span></label>
             <input id="name" name="name" type="text" placeholder="Your name" autocomplete="name" maxlength="200" required aria-describedby="nameError">
             <p class="field-error" id="nameError">Please enter your name.</p>
           </div>
-          <div class="field">
+          <div class="field" data-long>
             <label for="business">Business name <span class="required-mark" aria-hidden="true">*</span></label>
             <input id="business" name="business" type="text" placeholder="Your business" autocomplete="organization" maxlength="200" required aria-describedby="businessError">
             <p class="field-error" id="businessError">Please enter your business name.</p>
@@ -119,15 +122,15 @@
             <p class="field-error" id="phoneError">Please enter a phone number with area code.</p>
           </div>
         </div>
-          <div class="field">
+          <div class="field" data-long>
             <label for="bizType">What you do <span class="optional">Optional</span></label>
             <input id="bizType" name="bizType" type="text" placeholder="e.g. roofing, plumbing, AC" maxlength="200">
           </div>
-          <div class="field">
+          <div class="field" data-long>
             <label for="site">Website or Google listing <span class="optional">Optional</span></label>
             <input id="site" name="site" type="text" placeholder="yourcompany.com" inputmode="url" maxlength="400">
           </div>
-        <div class="field-row">
+        <div class="field-row" data-long>
           <div class="field"><label for="day">Best day to reach you <span class="optional">Optional</span></label><select id="day"><option value="">Any weekday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select></div>
           <div class="field"><label for="time">Best time <span class="optional">Optional</span></label><select id="time"><option value="">Any time</option><option>Morning</option><option>Midday</option><option>Afternoon</option><option>Early evening</option></select></div>
         </div>
@@ -247,25 +250,36 @@
     custom: { name: 'Custom tools', amt: 'Quoted', per: '', setup: '', kind: 'call', phone: true,
       features: ['Calendars, reports and workspaces', 'Connections between the tools you use'],
       scope: 'Tell us what takes up your day. You get a written plan and price before you decide.' },
+    // For anyone who can't tell which one fits. The form drops to a name and an email.
+    help: { name: 'Not sure yet', amt: '', per: '', setup: '', kind: 'help',
+      features: [],
+      scope: 'We write back with one place to start, what it costs and a link to sign up. You decide what happens next.' },
   };
   const $ = function (id) { return document.getElementById(id); };
   const picker = $('offer');
   Object.keys(OFFERS).forEach(function (k) { picker.add(new Option(OFFERS[k].name, k)); });
   let offerKey = 'receptionist';
   function hasPay(o) { return o.kind === 'buy' && /^https:\/\/buy\.stripe\.com\/(?!test_)/.test(o.pay); }
-  function submitLabel() { const o = OFFERS[offerKey]; return o.kind === 'call' ? 'Ask for a call' : hasPay(o) ? 'Continue to payment' : 'Sign up'; }
+  function submitLabel() { const o = OFFERS[offerKey]; return o.kind === 'help' ? 'Get help choosing' : o.kind === 'call' ? 'Ask for a call' : hasPay(o) ? 'Continue to payment' : 'Sign up'; }
   function setOffer(key) {
     offerKey = Object.prototype.hasOwnProperty.call(OFFERS, key) ? key : 'receptionist';
-    const o = OFFERS[offerKey], call = o.kind === 'call', pay = hasPay(o);
+    const o = OFFERS[offerKey], call = o.kind === 'call', help = o.kind === 'help', pay = hasPay(o);
     picker.value = offerKey;
     $('psName').textContent = o.name; $('psAmt').textContent = o.amt; $('psPer').textContent = o.per; $('psSetup').textContent = o.setup;
     $('psFeatures').replaceChildren.apply($('psFeatures'), o.features.map(function (f) { const li = document.createElement('li'); li.textContent = f; return li; }));
     $('psScope').textContent = o.scope;
-    $('oEyebrow').textContent = call ? 'Ask for a call' : 'Sign up';
-    $('oIntro').textContent = call ? 'Tell us a little about it and when to reach you. We’ll call to talk it through, then send a price in writing. Nothing is charged for asking.'
+    $('oEyebrow').textContent = help ? 'Get help choosing' : call ? 'Ask for a call' : 'Sign up';
+    $('oIntro').textContent = help ? 'Leave your name and email, and we’ll write back with a good place to start. Nothing is charged for asking.'
+      : call ? 'Tell us a little about it and when to reach you. We’ll call to talk it through, then send a price in writing. Nothing is charged for asking.'
       : pay ? 'Check the details, tell us where to reach you, then pay securely through Stripe.'
       : 'Check the details, tell us where to reach you, and we’ll send the scope and price in writing. Nothing is charged today.';
-    $('oReassure').textContent = pay ? 'You pay on the next step, on Stripe’s secure page.' : 'Nothing is charged today. You see the scope and price in writing first.';
+    $('oTitle').textContent = help ? 'Where can we reach you?' : 'Tell us about your business.';
+    $('oNote').textContent = help ? 'Your name and email are enough.' : 'A few details so we can put your plan in writing.';
+    form.querySelectorAll('[data-long]').forEach(function (el) { el.hidden = help; });
+    $('business').required = !help;
+    $('planSummary').classList.toggle('is-help', help);
+    document.querySelector('[data-help]').hidden = help;
+    $('oReassure').textContent = help ? 'Nothing is charged for asking.' : pay ? 'You pay on the next step, on Stripe’s secure page.' : 'Nothing is charged today. You see the scope and price in writing first.';
     $('phoneMark').textContent = o.phone ? '*' : 'Optional';
     $('phoneMark').className = o.phone ? 'required-mark' : 'optional';
     $('phone').required = !!o.phone;
@@ -300,7 +314,7 @@
     let valid = true;
     const checks = [
       { id: 'name' },
-      { id: 'business' },
+      { id: 'business', test: function (v) { return !!v || OFFERS[offerKey].kind === 'help'; } },
       { id: 'email', test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } },
       { id: 'phone', test: function (v) { return v ? v.replace(/\D/g, '').length >= 10 : !OFFERS[offerKey].phone; } },
     ];
@@ -313,6 +327,14 @@
     });
     return valid;
   }
+
+  document.querySelector('[data-help]').addEventListener('click', function (event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setOffer('help');
+    history.replaceState(null, '', '?offer=help');
+    $('name').focus();
+  });
 
   setOffer(new URLSearchParams(location.search).get('offer'));
 
@@ -334,7 +356,8 @@
   btnSubmit.disabled = false;
 
   function collectData() {
-    const val = function (id) { return $(id).value.trim(); };
+    // Fields that are hidden for this choice are left out.
+    const val = function (id) { const el = $(id); return el.closest('[data-long][hidden]') ? '' : el.value.trim(); };
     return {
       name: val('name'), business: val('business'), email: val('email'), phone: val('phone'),
       bizType: val('bizType'), site: val('site'), details: val('details'),
@@ -343,18 +366,18 @@
     };
   }
 
-  function subjectLine(data) { return (data.offer.kind === 'call' ? 'Call request: ' : 'New sign-up: ') + data.offer.name; }
+  function subjectLine(data) { if (data.offer.kind === 'help') return 'Help request: not sure what to pick'; return (data.offer.kind === 'call' ? 'Call request: ' : 'New sign-up: ') + data.offer.name; }
 
   function buildEmailBody(data) {
     const o = data.offer;
     return [
       subjectLine(data),
-      'Price shown: ' + [o.amt, o.per, o.setup].filter(Boolean).join(' '),
-      'Payment: ' + (hasPay(o) ? 'sent to the Stripe page, check Stripe for the payment' : 'none taken, send the agreement first'),
+      'Price shown: ' + ([o.amt, o.per, o.setup].filter(Boolean).join(' ') || 'none'),
+      'Payment: ' + (o.kind === 'help' ? 'none taken, reply with one place to start and its sign-up link' : hasPay(o) ? 'sent to the Stripe page, check Stripe for the payment' : 'none taken, send the agreement first'),
       '',
       '— Contact —',
       'Name:     ' + data.name,
-      'Business: ' + data.business,
+      'Business: ' + (data.business || '—'),
       'Email:    ' + data.email,
       'Phone:    ' + (data.phone || '—'),
       'Type:     ' + (data.bizType || '—'),
@@ -395,7 +418,7 @@
               website: data.site,
               referral: '',
               plan: data.offer.name,
-              term: data.offer.kind === 'call' ? 'call request' : 'sign-up',
+              term: data.offer.kind === 'help' ? 'help request' : data.offer.kind === 'call' ? 'call request' : 'sign-up',
               businessType: data.bizType,
               notes: data.details,
             },
@@ -431,7 +454,8 @@
     const consent = document.querySelector('.consent');
     if (consent) consent.style.display = 'none';
     const o = OFFERS[offerKey], pay = hasPay(o);
-    $('oDone').textContent = o.kind === 'call' ? 'We have your request for a ' + o.name.toLowerCase() + ' call. We aim to reply within two business days to confirm a time. Nothing has been charged.'
+    $('oDone').textContent = o.kind === 'help' ? 'We have your message. We aim to write back within two business days with a good place to start and a link to sign up. Nothing has been charged.'
+      : o.kind === 'call' ? 'We have your request for a ' + o.name.toLowerCase() + ' call. We aim to reply within two business days to confirm a time. Nothing has been charged.'
       : pay ? 'We have your details. The last step is payment on Stripe’s secure page. Your receipt comes by email.'
       : 'We have your sign-up for ' + o.name + '. We aim to send your written agreement and a secure payment link within two business days. Nothing has been charged.';
     if (pay) { $('payLink').href = o.pay; $('payLink').textContent = o.payLabel; $('payLink').style.display = 'inline-flex'; }
