@@ -289,7 +289,7 @@
     for (let i = from; i <= steps.length; i++) {
       ui.at = i; ui.playing = i < steps.length && steps[i][0] !== 'ask'; paint('flows', step);
       if (!ui.playing) return;
-      await pause(2300);
+      await pause(3800);
       if (me !== flowRun) return;
     }
   }
@@ -415,7 +415,7 @@
         <div class="cb-more" hidden>${['customers', 'sheet', 'invoices', 'flows'].map(key => `<button type="button" data-look="${key}">${icon(tools[key][1])}${tools[key][0]}</button>`).join('')}</div>
         <div class="cb-main"><header class="cb-bar"><b data-title></b><span class="cb-from" data-from></span><span data-date></span><form class="cb-ask" data-form="ask" role="search"><label>${icon(glyphs.find)}<input name="text" maxlength="80" autocomplete="off" aria-label="Ask about your week" placeholder="Ask about your week"></label><div class="cb-answers" aria-live="polite" hidden></div></form><button type="button" class="cb-bell" data-bell aria-expanded="false" aria-label="Notifications">${icon(glyphs.bell)}<em></em></button><button type="button" class="cb-add" data-add aria-expanded="false">${icon(glyphs.plus)}New</button></header><div class="cb-alerts" hidden></div><div class="cb-menu" hidden>${[['book', 'calendar', 'Book a visit'], ['new', 'inbox', 'Write an email'], ['write:0', 'customers', 'Text a customer'], ['link', 'invoices', 'Send a payment link'], ['flow:own', 'flows', 'Build a workflow']].map(m => press(m[0], icon(tools[m[1]][1]) + m[2])).join('')}</div><div class="cb-screen">${keys.map(key => `<section id="cb-${key}" data-screen="${key}" role="tabpanel" aria-label="${tools[key][0]}, sample screen"></section>`).join('')}</div><p class="cb-toast" role="status"></p></div></div></div></div>
     </div>
-    <div class="cb-cue"><div aria-live="polite"><small data-who></small><p data-say></p></div><button type="button" class="cb-go" data-go></button><a class="cb-go" data-ask href="/start?offer=custom">Build mine</a><button type="button" class="cb-again" data-again>Play it again</button></div>
+    <div class="cb-cue"><div aria-live="polite"><small data-who></small><p data-say></p></div><button type="button" class="cb-go" data-go></button><span class="cb-ride" hidden><button type="button" data-hold></button><button type="button" class="cb-go" data-on>Next</button></span><a class="cb-go" data-ask href="/start?offer=custom">Build mine</a><button type="button" class="cb-again" data-again>Play it again</button></div>
     <p class="cb-jump">Skip to: ${chapters.map((_, i) => `<button type="button" data-chapter="${i}"></button>`).join('')}<button type="button" data-act="watch">Watch a workflow</button></p><dialog class="cb-view" aria-label="Sample picture"></dialog>`;
 
   const go = $('[data-go]'), nodes = $$('[data-node]');
@@ -423,11 +423,12 @@
   function phone(sent, typing, paying) {
     const b = co(), [, done, bill, settled] = stamp(b);
     const lines = [[1, 'me', b.ask], [2, 'them', b.r1], [3, 'me', b.ask2], [4, 'them', b.r2], [6, 'them', `${b.bill}<b>Invoice 1048<em>${money(b.price)}</em></b>${sent >= 7 ? '<strong>Paid</strong>' : `<button type="button" data-send>Pay ${money(b.price)}</button>`}`], [7, 'them', `Payment received. Thank you, ${b.first}!`]].filter(l => l[0] <= sent);
-    const next = sent === 0 ? b.ask : sent === 2 && !typing ? b.ask2 : '', latest = lines.at(-1);
+    // Only what just arrived moves, not the message before it.
+    const arrived = n => n === sent && !typing && !paying ? ' is-fresh' : '', next = sent === 0 ? b.ask : sent === 2 && !typing ? b.ask2 : '', latest = lines.at(-1);
     $$('[data-shop]').forEach(el => { el.innerHTML = b.shop; }); $$('[data-shop-letter]').forEach(el => { el.textContent = (setup.name || b.shop)[0].toUpperCase(); });
     const clockNow = ['8:42', '8:42', '8:44', '4:10', '4:12', done, bill, settled][sent]; $$('[data-clock]').forEach(el => { el.textContent = clockNow; }); $('[data-phone-label]').textContent = `${b.first}’s phone`;
     const box = $('.cb-chat');
-    box.innerHTML = `<small>Text Message<br>${sent < 5 ? 'Today' : days[b.visit[1][0]]}</small>` + lines.map(l => `${snap(b, l[0]).replace('cb-pic', `cb-pic is-${l[1]}${l[0] === sent ? ' is-fresh' : ''}`)}<p class="is-${l[1]}${l[0] === sent ? ' is-fresh' : ''}">${l[2]}</p>`).join('') + (latest?.[1] === 'me' && !typing ? '<small class="is-right">Delivered</small>' : '') + (typing ? '<p class="is-them is-typing"><i></i><i></i><i></i></p>' : '');
+    box.innerHTML = `<small>Text Message<br>${sent < 5 ? 'Today' : days[b.visit[1][0]]}</small>` + lines.map(l => `${snap(b, l[0]).replace('cb-pic', `cb-pic is-${l[1]}${arrived(l[0])}`)}<p class="is-${l[1]}${arrived(l[0])}">${l[2]}</p>`).join('') + (latest?.[1] === 'me' && !typing ? '<small class="is-right">Delivered</small>' : '') + (typing ? '<p class="is-them is-typing"><i></i><i></i><i></i></p>' : '');
     box.scrollTop = box.scrollHeight;
     $('.cb-pay').innerHTML = paying ? `<div><small>Pay ${b.shop}</small><b>${money(b.price)}.00</b><p><i>VISA</i>ending 4242</p><span class="${paying === 'done' ? 'is-done' : ''}">${paying === 'done' ? icon(glyphs.tick) + 'Paid' : 'Paying…'}</span><small>Secure checkout by ${app('pay')}</small></div>` : '';
     $('.cb-field').textContent = next || 'Text Message';
@@ -506,10 +507,18 @@
     [['add', '.cb-menu'], ['more', '.cb-more'], ['bell', '.cb-alerts']].forEach(([key, box]) => { const open = key === name && $(box).hidden; $(box).hidden = !open; $(`[data-${key}]`).setAttribute('aria-expanded', String(open)); if (open) $(box + ' button').focus({ preventScroll: true }); });
   }
 
+  // Captions change in one place, and fade in so the eye can keep up.
+  function say(name, text) {
+    const who_ = $('[data-who]'), line = $('[data-say]');
+    if (who_.textContent === name && line.textContent === text) return;
+    who_.textContent = name; line.textContent = text;
+    if (!still()) line.parentElement.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' });
+  }
+
   function cue() {
     const b = co(), end = step === last;
     const [name, text, label] = end ? ['That’s the whole visit', `${b.first} asked once. Nobody typed it in twice.`, ''] : cues[step](b);
-    $('[data-who]').textContent = name; $('[data-say]').textContent = text;
+    say(name, text); paintRide();
     go.textContent = label; go.hidden = end || busy; $('[data-ask]').hidden = $('[data-again]').hidden = !end || busy;
     root.classList.toggle('is-busy', busy); Object.assign(root.dataset, { biz, sheet: ui.sheet ? 'yes' : 'no', suite: setup.suite, chat: setup.chat, crm: setup.crm, pay: setup.pay, device: tiny.matches ? 'phone' : setup.device });
     $$('.cb-on [data-set]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.set === 'device:' + setup.device)));
@@ -530,43 +539,70 @@
   function follow(s) { Object.assign(ui, { mail: 'story', tab: 'all', acct: '', hide: new Set(), room: 0, peek: null, person: null, bill: 'story', linking: false, find: '', booking: false, cal: co().view, day: s ? slot(co(), s)[0] : co().view === 'day' ? co().visit[0][0] : 0, off: new Set() }); Object.assign(ui.open, { inbox: s > 0, team: s > 0, invoices: s > 0 }); if (!s) ui.mail = '0'; }
 
   function jump(to, clean) {
-    run++; busy = false; step = to;
+    run++; busy = false; waiting?.drop(); dim(); step = to;
     if (clean || !ui) { flowRun++; ui = fresh(); }
     follow(to); phone(to); keys.forEach(key => paint(key, to)); show(rest(to)); cue();
   }
   const pause = ms => new Promise(done => setTimeout(done, still() ? 0 : ms));
 
+  // The tour moves one thing at a time and leaves each caption up long enough to read. Pause holds it there, and Next goes on.
+  const calmed = () => calm.matches || document.documentElement.classList.contains('motion-paused');
+  const settleIn = 900, reading = text => Math.max(3400, 1800 + plain(text).length * 50);
+  let waiting = null, rush = false, stopped = false, began = 0;
+  // A wait the visitor can hold or skip. Only the time for reading holds, so Pause never leaves a screen half changed.
+  function wait(ms, read) {
+    if (rush || calmed()) return Promise.resolve();
+    return new Promise(done => {
+      let left = ms, since = 0, timer = 0;
+      const end = () => { clearTimeout(timer); waiting = null; done(); }, play = () => { since = performance.now(); timer = setTimeout(end, left); };
+      waiting = { end, play, read, hold() { clearTimeout(timer); left -= performance.now() - since; }, drop() { clearTimeout(timer); waiting = null; } };
+      if (!read || !stopped) play();
+    });
+  }
+  const dim = () => $$('.is-now[data-node],.is-now[data-more]').forEach(el => el.classList.remove('is-now'));
+  function holdTour(on) {
+    stopped = on; if (waiting?.read) waiting[on ? 'hold' : 'play']();
+    paintRide();
+  }
+  function skip() { rush = true; waiting?.end(); }
+  function paintRide() { $('.cb-ride').hidden = !busy || calmed(); $('[data-hold]').innerHTML = icon(stopped ? glyphs.play : '<path d="M9 6v12M15 6v12"/>') + (stopped ? 'Play' : 'Pause'); }
+
   async function next() {
     if (busy || step >= last) return;
     const me = ++run, b = co(), to = step + 1, held = root.contains(document.activeElement);
-    const live = () => me === run;
-    busy = true; flowRun++; follow(to); cue();
-    if (to === 7) { show(small.matches ? 'phone' : view); phone(6, false, 'now'); await pause(1300); if (!live()) return; phone(6, false, 'done'); await pause(900); if (!live()) return; phone(7); await pause(small.matches ? 900 : 300); }
-    else if (to === 1 || to === 3) { show(small.matches ? 'phone' : view); phone(to); await pause(small.matches ? 900 : 650); }
-    else if (to !== 5) { phone(step, true); setTimeout(() => { if (live()) phone(to); }, still() ? 0 : 900); }
+    const live = () => me === run, stops = tour[to].filter(stop => stop[1]).length;
+    busy = true; rush = stopped = false; began = performance.now(); flowRun++; follow(to); cue();
+    if (held && !calmed()) $('[data-on]').focus({ preventScroll: true });
+    // What the customer does comes first, on their phone, before any screen changes.
+    if (to === 7) { show(small.matches ? 'phone' : view); phone(6, false, 'now'); await wait(1900); if (!live()) return; phone(6, false, 'done'); await wait(1700); if (!live()) return; phone(7); await wait(2200, true); }
+    else if (to === 1 || to === 3) { show(small.matches ? 'phone' : view); phone(to); await wait(2200, true); }
     if (!live()) return;
+    let n = 0, answered = ![2, 4, 6].includes(to);
     for (const [key, text] of tour[to]) {
-      if (key === 'calendar') paint(key, to - 1);
-      show(key);
-      if (key === 'calendar') await pause(480);
-      if (!live()) return;
-      paint(key, to);
-      const tab = nodes.find(n => n.dataset.node === key), node = tab.offsetParent || !$('[data-more]').offsetParent ? tab : $('[data-more]'); node.classList.add('is-now');
-      if (text) { $('[data-who]').textContent = tools[key][0]; $('[data-say]').textContent = text(b); }
-      await pause(text ? key === 'calendar' ? 1700 : 1500 : 250);
+      rush = false;
+      const words = text && text(b), tab = nodes.find(x => x.dataset.node === key), node = tab.offsetParent || !$('[data-more]').offsetParent ? tab : $('[data-more]');
+      paint(key, key === 'calendar' ? to - 1 : to);
+      show(key); node.classList.add('is-now');
+      if (words) say(tools[key][0] + (stops > 1 ? `, ${++n} of ${stops}` : ''), words);
+      if (!answered) phone(step, true);
+      // A stop with nothing to say is where the visitor takes over, so the next caption goes up with it.
+      if (!words) break;
+      await wait(settleIn); if (!live()) return;
+      // The screen is still by now, so the change on it is the only thing that moves.
+      if (key === 'calendar') paint(key, to);
+      if (!answered) { answered = true; await wait(900); if (!live()) return; phone(to); }
+      await wait(reading(words), true); if (!live()) return;
       node.classList.remove('is-now');
-      if (!live()) return;
     }
-    if (to === 2 || to === 4) phone(to);
-    step = to; busy = false;
+    rush = false; step = to; busy = false; dim();
     keys.forEach(key => { if (key !== view) paint(key, to); });
-    if (small.matches && (to === 2 || to === 6)) { await pause(300); if (!live()) return; show('phone'); }
+    if (small.matches && (to === 2 || to === 6)) show('phone');
     cue();
     if (held) (step === last ? $('[data-ask]') : go).focus({ preventScroll: true });
   }
 
   let quiet;
-  function toast(text) { const el = $('.cb-toast'); el.textContent = plain(text); el.classList.add('is-on'); clearTimeout(quiet); quiet = setTimeout(() => el.classList.remove('is-on'), 2600); }
+  function toast(text) { const el = $('.cb-toast'); el.textContent = plain(text); el.classList.add('is-on'); clearTimeout(quiet); quiet = setTimeout(() => el.classList.remove('is-on'), 4200); }
 
   // Everything a visitor can press inside the screens.
   async function act(name) {
@@ -577,7 +613,7 @@
     if (what === 'mute') { ui.mute[ui.mute.has(id) ? 'delete' : 'add'](id); paintAlerts(); cue(); $(`[data-act="${name}"]`).focus({ preventScroll: true }); return; }
     if (what === 'missed') return missed();
     if (what === 'trail') { ui.sheet.wide = !ui.sheet.wide; return paint('sheet', step); }
-    if (what === 'cell') { const el = $(`[data-cell="${name.slice(5)}"]`); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); el.focus({ preventScroll: true }); return; }
+    if (what === 'cell') { const el = $(`[data-cell="${name.slice(5)}"]`); bring(behavior => el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior })); el.focus({ preventScroll: true }); return; }
     if (what === 'mail') { if (id !== 'story') ui.read.add(id); if (ui.gone.has(id) !== (ui.tab === 'gone')) ui.tab = ui.gone.has(id) ? 'gone' : 'all'; to('inbox', { mail: id }); }
     else if (what === 'new') to('inbox', { mail: 'new' });
     else if (what === 'acct') { to('inbox', { acct: id, tab: 'all', find: '', mail: '' }); if (tiny.matches || setup.device === 'phone') { ui.open.inbox = false; paint('inbox', step); } }
@@ -600,7 +636,7 @@
     else if (what === 'event') { const e = id === 'story' ? visit(b, step) : b.events[id]; to('calendar', { peek: id === 'story' ? id : +id, day: e[0], off: new Set(), hide: new Set() }); $('.cb-peek button')?.focus({ preventScroll: true }); return cue(); }
     else if (what === 'unpeek') { const from = ui.peek; ui.peek = null; paint('calendar', step); $(`#cb-calendar [data-act="event:${from}"]`)?.focus({ preventScroll: true }); return; }
     else if (what === 'late' || what === 'free') { const e = b.events[id], spot = what === 'late' && fits(+id, e[0], e[1] + .5, e[3]) ? [e[0], e[1] + .5, e[3]] : opening(+id); if (spot) move(+id, spot); else toast('This week is full'); }
-    else if (what === 'tell') { const world = ui; for (const n of [1, 2, 3]) { world.told[id] = n; if (world !== ui) return; if (n === 3 && ui.sheet) { const e = b.events[id], person = who(b, e[5])[0]; tellTeam(+id); record('You', `let ${person} and ${b.crew[e[3]][0]} know the new time`, 'event:' + id, ['team', `${b.crew[e[3]][0]} has the new time`]); keys.forEach(key => key !== 'calendar' && paint(key, step)); cue(); } paint('calendar', step); await pause(700); } return; }
+    else if (what === 'tell') { const world = ui; for (const n of [1, 2, 3]) { world.told[id] = n; if (world !== ui) return; if (n === 3 && ui.sheet) { const e = b.events[id], person = who(b, e[5])[0]; tellTeam(+id); record('You', `let ${person} and ${b.crew[e[3]][0]} know the new time`, 'event:' + id, ['team', `${b.crew[e[3]][0]} has the new time`]); keys.forEach(key => key !== 'calendar' && paint(key, step)); cue(); } paint('calendar', step); await pause(1100); } return; }
     else if (what === 'room') to('team', { room: +id });
     else if (what === 'like') { const n = name.slice(5); ui.liked[ui.liked.has(n) ? 'delete' : 'add'](n); paint('team', step); }
     else if (what === 'at') { to('team', {}); const box = $('#cb-team textarea'); box.value = `@${b.crew[id][0]} `; box.focus({ preventScroll: true }); return; }
@@ -644,14 +680,22 @@
     const b = co(), e = b.events[id], [d, m] = beat(b, step), n = ui.sheet.log.filter(x => x.step === step).length + 1;
     (ui.talk[0] ||= []).push([0, 'Schedule', clockAt([d, m + n]).slice(4), `${b.crew[e[3]][0]} has this one.<span class="cb-job"><b>${e[4]}</b><span>${who(b, e[5]).filter((_, i) => i % 3 === 0).join(', ')}</span><span>${days[e[0]]}, ${time(e[1])} to ${time(e[1] + e[2])}</span></span>`]);
   }
+  // Bring a row into view. A short way glides. A long way would rush every row past, so the sheet fades in at the right place instead.
+  function bring(move) {
+    const boxes = ['.cb-ledger', '.cb-cells'].map(q => $(q)), was = boxes.map(box => box.scrollTop);
+    move('auto');
+    if (still()) return;
+    if (boxes.some((box, i) => Math.abs(box.scrollTop - was[i]) > box.clientHeight)) { boxes[0].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' }); return; }
+    boxes.forEach((box, i) => { box.scrollTop = was[i]; }); move('smooth');
+  }
   // On a phone the rows scroll the next step out of sight, so bring it back after a booking.
-  function seeNext() { const box = $('.cb-ledger'); if (box.scrollTop < 40) return; box.scrollTop = 0; $('.cb-hint button')?.focus({ preventScroll: true }); }
+  function seeNext() { const box = $('.cb-ledger'); if (box.scrollTop < 40) return; bring(behavior => box.scrollTo({ top: 0, behavior })); $('.cb-hint button')?.focus({ preventScroll: true }); }
   function settle(id, text) { ui.sheet.hot = id; keys.forEach(key => paint(key, step)); ui.sheet.hot = null; cue(); if (text) toast(text); }
   function missed() {
     const { row, added } = sheets.addCall(ui.sheet.rows, businesses[biz].sheet.call), n = ui.sheet.rows.indexOf(row) + 2;
     if (added) { record(esc(row.name), `called from ${row.number} and nobody could pick up`, 'go:sheet', ['text', `Missed call from ${esc(row.name)}`]); row.at = clockAt(ui.sheet.log.at(-1).at); }
-    settle(row.id, added ? `The missed call is in row ${n}` : `That call is already in row ${n}`);
-    const el = $(`[data-cell="${row.id}:status"]`); el?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); el?.focus({ preventScroll: true });
+    settle(row.id, added ? '' : `That call is already in row ${n}`);
+    const el = $(`[data-cell="${row.id}:status"]`); if (el) bring(behavior => el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior })); el?.focus({ preventScroll: true });
   }
   // Why a person can't take a time, in words.
   function inTheWay(b, id, spot, long) {
@@ -728,6 +772,9 @@
     if (hit.closest('.cb-menu')) fold();
     if (hit.dataset.act) act(hit.dataset.act);
     else if ('go' in hit.dataset || 'send' in hit.dataset) next();
+    else if ('hold' in hit.dataset) holdTour(!stopped);
+    // The start button was just here, so a double click must not skip the first step.
+    else if ('on' in hit.dataset) { if (performance.now() - began > 600) skip(); }
     else if ('again' in hit.dataset) { jump(0, true); go.focus({ preventScroll: true }); }
     else if (hit.dataset.chapter) jump(chapters[hit.dataset.chapter][1]);
     else if (hit.dataset.set) choose(...hit.dataset.set.split(':'));
