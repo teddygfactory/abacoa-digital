@@ -70,4 +70,99 @@ test('Briar and Bramble in a browser', { skip: chromium ? false : 'Playwright is
     const p = await visit('briar'); await edit(p, 'harbor'); for (const i of [0, 1]) { await p.selectOption(`#cardDialog [name=kind] >> nth=${i}`, 'gas'); await p.fill(`#cardDialog [name=bonus] >> nth=${i}`, String(i + 2)); }
     await save(p); assert.ok(await p.isVisible('#cardDialog')); assert.equal(await stored(p, 'briar'), null);
   });
+
+  /* Safe drafts and undo: nothing a visitor typed or removed is lost without a way back. */
+  const undo = p => p.click('.undo.on [data-undo=run]'), lease = 'Rent is $1,234 per month, due on the 1st.';
+  await t.test('Bramble keeps each edited message through ticks, tabs and other tasks', async () => {
+    const p = await visit('bramble'); await p.click('#tab-plan'); await p.click('[data-key=a-power]'); await p.fill('#message', 'My power question');
+    await p.click('.task:has([data-id=mail]) .tickbox'); await p.click('[data-key=a-keys]'); assert.notEqual(await p.inputValue('#message'), 'My power question'); await p.fill('#message', 'My key question');
+    await p.click('#tab-pay'); await p.click('#tab-plan'); assert.equal(await p.inputValue('#message'), 'My key question');
+    await p.click('[data-key=a-power]'); assert.equal(await p.inputValue('#message'), 'My power question');
+    await p.fill('[data-plan=rent]', '1700'); await p.keyboard.press('Tab'); assert.equal(await p.inputValue('#message'), 'My power question');
+    await p.fill('#message', ''); await p.click('[data-key=a-power]'); assert.match(await p.inputValue('#message'), /^Hi, I’m moving in/, 'an emptied message goes back to the suggested one'); assert.deepEqual(p.errors, []);
+  });
+  await t.test('edited messages are not erased by a new home or Start over without asking', async () => {
+    const p = await visit('bramble'); await p.click('#tab-plan'); await p.fill('#message', 'Mine'); await pick(p, 'duplex');
+    assert.match(await p.innerText('#replace'), /the message you edited/); await p.click('#replace [value=keep]'); await p.click('#reset'); await p.click('#tab-plan'); assert.equal(await p.inputValue('#message'), 'Mine');
+    await p.click('#tab-find'); await p.click('[data-act=got]'); await p.click('#replace [value=replace]'); await p.waitForSelector('#tasks'); assert.match(await p.inputValue('#message'), /Sunny half of a duplex/);
+  });
+  await t.test('Bramble keeps an unread lease while the page is open, and never saves it', async () => {
+    const p = await visit('bramble'); await p.click('#tab-lease'); await p.fill('#leaseText', lease); await p.click('#tab-plan'); await p.click('#tab-lease'); assert.equal(await p.inputValue('#leaseText'), lease);
+    assert.ok(!(await p.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage))).includes('1,234')); await p.reload(); await p.click('#tab-lease'); assert.match(await p.inputValue('#leaseText'), /made-up sample/);
+  });
+  const found = { id: 'm1', mine: true, name: 'Blue door', rent: 1500, deposit: 900, fee: 45, beds: 2, pets: null, x: 1800, y: 2100 }, search = { ...mine, mine: [found, { ...found, id: 'm2', name: 'Red door' }], saved: ['loft', 'm1', 'm2'] };
+  await t.test('a removed place comes back exactly, by keyboard, and is announced', async () => {
+    const p = await visit('bramble', search); await p.click('.homes .open[data-id=m1]'); await p.focus('[data-act=drop]'); await p.keyboard.press('Enter');
+    let s = await stored(p, 'bramble'); assert.deepEqual([s.mine.map(h => h.id), s.saved], [['m2'], ['loft', 'm2']]);
+    assert.match(await p.innerText('.undo [role=status]'), /Blue door removed/); await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.dataset.undo), 'run');
+    await p.waitForTimeout(3200); assert.ok(await p.isVisible('.undo [data-undo=run]')); await p.keyboard.press('Enter');
+    s = await stored(p, 'bramble'); assert.deepEqual([s.mine, s.saved], [search.mine, search.saved]); assert.match(await p.innerText('.panel'), /Blue door/); assert.ok(await p.evaluate(() => document.activeElement !== document.body)); assert.ok(!await p.isVisible('.undo [data-undo=run]')); assert.deepEqual(p.errors, []);
+  });
+  await t.test('undoing from another screen does not disturb it', async () => {
+    const p = await visit('bramble', search); await p.click('.homes .open[data-id=m1]'); await p.click('[data-act=drop]'); await p.click('#tab-plan'); await p.click('[data-key=a-power]'); await p.fill('#message', 'Half written'); await undo(p);
+    assert.equal(await p.inputValue('#message'), 'Half written'); assert.equal((await stored(p, 'bramble')).mine.length, 2);
+  });
+
+  const wallet = { cards: [{ id: 'a', name: 'Aqua', balance: 100.1, limit: 1000, apr: 20, dueDay: 9, min: 25, full: true, earned: 1.23, rates: { all: 2 }, color: 4 }, { id: 'b', name: 'Brick', balance: 40, limit: 900, apr: 22, dueDay: 20, min: 20, full: true, earned: 0, rates: { all: 1 }, color: 5 }], spent: { a: [['Corner store', 12.34, 3, 'other']] }, paid: { 'a:2027-01-09': true }, extra: 150, order: 'small', sample: false };
+  const shopFor = async (p, amount) => { await p.click('#tab-pay'); await p.click('[data-id=market]'); await p.fill('[data-shop=amount]', amount); };
+  await t.test('a removed Briar card comes back with its history and paid marks', async () => {
+    const p = await visit('briar', wallet); await edit(p, 'a'); await p.click('#cardDialog [data-act=remove]'); const gone = await stored(p, 'briar'); assert.deepEqual([gone.cards.map(c => c.id), gone.spent], [['b'], {}]);
+    await undo(p); assert.deepEqual(await stored(p, 'briar'), wallet); assert.match(await p.innerText('.ledger'), /Corner store/); assert.deepEqual(p.errors, []);
+  });
+  await t.test('a purchase and a payment each undo to the cent', async () => {
+    const p = await visit('briar', wallet); await shopFor(p, '33.33'); await p.click('[data-act=tap]'); let a = (await stored(p, 'briar')).cards[0]; assert.deepEqual([a.balance, a.earned], [133.43, 1.9]);
+    await undo(p); assert.deepEqual(await stored(p, 'briar'), wallet); assert.equal(await p.inputValue('[data-shop=amount]'), '33.33');
+    await p.click('#tab-cards'); await p.locator('[data-key=card-a]').click({ position: { x: 20, y: 14 } }); await p.fill('#payCard input', '50.05'); await p.click('#payCard button'); assert.equal((await stored(p, 'briar')).cards[0].balance, 50.05);
+    await undo(p); assert.deepEqual(await stored(p, 'briar'), wallet); assert.deepEqual(p.errors, []);
+  });
+  await t.test('undo only reverses the last change, and later settings stay', async () => {
+    const p = await visit('briar', wallet); await shopFor(p, '10'); await p.click('[data-act=tap]'); await p.click('[data-act=again]'); await p.click('[data-id=market]'); await p.fill('[data-shop=amount]', '20'); await p.click('[data-act=tap]');
+    await p.click('#tab-payoff'); await p.check('[name=order][value=rate]'); await undo(p); const s = await stored(p, 'briar'); assert.equal(s.cards[0].balance, 110.1); assert.equal(s.order, 'rate'); assert.equal(s.spent.a.length, 2);
+    await p.click('#tab-pay'); assert.equal(await p.inputValue('[data-shop=amount]'), '20'); await p.click('[data-act=shops]'); await shopFor(p, '5'); await p.click('[data-act=tap]'); await p.click('[data-act=see]'); await p.click('[data-act=edit]'); await p.fill('#cardDialog [name=balance]', '300'); await save(p); assert.ok(!await p.isVisible('.undo [data-undo=run]'), 'an older undo cannot overwrite a newer edit');
+  });
+  await t.test('a typed amount survives a tab change, and a finished purchase does not linger', async () => {
+    const p = await visit('briar'); await shopFor(p, '200'); await p.click('#tab-dates'); await p.click('#tab-pay'); assert.equal(await p.inputValue('[data-shop=amount]'), '200');
+    await p.click('[data-act=tap]'); await p.click('#tab-dates'); await p.click('#tab-pay'); assert.ok(await p.isVisible('.shops'));
+  });
+
+  const notes = 'Luis will bring the tall ladder.\nPriya will order forty tiles.\nDana will paint the fence green.', talk = '[00:00] Luis: I will bring the tall ladder tomorrow.\n[00:05] Priya: Maybe I could order thirty tiles.\n[00:09] Dana: The fence can wait.\n[00:14] Luis: I will sweep the garage floor.';
+  const own = async p => { await p.click('[data-act=back]'); await p.fill('#notes', notes); await p.fill('#script', talk); await p.click('[data-act=check]'); }, pills = p => p.$$eval('.claim .pill', a => a.map(x => x.textContent));
+  await t.test('Polish asks before erasing your own meeting', async () => {
+    const p = await visit('polish'); await own(p); await p.click('[data-key=n0]'); await p.click('[data-act=remove]'); const was = await p.innerText('#view');
+    await p.click('#reset'); await p.click('#erase [value=keep]'); assert.equal(await p.innerText('#view'), was); await p.click('#reset'); await p.keyboard.press('Escape'); assert.equal(await p.innerText('#view'), was);
+    await p.click('#reset'); await p.click('#erase [value=replace]'); await p.waitForSelector('#dataLabel:text("Sample meeting")'); assert.match(await p.innerText('#view'), /Harbor Point/);
+    await p.click('[data-act=back]'); await p.fill('#notes', 'Typed, not checked yet'); await p.click('#reset'); await p.click('#erase [value=keep]'); assert.equal(await p.inputValue('#notes'), 'Typed, not checked yet'); assert.deepEqual(p.errors, []);
+  });
+  await t.test('Start over on the untouched sample meeting does not ask', async () => { const p = await visit('polish'); await p.click('#reset'); assert.ok(!await p.isVisible('#erase')); });
+  await t.test('Polish keeps decisions on unchanged notes after a recheck', async () => {
+    const p = await visit('polish'); await own(p); await p.click('[data-key=n0]'); await p.click('[data-act=edit]'); await p.fill('#edit', 'Luis brings the ladder at 9.'); await p.click('[data-act=save]'); await p.click('[data-key=n1]'); await p.click('[data-act=keep]'); await p.click('[data-key=n2]'); await p.click('[data-act=remove]'); await p.click('[data-act=add]');
+    assert.deepEqual(await pills(p), ['Edited', 'Kept', 'Removed']);
+    await p.click('[data-act=back]'); await p.fill('#notes', 'Someone will buy lunch.\n' + notes.replace('fence green', 'fence blue')); await p.click('[data-act=check]');
+    assert.deepEqual((await pills(p)).slice(1, 3), ['Edited', 'Kept']); assert.ok(['Check', 'Not found'].includes((await pills(p))[3])); assert.match(await p.innerText('.final'), /Luis brings the ladder at 9\.[\s\S]*sweep the garage/);
+  });
+  await t.test('a note kept as written is checked again when the transcript behind it changes, and another meeting starts clean', async () => {
+    const p = await visit('polish'); await own(p); await p.click('[data-key=n1]'); await p.click('[data-act=keep]'); await p.click('[data-key=n2]'); await p.click('[data-act=remove]');
+    await p.click('[data-act=back]'); await p.fill('#script', talk.replace('thirty', 'ninety')); await p.click('[data-act=check]'); assert.deepEqual((await pills(p)).slice(1), ['Check', 'Removed']);
+    await p.click('[data-act=back]'); await p.fill('#script', '[00:00] Omar: The boat is ready.\n[00:04] Omar: I will fuel the boat.'); await p.click('[data-act=check]'); assert.ok(!(await pills(p)).includes('Removed'));
+  });
+
+  await t.test('undo works by touch on a phone, and fits a 320 px screen', async () => {
+    for (const [name, saved, act] of [['bramble', search, async p => { await p.tap('.homes .open[data-id=m1]'); await p.tap('[data-act=drop]'); }], ['briar', wallet, async p => { await p.locator('[data-key=card-a]').tap({ position: { x: 20, y: 14 } }); await p.tap('#payCard button'); }]]) {
+      const c = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(5000); await c.route(u => u.origin !== base, r => r.abort());
+      await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ['abacoa-' + name + '-1', JSON.stringify(saved)]); await p.goto(base + '/' + name); await act(p);
+      for (const b of await p.$$('.undo button')) { const r = await b.boundingBox(); assert.ok(r.width >= 44 && r.height >= 44 && r.x >= 0 && r.x + r.width <= 320, name + ' button size'); }
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 320)); await p.tap('.undo [data-undo=run]'); const s = await stored(p, name); if (name === 'briar') assert.deepEqual(s, wallet); else assert.deepEqual(s.mine, search.mine);
+    }
+  });
+  await t.test('all three guided demos run to the end and put everything back', async () => {
+    for (const [name, before, after] of [
+      ['bramble', async p => { await p.click('#tab-lease'); await p.fill('#leaseText', lease); await p.click('#tab-plan'); await p.fill('#message', 'Mine'); }, async p => { assert.equal(await p.inputValue('#message'), 'Mine'); await p.click('#tab-lease'); assert.equal(await p.inputValue('#leaseText'), lease); }],
+      ['briar', async p => { await shopFor(p, '12'); await p.click('[data-act=tap]'); await p.click('[data-act=again]'); await shopFor(p, '200'); }, async p => { assert.equal(await p.inputValue('[data-shop=amount]'), '200'); await undo(p); assert.deepEqual((await stored(p, 'briar')).cards.map(c => c.balance), [1180, 416, 2895]); }],
+      ['polish', async p => { await own(p); await p.click('[data-key=n0]'); await p.click('[data-act=remove]'); }, async p => assert.equal((await pills(p))[0], 'Removed')]
+    ]) {
+      const p = await visit(name); await before(p); const was = await stored(p, name); await p.click('[data-tour] >> nth=0');
+      for (let i = 1; i <= 5; i++) { await p.waitForFunction(n => document.querySelector('.dock-count').textContent.startsWith('Step ' + n), i); await p.waitForTimeout(700); await p.click('.dock [data-do=next]'); }
+      await p.waitForFunction(() => /That’s the demo/.test(document.querySelector('.dock-count').textContent)); assert.ok(!await p.isVisible('.undo [data-undo=run]'), 'no undo offer from the demo'); await p.click('.dock [data-do=next]'); assert.deepEqual(await stored(p, name), was); await after(p); assert.deepEqual(p.errors, []);
+    }
+  });
 });

@@ -81,5 +81,30 @@
     el.innerHTML = html;
     if (key) { const next = el.querySelector('[data-key="' + CSS.escape(key) + '"]'); if (next) next.focus({ preventScroll: true }); }
   };
-  return { flags, esc, money, startOfDay, addDays, daysBetween, iso, fromIso, short, long, plural, when, calendar, store, download, copy, draw };
+  /* A question before something is erased. Closing it any other way, such as with Escape, keeps what the visitor has. */
+  const asker = id => {
+    const box = document.createElement('dialog'); box.id = id; box.setAttribute('aria-labelledby', id + 'Title'); document.getElementById('app').append(box);
+    return (words, yes) => {
+      box.innerHTML = `<form method="dialog"><h2 id="${id}Title">${esc(words.title)}</h2><p>${esc(words.text)}</p><div class="row"><button class="btn" value="keep" autofocus>${words.keep}</button><button class="btn quiet" value="replace">${words.replace}</button></div></form>`;
+      box.returnValue = ''; box.onclose = () => { if (box.returnValue === 'replace') yes(); }; box.showModal();
+    };
+  };
+  /*
+   * One undo at a time, for the last thing removed or recorded. It sits right after the tool in
+   * tab order and has no time limit: it goes when it is used, closed or replaced. The demo never offers one.
+   */
+  const undoBar = view => {
+    const bar = document.createElement('div'), [text, run, close] = ['p', 'button', 'button'].map(t => document.createElement(t)); let back = null;
+    bar.className = 'undo'; text.setAttribute('role', 'status'); run.type = close.type = 'button'; run.dataset.undo = 'run'; close.dataset.undo = 'close'; run.textContent = 'Undo'; close.textContent = '\u00d7'; close.setAttribute('aria-label', 'Close this message');
+    bar.append(text, run, close); view.after(bar);
+    const set = (words, fn) => { back = fn; text.textContent = words; run.hidden = close.hidden = !fn; bar.classList.toggle('on', !!fn); };
+    const clear = () => { if (!flags.touring) set('', null); };
+    /* The button that had the focus is gone now, so hand the focus to something real. */
+    const settle = () => { if (!document.activeElement || document.activeElement === document.body) document.querySelector('.tabs [aria-selected=true]').focus({ preventScroll: true }); };
+    run.addEventListener('click', () => { const fn = back; clear(); if (fn) fn(); settle(); });
+    close.addEventListener('click', () => { clear(); settle(); });
+    set('', null);
+    return { offer(words, fn) { if (!flags.touring) set(words, fn); }, clear };
+  };
+  return { asker, undoBar, flags, esc, money, startOfDay, addDays, daysBetween, iso, fromIso, short, long, plural, when, calendar, store, download, copy, draw };
 });

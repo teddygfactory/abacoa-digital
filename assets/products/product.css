@@ -45,6 +45,9 @@ h1{font:500 clamp(40px,6vw,72px)/1.02 var(--display);letter-spacing:-.025em;text
 .sub{color:var(--sub);font-size:14.5px}.num{font-variant-numeric:tabular-nums}
 .split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:36px}
 .status{min-height:0}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#111;color:#fff;padding:11px 18px;border-radius:9px;font-size:15px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:calc(100% - 32px)}.toast.on{opacity:1;transform:translate(-50%,0)}
+.undo{position:fixed;z-index:12;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;width:max-content;max-width:calc(100% - 28px);padding:4px 4px 4px 18px;border-radius:9px;background:#111;color:#fff;font-size:15px;line-height:1.35}.undo:not(.on){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}.undo p{flex:1;margin:0;padding:8px 0}
+.undo button{flex:none;min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:7px;background:none;color:#fff;font:600 15px var(--sans);cursor:pointer}.undo button[hidden],.touring .undo{display:none}.undo [data-undo=run]{text-decoration:underline;text-underline-offset:3px}.undo [data-undo=close]{font-size:22px;font-weight:400}.undo button:hover{background:#ffffff24}.app .undo :focus-visible{outline-color:#fff;outline-offset:-3px}
+.phone .undo.on{position:static;transform:none;width:auto;max-width:none;margin:0 10px 6px;border-radius:12px;padding-left:14px;font-size:14.5px}body:has(.app:not(.phone) .undo.on) .toast{bottom:84px}
 label{display:grid;gap:5px;font-size:14px;font-weight:500}
 input,select,textarea{width:100%;font:400 16px var(--sans);color:var(--text);background:var(--field);border:1px solid var(--border);border-radius:8px;padding:10px 12px;min-height:44px}
 textarea{resize:vertical;line-height:1.5}

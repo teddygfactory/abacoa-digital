@@ -6,8 +6,11 @@
   /* The sample lease uses the plan's own date and rent. Its deposit is $250 too high, so there is something to catch. */
   const cash = n => money(n, Number(n) % 1 !== 0);
   const leaseFor = plan => { const d = Kit.fromIso(plan.moveIn) || today(), long = x => x.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); return Samples.lease.replace('{start}', long(d)).replace('{end}', long(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate() - 1))).replace('{rent}', cash(plan.rent)).replace('{deposit}', cash((Number(plan.deposit) || 0) + 250)); };
-  let state = saved.load(), tab = 'find', focus = null, lease = null, terms = null, note = null;
+  let state = saved.load(), tab = 'find', focus = null, lease = null, terms = null, note = null, drafts = {};
   state = L.restore(state, fresh());
+  /* Edited messages, one for each task, and pasted lease text last until the page is closed. They are never saved. */
+  const pasted = () => !!(lease && lease.trim()), edited = () => Object.keys(drafts).length;
+  const undo = Kit.undoBar(view);
   const leaseText = () => lease == null ? leaseFor(state.plan) : lease;
   const label = () => { document.getElementById('dataLabel').textContent = Kit.flags.touring ? 'Demo' : state.sample ? 'Made-up homes' : 'Your search, saved in this browser'; };
   const keep = () => { state.sample = false; saved.save(state); label(); };
@@ -15,7 +18,8 @@
   const isDone = t => state.done.includes(t.id);
   const current = all => all.find(t => t.id === focus) || all.find(t => !isDone(t)) || all[all.length - 1];
 
-  const letter = t => `<div class="letter"><h3>${note ? esc(note.title) : 'Ask about: ' + esc(t.title.toLowerCase())}</h3><textarea id="message" rows="6" aria-label="Message to the landlord or office" data-key="message">${esc(note ? note.text : L.message(state.plan, t))}</textarea><button class="btn" data-act="copy" data-key="copy">Copy message</button></div>`;
+  const suggested = t => note ? note.text : L.message(state.plan, t), draftKey = t => note ? 'note:' + note.text : t.id;
+  const letter = t => `<div class="letter"><h3>${note ? esc(note.title) : 'Ask about: ' + esc(t.title.toLowerCase())}</h3><textarea id="message" rows="6" aria-label="Message to the landlord or office" data-key="message">${esc(drafts[draftKey(t)] || suggested(t))}</textarea><button class="btn" data-act="copy" data-key="copy">Copy message</button></div>`;
   const list = all => {
     const groups = [['Overdue', t => !isDone(t) && t.days < 0, 'late'], ['Next 7 days', t => !isDone(t) && t.days >= 0 && t.days <= 7], ['Later', t => !isDone(t) && t.days > 7], ['Done', isDone]], on = current(all);
     return groups.map(([name, test, cls]) => {
@@ -54,14 +58,14 @@
       <p class="note">Bramble looks for common lease wording and shows the sentence it used. It can miss things, so read the whole lease. It isn’t legal advice.</p></div></div>`;
   };
   const find = BrambleFind({
-    view, get: () => state, keep,
+    view, get: () => state, keep, undo,
     got(h) {
       const use = agreed => {
-        const next = lease != null && !agreed ? null : L.planFrom(state, h, Kit.iso(Kit.addDays(today(), 22)), agreed); if (!next) return false;
-        state = next; focus = note = terms = lease = null; keep(); find.home(); go('plan'); top(); Kit.say('Your move-in plan is ready.'); return true;
+        const next = (pasted() || edited()) && !agreed ? null : L.planFrom(state, h, Kit.iso(Kit.addDays(today(), 22)), agreed); if (!next) return false;
+        state = next; focus = note = terms = lease = null; drafts = {}; keep(); find.home(); go('plan'); top(); Kit.say('Your move-in plan is ready.'); return true;
       };
       if (use(false)) return;
-      const own = state.extra.length, done = state.done.length, lost = ['its details', done && plural(done, 'finished task'), own && plural(own, 'task') + ' you added', lease != null && 'the lease you pasted'].filter(Boolean), last = lost.pop();
+      const own = state.extra.length, done = state.done.length, lost = ['its details', done && plural(done, 'finished task'), own && plural(own, 'task') + ' you added', edited() && (edited() === 1 ? 'the message you edited' : 'the messages you edited'), pasted() && 'the lease you pasted'].filter(Boolean), last = lost.pop();
       ask({ title: 'Replace your move-in plan?', text: `You already have a plan${state.plan.place ? ' for ' + state.plan.place : ''}. Starting one for ${h.name} erases ${lost.length ? lost.join(', ') + ' and ' : ''}${last}.`, keep: 'Keep my plan', replace: 'Replace it' }, () => use(true));
     },
     check(h, odd) {
@@ -69,12 +73,7 @@
       if (!use(false)) ask({ title: 'Replace your answers?', text: `You already answered questions${state.about ? ' about ' + state.about : ' about a rental'}. Checking ${h.name} erases those answers.`, keep: 'Keep my answers', replace: 'Replace them' }, () => use(true));
     }
   });
-  /* Closing this any other way, such as with Escape, keeps what the visitor has. */
-  const box = document.createElement('dialog'); box.id = 'replace'; box.setAttribute('aria-labelledby', 'replaceTitle'); document.getElementById('app').append(box);
-  const ask = (words, yes) => {
-    box.innerHTML = `<form method="dialog"><h2 id="replaceTitle">${esc(words.title)}</h2><p>${esc(words.text)}</p><div class="row"><button class="btn" value="keep" autofocus>${words.keep}</button><button class="btn quiet" value="replace">${words.replace}</button></div></form>`;
-    box.returnValue = ''; box.onclose = () => { if (box.returnValue === 'replace') yes(); }; box.showModal();
-  };
+  const ask = Kit.asker('replace');
   const top = () => { if (!Kit.flags.touring) document.getElementById('app').scrollIntoView({ block: 'nearest' }); };
   const draw = key => { view.classList.toggle('flush', tab === 'find'); if (tab === 'find') return find.draw(); find.leave(); Kit.draw(view, { plan, pay, lease: read }[tab](), key); };
   const refresh = key => draw(key);
@@ -99,8 +98,14 @@
   view.addEventListener('change', e => {
     const t = e.target;
     if (t.dataset.act === 'done') { note = null; state.done = t.checked ? state.done.concat(t.dataset.id) : state.done.filter(x => x !== t.dataset.id); state.planned = true; if (focus === t.dataset.id) focus = null; keep(); refresh('t-' + t.dataset.id); }
-    else if (t.dataset.plan) { const k = t.dataset.plan; if (k === 'moveIn' && !Kit.fromIso(t.value)) { t.value = state.plan.moveIn; return; } state.plan[k] = t.value.trim(); state.planned = true; note = null; keep(); /* leave the fields alone so the next one keeps its focus */ document.getElementById('left').innerHTML = left(); document.getElementById('letter').innerHTML = letter(current(tasks())); }
+    else if (t.dataset.plan) { const k = t.dataset.plan; if (k === 'moveIn' && !Kit.fromIso(t.value)) { t.value = state.plan.moveIn; return; } state.plan[k] = t.value.trim(); state.planned = true; note = null; keep(); /* leave the fields alone so the next one keeps its focus */ document.getElementById('left').innerHTML = left(); document.getElementById('letter').innerHTML = letter(current(tasks())); if (edited()) Kit.say('Your edited messages were kept. Check them for the old details.'); }
     else if (t.type === 'radio' && L.CHECKS.some(c => c.id === t.name)) { state.answers[t.name] = t.value; state.answered = true; keep(); document.getElementById('verdict').innerHTML = verdict(); }
+  });
+  view.addEventListener('input', e => {
+    const text = e.target.value;
+    /* Emptying the box, or typing the suggested words back, means there is no draft. */
+    if (e.target.id === 'message') { const t = current(tasks()), key = draftKey(t); if (text.trim() && text !== suggested(t)) drafts[key] = text; else delete drafts[key]; }
+    if (e.target.id === 'leaseText') lease = text === leaseFor(state.plan) ? null : text;
   });
   view.addEventListener('submit', e => {
     if (e.target.id !== 'addTask') return; e.preventDefault(); const title = e.target.elements.title.value.trim(); if (!title) return;
@@ -110,8 +115,8 @@
   const go = Kit.tabs(name => { tab = name; draw(); });
   let arm = 0;
   document.getElementById('reset').addEventListener('click', () => {
-    if (!state.sample && Date.now() - arm > 5000) { arm = Date.now(); return Kit.say('This erases your homes and your plan. Press again to confirm.'); }
-    arm = 0; saved.clear(); state = fresh(); focus = null; terms = note = lease = null; find.home(); label(); go('find'); Kit.say('Back to the start.');
+    if ((!state.sample || pasted() || edited()) && Date.now() - arm > 5000) { arm = Date.now(); return Kit.say(state.sample ? 'This erases what you typed. Press again to confirm.' : 'This erases your homes and your plan. Press again to confirm.'); }
+    arm = 0; saved.clear(); state = fresh(); focus = null; terms = note = lease = null; drafts = {}; undo.clear(); find.home(); label(); go('find'); Kit.say('Back to the start.');
   });
   label(); draw();
 
@@ -121,10 +126,10 @@
     relabel: label,
     outro: { title: 'From searching to keys, with no surprises', text: 'It caught a copied listing, a wire request and a deposit that was $250 too high.' },
     begin() {
-      if (!kept) kept = { state, tab, focus, lease, terms, note };
-      state = fresh(); state.done = []; focus = terms = note = lease = null; find.home(); label(); go('find');
+      if (!kept) kept = { state, tab, focus, lease, terms, note, drafts };
+      state = fresh(); state.done = []; focus = terms = note = lease = null; drafts = {}; find.home(); label(); go('find');
     },
-    end() { ({ state, focus, lease, terms, note } = kept); const t = kept.tab; kept = null; find.home(); label(); go(t); },
+    end() { ({ state, focus, lease, terms, note, drafts } = kept); const t = kept.tab; kept = null; find.home(); label(); go(t); },
     steps: [
       { title: 'Search the map', text: 'Set a budget, see the distance to work, and open a home to look inside.',
         async run(t) { await t.type('.filters [name=max]', '2500'); await t.look('.homes li:first-child'); await t.click('.pin[data-id=courtyard]'); if (t.live) { await t.click('[data-act=look]'); await t.wait(2200); } await t.click('.panel [data-act=save]'); } },

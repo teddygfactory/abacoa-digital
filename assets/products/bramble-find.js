@@ -114,7 +114,7 @@
   /*
    * get() returns the saved state. keep() saves it. got(home) starts the move-in plan. check(home) opens the payment check.
    */
-  window.BrambleFind = ({ view, get, keep, got, check }) => {
+  window.BrambleFind = ({ view, get, keep, undo, got, check }) => {
     let map = null, look = null, open = null, shot = 0, panel = 'list', mode = null, spot = null, asked = false, voice = null, scroll = 0;
     const all = () => Homes.concat(get().mine).map(h => ({ ...h, saved: get().saved.includes(h.id) }));
     const shown = () => all().filter(h => L.matches(h, get().filter));
@@ -177,7 +177,15 @@
         const b = document.getElementById('voice'); if (b) b.textContent = voice ? 'Stop' : 'Play voicemail';
       },
       got() { const h = find(open); quiet(); got(h); }, check() { const h = find(open); quiet(); check(h, L.inspect(h, all())); },
-      drop() { const s = get(), id = open; s.mine = s.mine.filter(h => h.id !== id); s.saved = s.saved.filter(x => x !== id); keep(); open = null; back(); },
+      drop() {
+        const s = get(), id = open, at = s.mine.findIndex(h => h.id === id), place = s.mine[at], heart = s.saved.indexOf(id);
+        s.mine = s.mine.filter(h => h.id !== id); s.saved = s.saved.filter(x => x !== id); keep(); open = null; back(); view.querySelector('.panel [data-act=mine]').focus({ preventScroll: true });
+        undo.offer(place.name + ' removed.', () => {
+          const now = get(); now.mine.splice(at, 0, place); if (heart >= 0) now.saved.splice(heart, 0, id); keep(); Kit.say(place.name + ' is back.');
+          /* Go back to the place, unless the visitor has moved on to something else. */
+          if (map && panel === 'list') show(id); else if (map && panel === 'compare') draw('back'); else pins();
+        });
+      },
       work() { aim('work'); view.querySelector('.aim button').focus({ preventScroll: true }); }, center() { land(map.center()); }, cancel() { aim(null); }
     };
     const bar = () => { const f = view.querySelector('.filters'); if (!f) return; const s = get().filter; f.elements.max.value = s.max; f.elements.beds.value = s.beds; f.elements.pets.checked = s.pets; };
