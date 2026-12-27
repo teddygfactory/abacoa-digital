@@ -85,7 +85,7 @@
       const b = el.getBoundingClientRect(), dot = document.createElement('i'); dot.className = 'od-spark'; root.append(dot);
       const tx = b.left + 20 - box.left, ty = b.top + 20 - box.top, wait = i * 140;
       el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: wait + 520, fill: 'backwards', easing: 'ease-out' });
-      dot.animate([{ transform: `translate(${x}px,${y}px) scale(.4)`, opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${(x + tx) / 2}px,${Math.min(y, ty) - 46}px)`, offset: .5 }, { transform: `translate(${tx}px,${ty}px)`, opacity: 1 }], { duration: 620, delay: wait, fill: 'backwards', easing: 'ease-in-out' }).finished.then(() => dot.remove(), () => dot.remove());
+      dot.animate([{ transform: `translate(${x}px,${y}px) scale(.4)`, opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${(x + tx) / 2}px,${Math.min(y, ty) - 46}px)`, offset: .5 }, { transform: `translate(${tx}px,${ty}px)`, opacity: 1 }], { duration: 1000, delay: wait, fill: 'backwards', easing: 'ease-in-out' }).finished.then(() => dot.remove(), () => dot.remove());
     });
   }
   function go(i) { at = i; done = false; front = day[i].on; paint(); }
@@ -94,7 +94,7 @@
   function step() {
     if (!root.isConnected) return;
     if (done) go(at + 1); else yes();
-    playing = at === end ? 0 : setTimeout(step, done ? 3200 : 2600);
+    playing = at === end ? 0 : setTimeout(step, done ? 4600 : 4200);
     paintPlay();
   }
   const paintPlay = () => { $('[data-play]').innerHTML = playing ? svg(icons.pause) + 'Pause' : svg(icons.play) + (at === end ? 'Play it again' : 'Play the day'); };

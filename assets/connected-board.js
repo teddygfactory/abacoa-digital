@@ -2,8 +2,8 @@
 // The sample businesses live in connected-board-data.js. Everything is made up and nothing is sent anywhere.
 (() => {
   const root = document.getElementById('app-workbench');
-  const businesses = window.connectedBoardData, stack = window.connectedBoardStack, photos = window.connectedBoardPhotos, rules = window.connectedBoardRules;
-  if (!root || !businesses || !stack || !photos || !rules) return;
+  const businesses = window.connectedBoardData, stack = window.connectedBoardStack, photos = window.connectedBoardPhotos, rules = window.connectedBoardRules, sheets = window.connectedBoardSheet;
+  if (!root || !businesses || !stack || !photos || !rules || !sheets) return;
 
   const tools = {
     home: ['Dashboard', '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'],
@@ -11,6 +11,7 @@
     calendar: ['Calendar', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],
     team: ['Team chat', '<path d="M4 5h16v11h-9l-5 4v-4H4z"/>'],
     customers: ['Customers', '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.7-4 3.3-6 7-6s6.3 2 7 6"/>'],
+    sheet: ['Sheet', '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.7h16M10 9.5V20"/>'],
     invoices: ['Payments', '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 12h5"/>'],
     flows: ['Workflows', '<circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="12" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.6 6H12a3 3 0 0 1 3 3v3M8.6 18H12a3 3 0 0 0 3-3v-3"/>']
   };
@@ -20,7 +21,7 @@
   const mark = name => name.split(' and ').map(n => `<i class="cb-mark" style="--c:${colors[n]}">${n[0]}</i>`).join('');
   const setup = { name: '', suite: 'both', chat: 'teams', crm: 'notion', phone: 'quo', book: 'calendly', pay: 'stripe', books: 'quickbooks', files: 'onedrive', promo: 'greviews', auto: 'zapier', device: 'laptop' };
   const picked = slot => slots[slot].apps[setup[slot]];
-  const app = key => ({ inbox: setup.suite === 'ms' ? 'Outlook' : 'Gmail', calendar: setup.suite === 'google' ? 'Google Calendar' : 'Outlook', team: picked('chat'), customers: picked('crm'), invoices: picked('pay'), books: picked('books'), book: picked('book'), text: picked('phone'), files: picked('files'), promo: picked('promo'), auto: picked('auto'), weather: 'Weather' })[{ mail: 'inbox', chat: 'team', records: 'customers', pay: 'invoices' }[key] || key] || '';
+  const app = key => ({ inbox: setup.suite === 'ms' ? 'Outlook' : 'Gmail', calendar: setup.suite === 'google' ? 'Google Calendar' : 'Outlook', team: picked('chat'), customers: picked('crm'), sheet: setup.suite === 'ms' ? 'Excel' : 'Google Sheets', invoices: picked('pay'), books: picked('books'), book: picked('book'), text: picked('phone'), files: picked('files'), promo: picked('promo'), auto: picked('auto'), weather: 'Weather' })[{ mail: 'inbox', chat: 'team', records: 'customers', pay: 'invoices' }[key] || key] || '';
   // With both kinds of mail, the inbox and the calendar each show two accounts.
   const both = () => setup.suite === 'both', calendars = ['Google Calendar', 'Outlook'];
   const source = key => both() && key === 'inbox' ? picked('suite') : both() && key === 'calendar' ? calendars.join(' and ') : app(key);
@@ -58,6 +59,7 @@
   const chapters = [[() => 'They write in', 0], [b => b.chapter, 2], [() => 'The job is done', 4], [() => 'They pay', 6]], last = 7;
 
   // ---- small helpers
+  const plain = text => String(text).replace(/&(amp|lt|gt|quot);/g, (_, c) => ({ amp: '&', lt: '<', gt: '>', quot: '"' })[c]);
   const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const money = n => '$' + n.toLocaleString('en-US');
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -78,11 +80,19 @@
 
   let biz = 'ac', step = 0, view = 'home', screen = 'home', busy = false, run = 0, flowRun = 0, ui;
   // The business on show, with the visitor's own name, wording and calendar moves laid over the sample.
-  const co = () => { const b = businesses[biz], all = [...b.events, ...(ui?.added || []).map(e => [...e, `Booked online with ${app('book')}.`])]; return { ...b, shop: esc(setup.name || b.shop), ...ui?.words, events: all.map((e, i) => ui?.moved[i] ? [ui.moved[i][0], ui.moved[i][1], e[2], ui.moved[i][2], ...e.slice(4)] : e) }; };
+  const co = () => {
+    const b = businesses[biz], rows = ui?.sheet?.rows || [], owner = (key, i) => rows.find(r => r[key] === i);
+    const all = [...b.events, ...(ui?.added || []).map(e => e.length > 6 ? e : [...e, `Booked online with ${app('book')}.`])];
+    // The sheet, the calendar and the customer list are one set of records, so a name or a job changed in the sheet changes here.
+    const named = i => { const r = owner('person', i); return r ? esc(r.name) : b.people[i][0]; };
+    const people = rows.length ? [...b.people.map((p, i) => [named(i), ...p.slice(1)]), ...rows.filter(r => r.person >= b.people.length).sort((x, y) => x.person - y.person).map(r => [esc(r.name), esc(r.need), r.extra, r.where])] : b.people;
+    const mail = rows.length ? b.mail.map(m => { const i = b.people.findIndex(p => p[0] === m[0]); return i < 0 ? m : [named(i), ...m.slice(1)]; }) : b.mail;
+    return { ...b, people, mail, shop: esc(setup.name || b.shop), ...ui?.words, events: all.map((e, i) => { const at = ui?.moved[i] || [e[0], e[1], e[3]], r = owner('visit', i); return [at[0], at[1], e[2], at[2], r ? esc(r.need) : e[4], ...e.slice(5)]; }) };
+  };
   // Where a visitor has clicked. The story never depends on it.
   // The person whose mail is on top is still talking; one who has paid is finished.
   const sorted = b => { const asking = b.people.findIndex(p => p[0] === b.mail[0][0]); return { [bills(b).find(x => x.state === 'Paid' && x.p !== asking).p]: 2, ...(asking >= 0 && { [asking]: 0 }) }; };
-  const fresh = () => ({ mail: 'story', tab: 'all', acct: '', hide: new Set(), find: '', gone: new Set(), flagged: new Set(), read: new Set(['story']), replied: new Set(), words: {}, drafts: {}, room: 0, talk: {}, typing: null, liked: new Set(['0:1']), cal: businesses[biz].view, day: 0, off: new Set(), peek: null, moved: {}, told: {}, added: [], booking: false, bookDay: 0, person: null, layout: 'table', ticked: new Set(['story:0']), notes: {}, bill: 'story', nudged: new Set(), links: [], linking: false, flow: 0, at: -1, playing: false, heard: -1, mute: new Set(), power: new Set(['0']), lane: sorted(businesses[biz]), sent: {}, shots: {}, own: { when: 0, then: [0, 2], ask: true }, open: { inbox: false, team: false, invoices: false, flows: false } });
+  const fresh = () => ({ mail: 'story', tab: 'all', acct: '', hide: new Set(), find: '', gone: new Set(), flagged: new Set(), read: new Set(['story']), replied: new Set(), words: {}, drafts: {}, room: 0, talk: {}, typing: null, liked: new Set(['0:1']), cal: businesses[biz].view, day: 0, off: new Set(), peek: null, moved: {}, told: {}, added: [], booking: false, bookDay: 0, person: null, layout: 'table', ticked: new Set(['story:0']), notes: {}, bill: 'story', nudged: new Set(), links: [], linking: false, flow: 0, at: -1, playing: false, heard: -1, mute: new Set(), power: new Set(['0']), lane: sorted(businesses[biz]), sent: {}, shots: {}, sheet: businesses[biz].sheet ? sheets.start(businesses[biz].sheet.rows) : null, own: { when: 0, then: [0, 2], ask: true }, open: { inbox: false, team: false, invoices: false, flows: false } });
 
   // ---- the business as it stands at one step of the story
   const slot = (b, s) => b.visit[s >= 4 ? 1 : 0];
@@ -94,7 +104,9 @@
   const who = (b, i) => i < 0 ? [b.full, b.job, b.extra, b.where] : b.people[i];
   const short = e => `${days[e[0]].slice(0, 3)} ${time(e[1])}`;
   const mine = (b, s) => ['', 'New request', `Booked, ${short(slot(b, 0))}`, 'Wants a change', `Booked, ${short(slot(b, 4))}`, 'Visit done', 'Invoice sent', 'Paid'][s];
-  const state = (b, s, i) => { if (i < 0) return mine(b, s); const next = b.events.find(e => e[5] === i && !past(b, s, e)); return next ? `Booked, ${short(next)}` : b.events.some(e => e[5] === i) ? 'Visit done' : 'Quote sent'; };
+  const state = (b, s, i) => { if (i < 0) return mine(b, s); const next = b.events.find(e => e[5] === i && !past(b, s, e)); return next ? `Booked, ${short(next)}` : b.events.some(e => e[5] === i) ? 'Visit done' : lead(i) ? lead(i).status === 'Not a fit' ? 'Not a fit' : 'New request' : 'Quote sent'; };
+  // Someone who first came in through the sheet, rather than one of the sample customers.
+  const lead = i => i >= businesses[biz].people.length ? ui.sheet?.rows.find(r => r.person === i) : null;
   const badge = text => `<span class="cb-state" data-state="${/Paid|done|sent/i.test(text) ? 'ok' : /Booked/.test(text) ? 'set' : 'open'}">${text}</span>`;
   const bills = b => [2, 4, 3, 0].map((p, i) => ({ p, no: 1047 - i, total: b.price + [-40, 95, 180, 20][i], state: ['Paid', 'Paid', 'Due Friday', 'Paid'][i] }));
   const stamp = b => { const [d, t, h] = b.visit[1]; return [days[d].slice(0, 3), exact(t + h, 1), exact(t + h, 6), exact(t + h, 9)]; };
@@ -210,13 +222,13 @@
     if (open !== null) {
       const p = who(b, open), i = b.mail.findIndex(m => m[0] === p[0]), bill = bills(b).find(x => x.p === open);
       const texts = ui.sent[key(open)] || [], shots = ui.shots[key(open)] || new Set(), first = call(p[0]);
-      const log = [...texts.map(t => ['Now', t[0] === 'me' ? `You: ${t[1]}` : `${first}: ${t[1]}`, 'write:', 'text']).reverse(), ...(open < 0 ? [['Mon', 'Sent a text', 'mail:story', 'mail'], ...(s >= 2 ? [[short(slot(b, s)), `${b.job} with ${b.crew[0][0]}`, 'event:story', 'calendar']] : []), ...(s >= 5 ? [[stamp(b)[0], `Invoice 1048, ${money(b.price)}`, 'bill:story', 'pay']] : [])] : [...(i >= 0 ? [[b.mail[i][3], b.mail[i][1], 'mail:' + i, 'mail']] : []), ...b.events.map((e, n) => [e, n]).filter(x => x[0][5] === open).map(([e, n]) => [short(e), `${e[4]} with ${b.crew[e[3]][0]}`, 'event:' + n, 'calendar']), ...(bill ? [['June 5', `Invoice ${bill.no}, ${money(bill.total)}`, 'bill:' + bill.no, 'pay']] : [])])];
+      const log = [...texts.map(t => ['Now', t[0] === 'me' ? `You: ${t[1]}` : `${first}: ${t[1]}`, 'write:', 'text']).reverse(), ...(open < 0 ? [['Mon', 'Sent a text', 'mail:story', 'mail'], ...(s >= 2 ? [[short(slot(b, s)), `${b.job} with ${b.crew[0][0]}`, 'event:story', 'calendar']] : []), ...(s >= 5 ? [[stamp(b)[0], `Invoice 1048, ${money(b.price)}`, 'bill:story', 'pay']] : [])] : [...(i >= 0 ? [[b.mail[i][3], b.mail[i][1], 'mail:' + i, 'mail']] : []), ...b.events.map((e, n) => [e, n]).filter(x => x[0][5] === open).map(([e, n]) => [short(e), `${e[4]} with ${b.crew[e[3]][0]}`, 'event:' + n, 'calendar']), ...(lead(open)?.call ? [[lead(open).at, `Missed call from ${lead(open).number}`, 'go:sheet', 'text']] : []), ...(bill ? [['June 5', `Invoice ${bill.no}, ${money(bill.total)}`, 'bill:' + bill.no, 'pay']] : [])])];
       card = `<div class="cb-card"><header><span><b>${p[0]}</b><small>${p[3]}</small></span>${press('unperson', icon(glyphs.close), '', 'aria-label="Close"')}</header><dl><dt>${b.cols[0]}</dt><dd>${p[1]}</dd><dt>${b.cols[1]}</dt><dd>${p[2]}</dd><dt>Status</dt><dd>${status(open)}</dd></dl>
         <div class="cb-stage-pick" role="group" aria-label="Stage">${stages.map((n, i) => press(`stage:${key(open)}:${i}`, n, '', pressed(stage(open) === i))).join('')}</div>
         <form class="cb-quick-text" data-form="text">${mark(app('text'))}<input name="text" maxlength="160" autocomplete="off" aria-label="Text ${p[0]}" placeholder="Text ${first}"><button class="cb-main-go">Send</button></form>
         <h4>To do</h4>${b.todo.map((t, n) => press(`tick:${key(open)}:${n}`, `<u>${icon(glyphs.tick)}</u><span>${t}</span>`, 'cb-todo', pressed(ui.ticked.has(`${key(open)}:${n}`)))).join('')}<h4>Files in ${app('files')}</h4><div class="cb-shots">${b.files.map((n, i) => press(`view:${key(open)}:${i}`, `<i data-shot>${photos(biz, i)}</i>${n}${shots.has(i) ? `<u>${icon(glyphs.tick)}</u>` : ''}`, shots.has(i) ? 'is-shared' : '', `aria-label="Open ${n}${shots.has(i) ? ', shared' : ''}"`)).join('')}</div>${shots.size ? `<small class="cb-shared">${shots.size} shared with ${first}</small>` : ''}<h4>Everything so far</h4>${log.map(l => press(l[2], `${mark(app(l[3]))}<span>${l[1]}</span><time>${l[0]}</time>`, 'cb-log')).join('')}<label class="cb-jot">Notes<textarea rows="2" maxlength="300" data-write="note:${key(open)}" placeholder="Write a note for next time">${ui.notes[key(open)] || ''}</textarea></label></div>`;
     }
-    return `<div class="cb-page"><header><h3>${names[0]}</h3><div class="cb-tabs" role="group" aria-label="Layout">${press('layout:table', names[1], '', pressed(!board))}${press('layout:board', names[2], '', pressed(board))}</div><span>${s ? 128 : 127} people</span></header>${board ? `<div class="cb-lanes3">${lanes.map((l, n) => `<div data-lane="${n}"><h4>${l[0]} <i>${l[1].length}</i></h4>${l[1].map(i => press('person:' + key(i), `<b>${who(b, i)[0]}</b><small>${who(b, i)[1]}</small>${status(i)}`, 'is-card')).join('')}</div>`).join('')}</div>` : `<table><thead><tr><th>Name</th><th>${b.cols[0]}</th><th>${b.cols[1]}</th><th>Status</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`}${card}</div>`;
+    return `<div class="cb-page"><header><h3>${names[0]}</h3><div class="cb-tabs" role="group" aria-label="Layout">${press('layout:table', names[1], '', pressed(!board))}${press('layout:board', names[2], '', pressed(board))}</div><span>${(s ? 128 : 127) + b.people.length - businesses[biz].people.length} people</span></header>${board ? `<div class="cb-lanes3">${lanes.map((l, n) => `<div data-lane="${n}"><h4>${l[0]} <i>${l[1].length}</i></h4>${l[1].map(i => press('person:' + key(i), `<b>${who(b, i)[0]}</b><small>${who(b, i)[1]}</small>${status(i)}`, 'is-card')).join('')}</div>`).join('')}</div>` : `<table><thead><tr><th>Name</th><th>${b.cols[0]}</th><th>${b.cols[1]}</th><th>Status</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`}${card}</div>`;
   }
 
   // ---- payments
@@ -277,7 +289,7 @@
     for (let i = from; i <= steps.length; i++) {
       ui.at = i; ui.playing = i < steps.length && steps[i][0] !== 'ask'; paint('flows', step);
       if (!ui.playing) return;
-      await pause(2300);
+      await pause(3800);
       if (me !== flowRun) return;
     }
   }
@@ -289,7 +301,7 @@
       const gauge = Array.from({ length: ticks }, (_, i) => `<rect x="-4" y="-104" width="8" height="25" rx="4" transform="rotate(${-90 + i * 180 / (ticks - 1)})" class="${(i + .5) / ticks <= billed / goal ? 'is-full' : ''}"/>`).join('');
       const source = (name, count, sizes, tone, on) => `<li><span>${name}<b class="${on ? 'is-fresh' : ''}">${count}</b></span><svg viewBox="0 0 324 30" aria-hidden="true"><path d="M0 15H324"/>${sizes.map((v, i) => `<circle cx="${8 + i * 24}" cy="15" r="${v}" class="is-${tone}"/>`).join('')}</svg></li>`;
       return `<button type="button" class="cb-panel cb-goal is-5" data-look="invoices"><strong>This week’s goal</strong><svg viewBox="-120 -110 240 122" aria-hidden="true">${gauge}</svg><span class="cb-goal-text"><b class="${s === 7 ? 'is-fresh' : ''}">${money(billed)}</b>of ${money(goal)}</span></button>
-        <div class="cb-panel cb-sources is-7"><strong>Where requests come from</strong><ul>${source('Text and email', s ? 7 : 6, [3, 5, 2, 6, 3, 2, 7, 4, 3, 5, 2, 4, 6, s ? 9 : 3], 'gold', s === 1)}${source('Phone calls', 5, [2, 4, 6, 3, 2, 5, 3, 8, 3, 2, 4, 3, 5, 4], 'teal')}${source('Website', 3, [2, 2, 4, 2, 3, 2, 2, 5, 2, 4, 2, 3, 2, 4], 'ink')}</ul></div>`;
+        <div class="cb-panel cb-sources is-7"><strong>Where requests come from</strong><ul>${source('Text and email', s ? 7 : 6, [3, 5, 2, 6, 3, 2, 7, 4, 3, 5, 2, 4, 6, s ? 9 : 3], 'gold', s === 1)}${source('Phone calls', 5 + calls().length, [2, 4, 6, 3, 2, 5, 3, 8, 3, 2, 4, 3, 5, calls().length ? 7 : 4], 'teal')}${source('Website', 3, [2, 2, 4, 2, 3, 2, 2, 5, 2, 4, 2, 3, 2, 4], 'ink')}</ul></div>`;
     },
     board(b, s) {
       const card = (i, text, on) => press('person:' + (i < 0 ? 'story' : i), `<b>${who(b, i)[0]}</b><small>${text}</small>`, on ? 'is-fresh' : '');
@@ -318,26 +330,75 @@
   function home(b, s) {
     const week = booked(b, s), hours = week.reduce((sum, e) => sum + e[2], 0), wed = 24 - week.filter(e => e[0] === 2).reduce((sum, e) => sum + e[2], 0);
     const stats = {
-      goal: [['customers', s ? 15 : 14, 'New requests', 1], ['calendar', week.length, 'Visits this week', 2], ['invoices', s >= 6 ? 18 : 17, 'Invoices sent', 6]],
+      goal: [['customers', (s ? 15 : 14) + calls().length, 'New requests', 1], ['calendar', week.length, 'Visits this week', 2], ['invoices', s >= 6 ? 18 : 17, 'Invoices sent', 6]],
       board: [['customers', s ? 10 : 9, 'Open leads', 1], ['calendar', week.length, 'Jobs this week', 2], ['customers', 6, 'Estimates out', 0]],
       chairs: [['calendar', week.length, 'Bookings', 2], ['calendar', wed, 'Open hours Wed', s === 2 ? 2 : 4], ['customers', s ? 4 : 3, 'New faces', 1]],
       homes: [['calendar', week.length, 'Homes this week', 2], ['calendar', hours, 'Hours booked', 2], ['team', s >= 5 ? 4 : 3, 'Keys on the hook', 5]]
     }[b.kind];
-    const waiting = +(s === 1 || s === 3 || s === 5);
+    const called = calls().find(c => c.status === 'New'), story = +(s === 1 || s === 3 || s === 5), waiting = story + (called ? 1 : 0);
     const card = ([to, value, label, at], tone = '') => `<button type="button" class="cb-stat ${tone}${at && at === s ? ' is-fresh' : ''}" data-look="${to}"><b>${value}</b><span>${icon(tools[to][1])}${label}</span></button>`;
     const next = week.filter(e => !past(b, s, e) && e[1] >= (e[0] === today(b, s) ? now(b, s)[1] - .8 : 0)).slice(0, 3);
-    const latest = [...(s ? [-1] : []), 3, 0, 4].slice(0, 3);
-    const tasks = { 1: ['inbox', `${b.first} is waiting for a reply`, b.short[0]], 3: ['inbox', `${b.first} is waiting for a reply`, b.short[1]], 5: ['invoices', 'An invoice is ready', `Look it over, then send it to ${b.first}.`] }[s] || ['inbox', 'You’re all caught up', 'Nothing needs you right now.'];
+    const latest = [...b.people.keys()].filter(lead).reverse().concat(s ? [-1] : [], [3, 0, 4]).slice(0, 3);
+    const tasks = { 1: ['inbox', `${b.first} is waiting for a reply`, b.short[0]], 3: ['inbox', `${b.first} is waiting for a reply`, b.short[1]], 5: ['invoices', 'An invoice is ready', `Look it over, then send it to ${b.first}.`] }[s] || (called && ['sheet', `${esc(called.name)} called`, 'Nobody could pick up. It’s in the sheet.']) || ['inbox', 'You’re all caught up', 'Nothing needs you right now.'];
     const quick = [['book', 'calendar', 'Book'], ['new', 'inbox', 'Email'], ['link', 'invoices', 'Get paid'], ['flow:own', 'flows', 'Automate']];
     const pocket = `<div class="cb-pocket"><small>${days[today(b, s)]}, June ${8 + today(b, s)}</small><h3>Good ${now(b, s)[1] < 12 ? 'morning' : 'afternoon'}</h3><button type="button" class="cb-need${waiting ? ' is-fresh' : ''}" data-look="${tasks[0]}">${icon(waiting ? tools[tasks[0]][1] : glyphs.tick)}<span><b>${tasks[1]}</b><small>${tasks[2]}</small></span></button>
       <div class="cb-quick">${quick.map(q => press(q[0], `<i>${icon(tools[q[1]][1])}</i>${q[2]}`)).join('')}</div>
       <div class="cb-tiles">${stats.map(x => `<button type="button" data-look="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join('')}</div>
       <h4>Coming up</h4><div class="cb-day-list">${next.map(e => press('event:' + (e[5] < 0 ? 'story' : b.events.indexOf(e)), `<time>${time(e[1])}<small>${e[0] === today(b, s) ? 'Today' : days[e[0]]}</small></time><span><b>${e[4]}</b><small>${who(b, e[5])[0]}</small></span>`, '', `data-tone="${e[3]}"`)).join('') || '<p class="cb-none">That’s everything for this week.</p>'}</div></div>`;
-    return `${pocket}<div class="cb-home is-${b.kind}"><div class="cb-stats">${stats.map(x => card(x)).join('')}${card([s === 5 ? 'invoices' : 'inbox', waiting, 'Waiting on you'], 'is-gold')}</div>${panels[b.kind](b, s)}
+    return `${pocket}<div class="cb-home is-${b.kind}"><div class="cb-stats">${stats.map(x => card(x)).join('')}${card([s === 5 ? 'invoices' : called && !story ? 'sheet' : 'inbox', waiting, 'Waiting on you'], 'is-gold')}</div>${panels[b.kind](b, s)}
       <div class="cb-panel cb-next is-5"><strong>Coming up ${press('go:calendar', 'Calendar')}</strong>${next.length ? next.map(e => press('event:' + (e[5] < 0 ? 'story' : b.events.indexOf(e)), `<time>${e[0] === today(b, s) ? clock(e[1]) + (e[1] % 1 ? '' : ':00') : days[e[0]].slice(0, 3)}</time><span><b>${e[4]}</b><small>${who(b, e[5])[0]}</small></span>`, 'cb-line-item', `data-tone="${e[3]}"`)).join('') : '<p class="cb-none">That’s everything for this week.</p>'}</div>
       <div class="cb-panel cb-latest is-7"><strong>Latest customers ${press('go:customers', 'See all')}</strong>${latest.map((p, i) => press('person:' + (p < 0 ? 'story' : p), `${face(who(b, p)[0])}<b>${who(b, p)[0]}</b>${badge(state(b, s, p))}`, `cb-line-item${p < 0 && !i ? ' is-fresh' : ''}`)).join('')}</div></div>`;
   }
-  const screens = { home, inbox, calendar, team, customers, invoices, flows };
+
+  // ---- the sheet: inquiries as rows. A booked row reads its person and time from the calendar.
+  const calls = () => (ui.sheet?.rows || []).filter(r => r.call);
+  const over = (b, s, row) => sheets.booked(row) && past(b, s, b.events[row.visit]);
+  // Sample clock times: each change is a minute after the last thing that happened in the story.
+  const beat = (b, s) => s >= 5 ? [b.visit[1][0], Math.round((b.visit[1][1] + b.visit[1][2]) * 60) + [1, 6, 9][s - 5]] : [0, [492, 522, 524, 970, 972][s]];
+  const clockAt = ([d, m]) => `${days[d].slice(0, 3)} ${exact(Math.floor(m / 60), m % 60)} ${m >= 720 ? 'PM' : 'AM'}`;
+  // Who did what, where it can be seen, and who was told. note is [kind, text] for the bell.
+  function record(who_, what, to, note) {
+    if (!ui.sheet) return;
+    const b = co(), [d, m] = beat(b, step), log = ui.sheet.log;
+    log.push({ at: [d, m + log.filter(e => e.step === step).length + 1], step, who: who_, what, to, note, seen: false });
+  }
+  function activity(b, s) {
+    const told = [[1, b.first, 'texted about a repair', 'mail:story', 'You got a notification'], [2, 'You', `booked ${b.first} with ${b.crew[0][0]}, ${short(slot(b, 0))}`, 'event:story', `${b.crew[0][0]} got the job in ${app('team')}`], [3, b.first, 'asked for another day', 'mail:story', 'You got a notification'], [4, 'You', `moved ${b.first} to ${short(slot(b, 4))}`, 'event:story', `${b.crew[0][0]} and ${b.first} were told`], [5, b.crew[0][0], `finished at ${b.first}’s`, 'go:team', 'You got a notification'], [6, 'You', `sent ${b.first} an invoice`, 'bill:story', `${b.first} got a text`], [7, b.first, `paid ${money(b.price)}`, 'bill:story', 'You got a notification']];
+    return [...told.filter(t => t[0] <= s).map(t => ({ at: beat(b, t[0]), who: t[1], what: t[2], to: t[3], told: t[4] })), ...ui.sheet.log.map(e => ({ ...e, told: e.note?.[1] }))].map((e, i) => [e, i]).sort((x, y) => y[0].at[0] - x[0].at[0] || y[0].at[1] - x[0].at[1] || y[1] - x[1]).map(x => x[0]);
+  }
+  function sheet(b, s) {
+    if (!ui.sheet) return '';
+    const rows = ui.sheet.rows, call = calls()[0], from = now(b, s);
+    const pick = (row, field, label, list, off = '') => `<select data-cell="${row.id}:${field}" aria-label="${label}, ${esc(row.name)}"${off ? ' disabled' : ''}>${list}</select>`;
+    const line = (row, i) => {
+      const e = sheets.booked(row) ? b.events[row.visit] : null, done = over(b, s, row), is = sheets.status(row, done), crew = e ? e[3] : row.crew, name = esc(row.name);
+      const type = (field, value, label, more = '') => `<input data-cell="${row.id}:${field}" value="${value}" aria-label="${label}, row ${i + 2}" autocomplete="off" ${more}>`;
+      const long = e ? e[2] : 1, busy = busyTimes(b, e ? row.visit : -1), here = e && `${e[0]}:${e[1]}`;
+      const hours = crew === undefined ? '' : days.map((d, n) => { const list = Array.from({ length: 8 }, (_, k) => b.from + k).concat(e && e[0] === n && e[1] % 1 ? [e[1]] : []).sort((x, y) => x - y).filter(t => `${n}:${t}` === here || t + long <= b.from + 8 && (n > from[0] || n === from[0] && t > from[1])); return hours_(d, n, list, here, t => sheets.clash(busy, [n, t, long, crew])); }).join('');
+      const open = e ? 'event:' + row.visit : row.person !== undefined ? 'person:' + row.person : '';
+      return `<tr data-row="${row.id}" class="${ui.sheet.hot === row.id ? 'is-hot' : ''}"><th scope="row">${open ? press(open, i + 2, '', `aria-label="Row ${i + 2}, open ${name} in ${e ? 'the calendar' : 'customers'}"`) : i + 2}</th><td data-label="Name">${type('name', name, 'Name', 'maxlength="40"')}</td><td data-label="Needs">${type('need', esc(row.need), 'Needs', 'maxlength="40"')}</td><td data-label="Value">${type('value', money(row.value), 'Value', 'inputmode="decimal" maxlength="12"')}</td>
+        <td data-label="Status" data-is="${is}">${pick(row, 'status', 'Status', sheets.statuses.map(x => `<option${x === is ? ' selected' : ''}>${x}</option>`).join(''))}</td>
+        <td data-label="Person">${is === 'New' || is === 'Not a fit' ? '<span>Qualify first</span>' : pick(row, 'crew', 'Person', `${crew === undefined ? '<option value="">Pick a person</option>' : ''}${b.crew.map((c, n) => `<option value="${n}"${n === crew ? ' selected' : ''}>${c[0]}</option>`).join('')}`, done)}</td>
+        <td data-label="Time">${is === 'New' || is === 'Not a fit' ? '<span></span>' : crew === undefined ? '<span>Pick a person</span>' : pick(row, 'time', 'Time', (e ? '' : '<option value="">Pick a time</option>') + hours, done)}</td></tr>`;
+    };
+    const story = s ? { name: b.full, need: b.job, value: b.price, status: s >= 5 ? 'Done' : s >= 2 ? 'Booked' : 'New' } : null;
+    const all = [...rows.map(row => ({ value: row.value, status: sheets.status(row, over(b, s, row)) })), ...(story ? [story] : [])], sum = sheets.summary(all);
+    const e = call && sheets.booked(call) ? b.events[call.visit] : null, first = call && esc(call.name.split(' ')[0]), n = call && rows.indexOf(call) + 2;
+    const hint = !call ? ['Start with a missed call', 'Then follow it across the workspace.', press('missed', icon(glyphs.call) + 'Play the missed call', 'cb-main-go')]
+      : e ? [`${first} is booked`, `${b.crew[e[3]][0]}, ${short(e)}. See where it went.`, [['event:' + call.visit, 'Calendar'], ['person:' + call.person, 'Customer'], ['go:team', 'Team chat'], ['go:home', 'Dashboard']].map(x => press(x[0], x[1], 'cb-plain')).join('')]
+      : call.status === 'Not a fit' ? [`${first} isn’t a fit`, 'Nothing was booked. Change the status to pick it up again.', '']
+      : call.status === 'New' ? [`${first} called and nobody could pick up`, `The details are in row ${n}. Change the status to Qualified.`, press('cell:' + call.id + ':status', `Go to row ${n}`, 'cb-plain')]
+      : call.crew === undefined ? [`${first} is a good lead`, 'Now pick who should go.', press('cell:' + call.id + ':crew', 'Pick a person', 'cb-plain')]
+      : [`${b.crew[call.crew][0]} will go`, `Pick a time in row ${n}. Busy times are marked.`, press('cell:' + call.id + ':time', 'Pick a time', 'cb-plain')];
+    const list = activity(b, s);
+    return `<div class="cb-ledger"><div class="cb-hint" aria-live="polite"><span><b>${hint[0]}</b><small>${hint[1]}</small></span><span>${hint[2]}</span></div>
+      <div class="cb-cells" tabindex="0" role="region" aria-label="Inquiries, scrolls sideways on small screens"><table><caption>Sample inquiries. Change any cell.</caption><thead><tr><th scope="col"><span>Row</span></th>${['Name', 'Needs', 'Value', 'Status', 'Person', 'Time'].map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(line).join('')}${story ? `<tr class="is-story"><th scope="row">${press(s >= 2 ? 'event:story' : 'person:story', rows.length + 2, '', `aria-label="Row ${rows.length + 2}, open ${b.full}"`)}</th><td data-label="Name">${b.full}</td><td data-label="Needs">${b.job}</td><td data-label="Value">${money(b.price)}</td><td data-label="Status" data-is="${story.status}">${story.status}</td><td data-label="Person">${s >= 2 ? b.crew[0][0] : ''}</td><td data-label="Time">${s >= 2 ? short(slot(b, s)) : ''}</td></tr>` : ''}</tbody></table></div>
+      <dl class="cb-sums"><div><dt>Rows</dt><dd data-sum="rows">${sum.rows}</dd></div>${sheets.statuses.map(x => `<div data-is="${x}"><dt>${x}</dt><dd data-sum="${x}">${sum.counts[x]}</dd></div>`).join('')}<div><dt>Total value</dt><dd data-sum="total">${money(sum.total)}</dd></div></dl>
+      <div class="cb-latest-change">${list.length ? `<span><b>${list[0].who}</b> ${list[0].what}</span>` : '<span>Every change is written down, with who was told.</span>'}${press('trail', `Activity <i>${list.length}</i>`, 'cb-plain', `aria-expanded="${Boolean(ui.sheet.wide)}" aria-controls="cb-trail"`)}</div>
+      <div class="cb-trail${ui.sheet.wide ? ' is-open' : ''}" id="cb-trail"><h3>Activity</h3>${list.length ? `<ol>${list.map(x => `<li>${press(x.to, `<time>${clockAt(x.at)}</time><span><b>${x.who}</b> ${x.what}<small${x.told ? '' : ' class="is-quiet"'}>${x.told ? icon(glyphs.bell) + x.told : 'Nobody was notified'}</small></span>`)}</li>`).join('')}</ol>` : '<p>Nothing yet. Every change shows up here, with who was told.</p>'}</div></div>`;
+  }
+  const hours_ = (day, n, list, here, taken) => list.length ? `<optgroup label="${day}">${list.map(t => { const hit = `${n}:${t}` !== here && taken(t); return `<option value="${n}:${t}"${`${n}:${t}` === here ? ' selected' : ''}>${day.slice(0, 3)} ${time(t)}${hit ? ', busy' : ''}</option>`; }).join('')}</optgroup>` : '';
+  const screens = { home, inbox, calendar, team, customers, sheet, invoices, flows };
 
   root.innerHTML = `
     <div class="cb-setup"><div>
@@ -351,10 +412,10 @@
     <div class="cb-scene">
       <div class="cb-phone" id="cb-phone"><small class="cb-cap">Your customer’s</small><div class="cb-glass"><div class="cb-status" aria-hidden="true"><span data-clock></span><i></i><svg viewBox="0 0 46 12"><path d="M0 9h2v3H0zM4 7h2v5H4zM8 4h2v8H8zM12 1h2v11h-2z"/><rect x="24" y="1.5" width="18" height="9" rx="2.8" fill="none" stroke="currentColor"/><rect x="26" y="3.5" width="12" height="5" rx="1.2"/><path d="M43.5 4.5v3"/></svg></div><header><i data-shop-letter></i><b data-shop></b></header><div class="cb-chat" role="log" aria-label="Sample text messages"></div><div class="cb-pay" aria-live="polite"></div><footer><span class="cb-plus" aria-hidden="true">+</span><span class="cb-field"></span><button type="button" data-send aria-label="Send the text">${icon('<path d="M12 19V5M6 11l6-6 6 6"/>')}</button></footer><u aria-hidden="true"></u></div></div>
       <div class="cb-device"><small class="cb-cap">Your phone</small><div class="cb-frame"><div class="cb-app"><div class="cb-top" aria-hidden="true"><span data-clock></span><svg viewBox="0 0 46 12"><path d="M0 9h2v3H0zM4 7h2v5H4zM8 4h2v8H8zM12 1h2v11h-2z"/><rect x="24" y="1.5" width="18" height="9" rx="2.8" fill="none" stroke="currentColor"/><rect x="26" y="3.5" width="12" height="5" rx="1.2"/><path d="M43.5 4.5v3"/></svg></div><nav class="cb-side" role="tablist" aria-label="Look at any of the screens" aria-orientation="vertical"><p><i data-shop-letter></i><b data-shop></b></p>${keys.map(key => `<button type="button" role="tab" data-node="${key}" aria-controls="cb-${key}">${icon(tools[key][1])}<span>${tools[key][0]}</span><em></em></button>`).join('').replace('<span>Dashboard<', '<span><b>Dashboard</b><i>Home</i><').replace('<span>Team chat<', '<span><b>Team chat</b><i>Chat</i><')}<button type="button" class="cb-more-go" data-more aria-expanded="false">${icon(glyphs.more)}<span>More</span><em></em></button><div class="cb-uses" data-uses></div></nav>
-        <div class="cb-more" hidden>${['customers', 'invoices', 'flows'].map(key => `<button type="button" data-look="${key}">${icon(tools[key][1])}${tools[key][0]}</button>`).join('')}</div>
+        <div class="cb-more" hidden>${['customers', 'sheet', 'invoices', 'flows'].map(key => `<button type="button" data-look="${key}">${icon(tools[key][1])}${tools[key][0]}</button>`).join('')}</div>
         <div class="cb-main"><header class="cb-bar"><b data-title></b><span class="cb-from" data-from></span><span data-date></span><form class="cb-ask" data-form="ask" role="search"><label>${icon(glyphs.find)}<input name="text" maxlength="80" autocomplete="off" aria-label="Ask about your week" placeholder="Ask about your week"></label><div class="cb-answers" aria-live="polite" hidden></div></form><button type="button" class="cb-bell" data-bell aria-expanded="false" aria-label="Notifications">${icon(glyphs.bell)}<em></em></button><button type="button" class="cb-add" data-add aria-expanded="false">${icon(glyphs.plus)}New</button></header><div class="cb-alerts" hidden></div><div class="cb-menu" hidden>${[['book', 'calendar', 'Book a visit'], ['new', 'inbox', 'Write an email'], ['write:0', 'customers', 'Text a customer'], ['link', 'invoices', 'Send a payment link'], ['flow:own', 'flows', 'Build a workflow']].map(m => press(m[0], icon(tools[m[1]][1]) + m[2])).join('')}</div><div class="cb-screen">${keys.map(key => `<section id="cb-${key}" data-screen="${key}" role="tabpanel" aria-label="${tools[key][0]}, sample screen"></section>`).join('')}</div><p class="cb-toast" role="status"></p></div></div></div></div>
     </div>
-    <div class="cb-cue"><div aria-live="polite"><small data-who></small><p data-say></p></div><button type="button" class="cb-go" data-go></button><a class="cb-go" data-ask href="/start?offer=custom">Build mine</a><button type="button" class="cb-again" data-again>Play it again</button></div>
+    <div class="cb-cue"><div aria-live="polite"><small data-who></small><p data-say></p></div><button type="button" class="cb-go" data-go></button><span class="cb-ride" hidden><button type="button" data-hold></button><button type="button" class="cb-go" data-on>Next</button></span><a class="cb-go" data-ask href="/start?offer=custom">Build mine</a><button type="button" class="cb-again" data-again>Play it again</button></div>
     <p class="cb-jump">Skip to: ${chapters.map((_, i) => `<button type="button" data-chapter="${i}"></button>`).join('')}<button type="button" data-act="watch">Watch a workflow</button></p><dialog class="cb-view" aria-label="Sample picture"></dialog>`;
 
   const go = $('[data-go]'), nodes = $$('[data-node]');
@@ -362,11 +423,12 @@
   function phone(sent, typing, paying) {
     const b = co(), [, done, bill, settled] = stamp(b);
     const lines = [[1, 'me', b.ask], [2, 'them', b.r1], [3, 'me', b.ask2], [4, 'them', b.r2], [6, 'them', `${b.bill}<b>Invoice 1048<em>${money(b.price)}</em></b>${sent >= 7 ? '<strong>Paid</strong>' : `<button type="button" data-send>Pay ${money(b.price)}</button>`}`], [7, 'them', `Payment received. Thank you, ${b.first}!`]].filter(l => l[0] <= sent);
-    const next = sent === 0 ? b.ask : sent === 2 && !typing ? b.ask2 : '', latest = lines.at(-1);
+    // Only what just arrived moves, not the message before it.
+    const arrived = n => n === sent && !typing && !paying ? ' is-fresh' : '', next = sent === 0 ? b.ask : sent === 2 && !typing ? b.ask2 : '', latest = lines.at(-1);
     $$('[data-shop]').forEach(el => { el.innerHTML = b.shop; }); $$('[data-shop-letter]').forEach(el => { el.textContent = (setup.name || b.shop)[0].toUpperCase(); });
     const clockNow = ['8:42', '8:42', '8:44', '4:10', '4:12', done, bill, settled][sent]; $$('[data-clock]').forEach(el => { el.textContent = clockNow; }); $('[data-phone-label]').textContent = `${b.first}’s phone`;
     const box = $('.cb-chat');
-    box.innerHTML = `<small>Text Message<br>${sent < 5 ? 'Today' : days[b.visit[1][0]]}</small>` + lines.map(l => `${snap(b, l[0]).replace('cb-pic', `cb-pic is-${l[1]}${l[0] === sent ? ' is-fresh' : ''}`)}<p class="is-${l[1]}${l[0] === sent ? ' is-fresh' : ''}">${l[2]}</p>`).join('') + (latest?.[1] === 'me' && !typing ? '<small class="is-right">Delivered</small>' : '') + (typing ? '<p class="is-them is-typing"><i></i><i></i><i></i></p>' : '');
+    box.innerHTML = `<small>Text Message<br>${sent < 5 ? 'Today' : days[b.visit[1][0]]}</small>` + lines.map(l => `${snap(b, l[0]).replace('cb-pic', `cb-pic is-${l[1]}${arrived(l[0])}`)}<p class="is-${l[1]}${arrived(l[0])}">${l[2]}</p>`).join('') + (latest?.[1] === 'me' && !typing ? '<small class="is-right">Delivered</small>' : '') + (typing ? '<p class="is-them is-typing"><i></i><i></i><i></i></p>' : '');
     box.scrollTop = box.scrollHeight;
     $('.cb-pay').innerHTML = paying ? `<div><small>Pay ${b.shop}</small><b>${money(b.price)}.00</b><p><i>VISA</i>ending 4242</p><span class="${paying === 'done' ? 'is-done' : ''}">${paying === 'done' ? icon(glyphs.tick) + 'Paid' : 'Paying…'}</span><small>Secure checkout by ${app('pay')}</small></div>` : '';
     $('.cb-field').textContent = next || 'Text Message';
@@ -375,8 +437,15 @@
 
   function paint(key, s) {
     const b = co(), panel = $(`[data-screen="${key}"]`);
-    if (key !== 'calendar' || panel.dataset.biz !== biz || panel.dataset.moved !== JSON.stringify([ui.moved, ui.added, setup])) { panel.innerHTML = screens[key](b, s); panel.dataset.biz = biz; panel.dataset.moved = JSON.stringify([ui.moved, ui.added, setup]); }
+    // The sheet is repainted while someone moves through its cells, so keep their place.
+    const cell = key === 'sheet' && panel.contains(document.activeElement) && document.activeElement.dataset, was = panel.querySelector('.cb-cells'), spot = was && [was.scrollLeft, was.scrollTop, panel.scrollTop, panel.firstElementChild.scrollTop];
+    if (key !== 'calendar' || panel.dataset.biz !== biz || panel.dataset.moved !== JSON.stringify([ui.moved, ui.added, setup, ui.sheet?.rows])) { panel.innerHTML = screens[key](b, s); if (key !== 'sheet') panel.dataset.biz = biz; panel.dataset.moved = JSON.stringify([ui.moved, ui.added, setup, ui.sheet?.rows]); }
     if (key === 'calendar') placeCalendar(b, s);
+    if (cell && panel.firstElementChild) {
+      const to = panel.querySelector(cell.cell ? `[data-cell="${cell.cell}"]` : `[data-act="${cell.act}"]`) || panel.querySelector('.cb-hint button, .cb-cells');
+      [panel.querySelector('.cb-cells').scrollLeft, panel.querySelector('.cb-cells').scrollTop, panel.scrollTop, panel.firstElementChild.scrollTop] = spot;
+      to.focus({ preventScroll: true });
+    }
     const talk = panel.querySelector('.cb-say'), letters = panel.querySelector('.cb-letters');
     if (talk) talk.scrollTop = talk.scrollHeight;
     if (letters) letters.scrollTop = 0;
@@ -390,7 +459,7 @@
     $('[data-title]').textContent = tools[screen][0]; $('[data-from]').innerHTML = app(screen) ? mark(source(screen)) + source(screen) : '';
     nodes.forEach(n => { if (n.dataset.node === 'phone') return; const on = n.dataset.node === screen; n.setAttribute('aria-selected', String(on)); n.tabIndex = on ? 0 : -1; });
     $('[data-node=phone]').setAttribute('aria-pressed', String(name === 'phone')); $('[data-swap]').setAttribute('aria-pressed', String(name !== 'phone'));
-    $('[data-more]').classList.toggle('is-on', ['customers', 'invoices', 'flows'].includes(screen)); fold();
+    $('[data-more]').classList.toggle('is-on', ['customers', 'sheet', 'invoices', 'flows'].includes(screen)); fold();
     if (name === 'phone') $('.cb-chat').scrollTop = 1e6;
   }
 
@@ -414,10 +483,13 @@
 
   // ---- notifications: what happened, newest first, and which kinds to hear about
   const kinds = { mail: 'New messages', team: 'Your team', calendar: 'Schedule changes', pay: 'Payments' };
-  const alerts = (b, s) => [[7, 'pay', `${b.first} paid ${money(b.price)}`, 'bill:story'], [6, 'pay', `${b.first} has the invoice`, 'bill:story'], [5, 'pay', 'An invoice is ready for you to check', 'bill:story'], [4, 'calendar', b.moved, 'event:story'], [3, 'text', `${b.first} asked for a change`, 'mail:story'], [2, 'team', `${b.crew[0][0]} has the job`, 'go:team'], [1, 'text', `${b.full} wrote to you`, 'mail:story'], ...b.mail.slice(0, 2).map((m, i) => [0, 'mail', `${m[0]}: ${m[1]}`, 'mail:' + i, via(b, i)])].filter(n => n[0] <= s && !ui.mute.has(n[1] === 'text' ? 'mail' : n[1]));
+  const alerts = (b, s) => sorted_(b, [...(ui.sheet?.log || []).filter(e => e.note).map(e => [e.step, e.note[0], e.note[1], e.to, '', !e.seen, e.at]), [7, 'pay', `${b.first} paid ${money(b.price)}`, 'bill:story'], [6, 'pay', `${b.first} has the invoice`, 'bill:story'], [5, 'pay', 'An invoice is ready for you to check', 'bill:story'], [4, 'calendar', b.moved, 'event:story'], [3, 'text', `${b.first} asked for a change`, 'mail:story'], [2, 'team', `${b.crew[0][0]} has the job`, 'go:team'], [1, 'text', `${b.full} wrote to you`, 'mail:story'], ...b.mail.slice(0, 2).map((m, i) => [0, 'mail', `${m[0]}: ${m[1]}`, 'mail:' + i, via(b, i)])].filter(n => (n[6] || n[0] <= s) && !ui.mute.has(n[1] === 'text' ? 'mail' : n[1])));
+  // Changes in the sheet take their place among the story's own news, newest first.
+  const sorted_ = (b, list) => { const at = n => n[6] || (n[0] ? beat(b, n[0]) : [0, 0]); return ui.sheet?.log.length ? list.map((n, i) => [n, i]).sort((x, y) => at(y[0])[0] - at(x[0])[0] || at(y[0])[1] - at(x[0])[1] || (x[0][6] && y[0][6] ? y[1] - x[1] : x[1] - y[1])).map(x => x[0]) : list; };
+  const unheard = n => n[5] ?? n[0] > ui.heard;
   function paintAlerts() {
     const list = alerts(co(), step).slice(0, 5);
-    $('.cb-alerts').innerHTML = `<h4>Notifications</h4>${list.map(n => press(n[3], `${mark(n[4] || app(n[1]))}<span>${n[2]}</span>`, n[0] > ui.heard ? 'is-new' : '')).join('') || '<p>Nothing to see. Turn one on below.</p>'}<h4>Tell me about</h4><div>${Object.entries(kinds).map(([k, label]) => press('mute:' + k, label, '', pressed(!ui.mute.has(k)))).join('')}</div>`;
+    $('.cb-alerts').innerHTML = `<h4>Notifications</h4>${list.map(n => press(n[3], `${mark(n[4] || app(n[1]))}<span>${n[2]}</span>`, unheard(n) ? 'is-new' : '')).join('') || '<p>Nothing to see. Turn one on below.</p>'}<h4>Tell me about</h4><div>${Object.entries(kinds).map(([k, label]) => press('mute:' + k, label, '', pressed(!ui.mute.has(k)))).join('')}</div>`;
   }
 
   // A closer look at one of the sample pictures, with the other two a tap away.
@@ -431,16 +503,24 @@
   // The New menu, and the More sheet on a phone.
   function fold(name) {
     $('.cb-answers').hidden = true;
-    if (name === 'bell') { paintAlerts(); ui.heard = step; }
+    if (name === 'bell') { paintAlerts(); ui.heard = step; ui.sheet?.log.forEach(e => { e.seen = true; }); }
     [['add', '.cb-menu'], ['more', '.cb-more'], ['bell', '.cb-alerts']].forEach(([key, box]) => { const open = key === name && $(box).hidden; $(box).hidden = !open; $(`[data-${key}]`).setAttribute('aria-expanded', String(open)); if (open) $(box + ' button').focus({ preventScroll: true }); });
+  }
+
+  // Captions change in one place, and fade in so the eye can keep up.
+  function say(name, text) {
+    const who_ = $('[data-who]'), line = $('[data-say]');
+    if (who_.textContent === name && line.textContent === text) return;
+    who_.textContent = name; line.textContent = text;
+    if (!still()) line.parentElement.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' });
   }
 
   function cue() {
     const b = co(), end = step === last;
     const [name, text, label] = end ? ['That’s the whole visit', `${b.first} asked once. Nobody typed it in twice.`, ''] : cues[step](b);
-    $('[data-who]').textContent = name; $('[data-say]').textContent = text;
+    say(name, text); paintRide();
     go.textContent = label; go.hidden = end || busy; $('[data-ask]').hidden = $('[data-again]').hidden = !end || busy;
-    root.classList.toggle('is-busy', busy); Object.assign(root.dataset, { biz, suite: setup.suite, chat: setup.chat, crm: setup.crm, pay: setup.pay, device: tiny.matches ? 'phone' : setup.device });
+    root.classList.toggle('is-busy', busy); Object.assign(root.dataset, { biz, sheet: ui.sheet ? 'yes' : 'no', suite: setup.suite, chat: setup.chat, crm: setup.crm, pay: setup.pay, device: tiny.matches ? 'phone' : setup.device });
     $$('.cb-on [data-set]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.set === 'device:' + setup.device)));
     $('[data-uses]').innerHTML = '<small>Working together</small>' + [['go:inbox', 'inbox'], ['go:team', 'team'], ['go:customers', 'customers'], ['go:invoices', 'invoices'], ['write:0', 'text'], ['book', 'book'], ['booked', 'books'], ['files', 'files'], ['flow:own', 'promo'], ['go:flows', 'auto']].filter(([, k], i, all) => all.findIndex(x => app(x[1]) === app(k)) === i).map(([to, k]) => press(to, mark(app(k)) + `<span>${app(k)}</span>`, '', `title="${app(k)}" aria-label="${app(k)}"`)).join('');
     $('[data-ask]').textContent = setup.name ? `Build this for ${setup.name}` : 'Build one for my company';
@@ -449,7 +529,7 @@
     $$('[data-chapter]').forEach((el, i) => { el.textContent = chapters[i][0](b); el.setAttribute('aria-current', String(step >= chapters[i][1] && (i === chapters.length - 1 || step < chapters[i + 1][1]))); });
     $('[data-node=inbox] em').textContent = b.mail.slice(0, 2).filter((_, i) => !ui.read.has(String(i)) && !ui.gone.has(String(i))).length + (step === 1 || step === 3) || '';
     $('[data-node=invoices] em').textContent = $('[data-more] em').textContent = step === 5 ? '1' : '';
-    const fresh = alerts(b, step).filter(n => n[0] > ui.heard).length; $('.cb-bell em').textContent = fresh || ''; $('.cb-bell').setAttribute('aria-label', `Notifications, ${fresh} new`);
+    const fresh = alerts(b, step).filter(unheard).length; $('.cb-bell em').textContent = fresh || ''; $('.cb-bell').setAttribute('aria-label', `Notifications, ${fresh} new`);
     const d = today(b, step); $('[data-date]').textContent = `${days[d]}, June ${8 + d}`;
   }
 
@@ -459,43 +539,70 @@
   function follow(s) { Object.assign(ui, { mail: 'story', tab: 'all', acct: '', hide: new Set(), room: 0, peek: null, person: null, bill: 'story', linking: false, find: '', booking: false, cal: co().view, day: s ? slot(co(), s)[0] : co().view === 'day' ? co().visit[0][0] : 0, off: new Set() }); Object.assign(ui.open, { inbox: s > 0, team: s > 0, invoices: s > 0 }); if (!s) ui.mail = '0'; }
 
   function jump(to, clean) {
-    run++; busy = false; step = to;
+    run++; busy = false; waiting?.drop(); dim(); step = to;
     if (clean || !ui) { flowRun++; ui = fresh(); }
     follow(to); phone(to); keys.forEach(key => paint(key, to)); show(rest(to)); cue();
   }
   const pause = ms => new Promise(done => setTimeout(done, still() ? 0 : ms));
 
+  // The tour moves one thing at a time and leaves each caption up long enough to read. Pause holds it there, and Next goes on.
+  const calmed = () => calm.matches || document.documentElement.classList.contains('motion-paused');
+  const settleIn = 900, reading = text => Math.max(3400, 1800 + plain(text).length * 50);
+  let waiting = null, rush = false, stopped = false, began = 0;
+  // A wait the visitor can hold or skip. Only the time for reading holds, so Pause never leaves a screen half changed.
+  function wait(ms, read) {
+    if (rush || calmed()) return Promise.resolve();
+    return new Promise(done => {
+      let left = ms, since = 0, timer = 0;
+      const end = () => { clearTimeout(timer); waiting = null; done(); }, play = () => { since = performance.now(); timer = setTimeout(end, left); };
+      waiting = { end, play, read, hold() { clearTimeout(timer); left -= performance.now() - since; }, drop() { clearTimeout(timer); waiting = null; } };
+      if (!read || !stopped) play();
+    });
+  }
+  const dim = () => $$('.is-now[data-node],.is-now[data-more]').forEach(el => el.classList.remove('is-now'));
+  function holdTour(on) {
+    stopped = on; if (waiting?.read) waiting[on ? 'hold' : 'play']();
+    paintRide();
+  }
+  function skip() { rush = true; waiting?.end(); }
+  function paintRide() { $('.cb-ride').hidden = !busy || calmed(); $('[data-hold]').innerHTML = icon(stopped ? glyphs.play : '<path d="M9 6v12M15 6v12"/>') + (stopped ? 'Play' : 'Pause'); }
+
   async function next() {
     if (busy || step >= last) return;
     const me = ++run, b = co(), to = step + 1, held = root.contains(document.activeElement);
-    const live = () => me === run;
-    busy = true; flowRun++; follow(to); cue();
-    if (to === 7) { show(small.matches ? 'phone' : view); phone(6, false, 'now'); await pause(1300); if (!live()) return; phone(6, false, 'done'); await pause(900); if (!live()) return; phone(7); await pause(small.matches ? 900 : 300); }
-    else if (to === 1 || to === 3) { show(small.matches ? 'phone' : view); phone(to); await pause(small.matches ? 900 : 650); }
-    else if (to !== 5) { phone(step, true); setTimeout(() => { if (live()) phone(to); }, still() ? 0 : 900); }
+    const live = () => me === run, stops = tour[to].filter(stop => stop[1]).length;
+    busy = true; rush = stopped = false; began = performance.now(); flowRun++; follow(to); cue();
+    if (held && !calmed()) $('[data-on]').focus({ preventScroll: true });
+    // What the customer does comes first, on their phone, before any screen changes.
+    if (to === 7) { show(small.matches ? 'phone' : view); phone(6, false, 'now'); await wait(1900); if (!live()) return; phone(6, false, 'done'); await wait(1700); if (!live()) return; phone(7); await wait(2200, true); }
+    else if (to === 1 || to === 3) { show(small.matches ? 'phone' : view); phone(to); await wait(2200, true); }
     if (!live()) return;
+    let n = 0, answered = ![2, 4, 6].includes(to);
     for (const [key, text] of tour[to]) {
-      if (key === 'calendar') paint(key, to - 1);
-      show(key);
-      if (key === 'calendar') await pause(480);
-      if (!live()) return;
-      paint(key, to);
-      const tab = nodes.find(n => n.dataset.node === key), node = tab.offsetParent || !$('[data-more]').offsetParent ? tab : $('[data-more]'); node.classList.add('is-now');
-      if (text) { $('[data-who]').textContent = tools[key][0]; $('[data-say]').textContent = text(b); }
-      await pause(text ? key === 'calendar' ? 1700 : 1500 : 250);
+      rush = false;
+      const words = text && text(b), tab = nodes.find(x => x.dataset.node === key), node = tab.offsetParent || !$('[data-more]').offsetParent ? tab : $('[data-more]');
+      paint(key, key === 'calendar' ? to - 1 : to);
+      show(key); node.classList.add('is-now');
+      if (words) say(tools[key][0] + (stops > 1 ? `, ${++n} of ${stops}` : ''), words);
+      if (!answered) phone(step, true);
+      // A stop with nothing to say is where the visitor takes over, so the next caption goes up with it.
+      if (!words) break;
+      await wait(settleIn); if (!live()) return;
+      // The screen is still by now, so the change on it is the only thing that moves.
+      if (key === 'calendar') paint(key, to);
+      if (!answered) { answered = true; await wait(900); if (!live()) return; phone(to); }
+      await wait(reading(words), true); if (!live()) return;
       node.classList.remove('is-now');
-      if (!live()) return;
     }
-    if (to === 2 || to === 4) phone(to);
-    step = to; busy = false;
+    rush = false; step = to; busy = false; dim();
     keys.forEach(key => { if (key !== view) paint(key, to); });
-    if (small.matches && (to === 2 || to === 6)) { await pause(300); if (!live()) return; show('phone'); }
+    if (small.matches && (to === 2 || to === 6)) show('phone');
     cue();
     if (held) (step === last ? $('[data-ask]') : go).focus({ preventScroll: true });
   }
 
   let quiet;
-  function toast(text) { const el = $('.cb-toast'); el.textContent = text; el.classList.add('is-on'); clearTimeout(quiet); quiet = setTimeout(() => el.classList.remove('is-on'), 2600); }
+  function toast(text) { const el = $('.cb-toast'); el.textContent = plain(text); el.classList.add('is-on'); clearTimeout(quiet); quiet = setTimeout(() => el.classList.remove('is-on'), 4200); }
 
   // Everything a visitor can press inside the screens.
   async function act(name) {
@@ -504,6 +611,9 @@
     const to = (key, change) => { Object.assign(ui, change); if (ui.open[key] === false) ui.open[key] = true; paint(key, step); show(key); };
     if (what === 'ask' || what === 'asks') { if (id) $('.cb-ask input').value = questionsToAsk[id]; else $('.cb-ask input').value = ''; tell(id && lookUp(b, step, questionsToAsk[id])); $(id ? '.cb-found' : '.cb-answers button').focus({ preventScroll: true }); return; }
     if (what === 'mute') { ui.mute[ui.mute.has(id) ? 'delete' : 'add'](id); paintAlerts(); cue(); $(`[data-act="${name}"]`).focus({ preventScroll: true }); return; }
+    if (what === 'missed') return missed();
+    if (what === 'trail') { ui.sheet.wide = !ui.sheet.wide; return paint('sheet', step); }
+    if (what === 'cell') { const el = $(`[data-cell="${name.slice(5)}"]`); bring(behavior => el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior })); el.focus({ preventScroll: true }); return; }
     if (what === 'mail') { if (id !== 'story') ui.read.add(id); if (ui.gone.has(id) !== (ui.tab === 'gone')) ui.tab = ui.gone.has(id) ? 'gone' : 'all'; to('inbox', { mail: id }); }
     else if (what === 'new') to('inbox', { mail: 'new' });
     else if (what === 'acct') { to('inbox', { acct: id, tab: 'all', find: '', mail: '' }); if (tiny.matches || setup.device === 'phone') { ui.open.inbox = false; paint('inbox', step); } }
@@ -516,7 +626,7 @@
     else if (what === 'book') { const first = id ? +id : days.findIndex((_, i) => openTimes(b, i).length); to('calendar', { booking: true, peek: null, bookDay: Math.max(0, first) }); $('.cb-booker [aria-pressed=true]')?.focus({ preventScroll: true }); return cue(); }
     else if (what === 'bookday') to('calendar', { bookDay: +id });
     else if (what === 'unbook') { ui.booking = false; paint('calendar', step); $('.cb-book-go').focus({ preventScroll: true }); return; }
-    else if (what === 'take') { const [t, crew] = openTimes(b, ui.bookDay).find(x => x[0] === +id), people = [...b.people.keys()].reverse(), idle = people.filter(p => !b.events.some(e => e[5] === p && !past(b, step, e))), p = idle[0] ?? people[ui.added.length % people.length]; ui.added.push([ui.bookDay, t, 1, crew, b.people[p][1], p]); Object.assign(ui, { booking: false, peek: b.events.length, day: ui.bookDay, off: new Set() }); keys.forEach(key => paint(key, step)); show('calendar'); toast(`${b.people[p][0]} booked online`); $('.cb-peek button')?.focus({ preventScroll: true }); return cue(); }
+    else if (what === 'take') { const [t, crew] = openTimes(b, ui.bookDay).find(x => x[0] === +id), people = [...businesses[biz].people.keys()].reverse(), idle = people.filter(p => !b.events.some(e => e[5] === p && !past(b, step, e))), p = idle[0] ?? people[ui.added.length % people.length]; ui.added.push([ui.bookDay, t, 1, crew, b.people[p][1], p]); Object.assign(ui, { booking: false, peek: b.events.length, day: ui.bookDay, off: new Set() }); if (ui.sheet) { ui.sheet.rows.push({ id: 'r' + (ui.sheet.rows.length + 1), name: plain(b.people[p][0]), need: plain(b.people[p][1]), value: 0, status: 'Qualified', person: p, visit: b.events.length }); delete ui.lane[p]; tellTeam(b.events.length); record(b.people[p][0], `booked online with ${b.crew[crew][0]}, ${short([ui.bookDay, t])}`, 'event:' + b.events.length, ['calendar', `${b.people[p][0]} booked online`]); } keys.forEach(key => paint(key, step)); show('calendar'); toast(`${b.people[p][0]} booked online`); $('.cb-peek button')?.focus({ preventScroll: true }); return cue(); }
     else if (what === 'booked') to('invoices', { bill: '1047', linking: false });
     else if (what === 'today') to('calendar', { day: today(b, step), cal: b.view, peek: null });
     else if (what === 'cal') to('calendar', { cal: id, peek: null });
@@ -526,7 +636,7 @@
     else if (what === 'event') { const e = id === 'story' ? visit(b, step) : b.events[id]; to('calendar', { peek: id === 'story' ? id : +id, day: e[0], off: new Set(), hide: new Set() }); $('.cb-peek button')?.focus({ preventScroll: true }); return cue(); }
     else if (what === 'unpeek') { const from = ui.peek; ui.peek = null; paint('calendar', step); $(`#cb-calendar [data-act="event:${from}"]`)?.focus({ preventScroll: true }); return; }
     else if (what === 'late' || what === 'free') { const e = b.events[id], spot = what === 'late' && fits(+id, e[0], e[1] + .5, e[3]) ? [e[0], e[1] + .5, e[3]] : opening(+id); if (spot) move(+id, spot); else toast('This week is full'); }
-    else if (what === 'tell') { const world = ui; for (const n of [1, 2, 3]) { world.told[id] = n; if (world !== ui) return; paint('calendar', step); await pause(700); } return; }
+    else if (what === 'tell') { const world = ui; for (const n of [1, 2, 3]) { world.told[id] = n; if (world !== ui) return; if (n === 3 && ui.sheet) { const e = b.events[id], person = who(b, e[5])[0]; tellTeam(+id); record('You', `let ${person} and ${b.crew[e[3]][0]} know the new time`, 'event:' + id, ['team', `${b.crew[e[3]][0]} has the new time`]); keys.forEach(key => key !== 'calendar' && paint(key, step)); cue(); } paint('calendar', step); await pause(1100); } return; }
     else if (what === 'room') to('team', { room: +id });
     else if (what === 'like') { const n = name.slice(5); ui.liked[ui.liked.has(n) ? 'delete' : 'add'](n); paint('team', step); }
     else if (what === 'at') { to('team', {}); const box = $('#cb-team textarea'); box.value = `@${b.crew[id][0]} `; box.focus({ preventScroll: true }); return; }
@@ -540,7 +650,7 @@
     else if (what === 'go') show(id);
     else if (what === 'flow') { flowRun++; to('flows', { flow: id === 'own' ? id : +id, at: -1, playing: false }); }
     else if (what === 'write' || what === 'files') { const who = id || (ui.person ?? 0); to('customers', { person: who === 'story' ? who : +who }); if (what === 'write') { $('.cb-quick-text input').focus({ preventScroll: true }); return cue(); } $('.cb-shots').scrollIntoView({ block: 'nearest' }); }
-    else if (what === 'stage') { const n = +name.split(':')[2]; ui.lane[id] = n; paint('customers', step); toast(`Moved to ${stages[n]}`); }
+    else if (what === 'stage') setStage(id, +name.split(':')[2]);
     else if (what === 'view') viewer(id, +name.split(':')[2]);
     else if (what === 'share') { const set = ui.shots[id] ||= new Set(), n = +name.split(':')[2]; set[set.has(n) ? 'delete' : 'add'](n); paint('customers', step); viewer(id, n, 'share'); }
     else if (what === 'when') { ui.own.when = +id; paint('flows', step); }
@@ -557,6 +667,99 @@
     if (document.activeElement === document.body) [...$$(`.cb-screen .is-on [data-act="${name}"]`), ...$$('.cb-screen .is-on .cb-main-go'), ...nodes].find(el => el.offsetParent && (el.dataset.node ? el.dataset.node === screen : !el.disabled))?.focus({ preventScroll: true });
   }
 
+  // A customer's stage. For someone who came in through the sheet, it follows the visit, the same as their row.
+  function setStage(id, n) {
+    const row = lead(+id), b = co(), name = who(b, id === 'story' ? -1 : +id)[0];
+    if (row) toast(sheets.booked(row) ? 'The stage follows the visit on the calendar' : n ? `Book ${call(name)} in the sheet and this moves by itself` : `${call(name)} is waiting for a time`);
+    else { if ((ui.lane[id] ?? -1) !== n) record('You', `moved ${name} to ${stages[n]}`, 'person:' + id); ui.lane[id] = n; toast(`Moved to ${stages[n]}`); }
+    keys.forEach(key => paint(key, step)); cue();
+  }
+
+  // ---- changes made in the sheet
+  function tellTeam(id) {
+    const b = co(), e = b.events[id], [d, m] = beat(b, step), n = ui.sheet.log.filter(x => x.step === step).length + 1;
+    (ui.talk[0] ||= []).push([0, 'Schedule', clockAt([d, m + n]).slice(4), `${b.crew[e[3]][0]} has this one.<span class="cb-job"><b>${e[4]}</b><span>${who(b, e[5]).filter((_, i) => i % 3 === 0).join(', ')}</span><span>${days[e[0]]}, ${time(e[1])} to ${time(e[1] + e[2])}</span></span>`]);
+  }
+  // Bring a row into view. A short way glides. A long way would rush every row past, so the sheet fades in at the right place instead.
+  function bring(move) {
+    const boxes = ['.cb-ledger', '.cb-cells'].map(q => $(q)), was = boxes.map(box => box.scrollTop);
+    move('auto');
+    if (still()) return;
+    if (boxes.some((box, i) => Math.abs(box.scrollTop - was[i]) > box.clientHeight)) { boxes[0].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' }); return; }
+    boxes.forEach((box, i) => { box.scrollTop = was[i]; }); move('smooth');
+  }
+  // On a phone the rows scroll the next step out of sight, so bring it back after a booking.
+  function seeNext() { const box = $('.cb-ledger'); if (box.scrollTop < 40) return; bring(behavior => box.scrollTo({ top: 0, behavior })); $('.cb-hint button')?.focus({ preventScroll: true }); }
+  function settle(id, text) { ui.sheet.hot = id; keys.forEach(key => paint(key, step)); ui.sheet.hot = null; cue(); if (text) toast(text); }
+  function missed() {
+    const { row, added } = sheets.addCall(ui.sheet.rows, businesses[biz].sheet.call), n = ui.sheet.rows.indexOf(row) + 2;
+    if (added) { record(esc(row.name), `called from ${row.number} and nobody could pick up`, 'go:sheet', ['text', `Missed call from ${esc(row.name)}`]); row.at = clockAt(ui.sheet.log.at(-1).at); }
+    settle(row.id, added ? '' : `That call is already in row ${n}`);
+    const el = $(`[data-cell="${row.id}:status"]`); if (el) bring(behavior => el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior })); el?.focus({ preventScroll: true });
+  }
+  // Why a person can't take a time, in words.
+  function inTheWay(b, id, spot, long) {
+    const hit = sheets.clash(busyTimes(b, id), [spot[0], spot[1], long, spot[2]]), who_ = b.crew[spot[2]][0];
+    return !hit ? '' : hit[5] === undefined ? `${who_}’s ${short(hit)} is kept for ${b.first}` : `${who_} is with ${call(who(b, hit[5])[0])} then`;
+  }
+  // One cell changed. Returns the reason when it can't be, and then nothing changes anywhere.
+  function edit(id, field, value) {
+    const row = ui.sheet.rows.find(x => x.id === id), b = co(), name = esc(row.name), e = sheets.booked(row) ? b.events[row.visit] : null;
+    const log = (what, note) => record('You', what, sheets.booked(row) ? 'event:' + row.visit : row.person !== undefined ? 'person:' + row.person : 'go:sheet', note);
+    if (field === 'name' || field === 'need') {
+      const text = String(value).trim().replace(/\s+/g, ' ');
+      if (!text) return field === 'name' ? 'Every row needs a name' : 'Say what they need';
+      if (text === row[field]) return '';
+      ui.sheet.rows.forEach(x => { if (x === row || field === 'name' && row.person !== undefined && x.person === row.person) x[field] = text; });
+      log(field === 'name' ? `renamed ${name} to ${esc(text)}` : `changed what ${name} needs to ${esc(text)}`);
+    } else if (field === 'value') {
+      const n = sheets.readValue(value);
+      if (n === null) return 'Type an amount, such as 250';
+      if (n === row.value) return '';
+      log(`changed ${name}’s value from ${money(row.value)} to ${money(n)}`); row.value = n;
+    } else if (field === 'status') {
+      const no = sheets.refuse(row, value);
+      if (no) return no;
+      row.status = value;
+      if (value === 'Qualified' && row.person === undefined) row.person = b.people.length;
+      if (value !== 'Qualified') delete row.crew;
+      log(`marked ${name} ${value}`);
+    } else if (field === 'crew') {
+      if (value === '') return '';
+      const c = +value;
+      if (!e) { row.crew = c; log(`picked ${b.crew[c][0]} for ${name}`); return ''; }
+      const no = inTheWay(b, row.visit, [e[0], e[1], c], e[2]);
+      if (no) return no;
+      move(row.visit, [e[0], e[1], c]);
+    } else if (field === 'time') {
+      if (value === '') return '';
+      const [d, t] = value.split(':').map(Number), c = e ? e[3] : row.crew, no = inTheWay(b, e ? row.visit : -1, [d, t, c], e ? e[2] : 1);
+      if (no) return no;
+      if (e) { move(row.visit, [d, t, c]); return ''; }
+      ui.added.push([d, t, 1, c, row.need, row.person, row.call ? 'Came in as a missed call.' : 'Booked from the sheet.']);
+      row.visit = b.events.length; delete ui.lane[row.person]; tellTeam(row.visit);
+      log(`booked ${name} with ${b.crew[c][0]}, ${short([d, t])}`, ['team', `${b.crew[c][0]} has the job with ${name}`]);
+      toast(`Booked. ${b.crew[c][0]} knows, and it’s on the calendar`);
+    }
+    return '';
+  }
+  root.addEventListener('change', event => {
+    const el = event.target.closest('[data-cell]');
+    if (!el) return;
+    const [id, field] = el.dataset.cell.split(':'), value = el.value, world = ui;
+    // Wait for the focus to reach the next cell, so the repaint can put it back there.
+    setTimeout(() => { if (world !== ui) return; if (busy) jump(step + 1); const no = edit(id, field, value); settle(id, no); if (field === 'time' && !no) seeNext(); });
+  });
+  root.addEventListener('keydown', event => {
+    const el = event.target.closest('input[data-cell]');
+    if (!el || event.isComposing) return;
+    if (event.key === 'Escape') { el.value = el.defaultValue; el.select(); event.stopPropagation(); }
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    const [id, field] = el.dataset.cell.split(':'), ids = ui.sheet.rows.map(x => x.id), next = ids[ids.indexOf(id) + 1];
+    el.blur(); $(`[data-cell="${next || id}:${field}"]`).focus();
+  });
+
   // Escape closes only the picture, and the focus goes back to where it was opened from.
   $('.cb-view').addEventListener('keydown', event => { if (event.key === 'Escape') event.stopPropagation(); });
   $('.cb-view').addEventListener('close', event => { const from = event.currentTarget.dataset.from; $$(`[data-act="${from}"]`).find(el => el.offsetParent)?.focus({ preventScroll: true }); });
@@ -569,6 +772,9 @@
     if (hit.closest('.cb-menu')) fold();
     if (hit.dataset.act) act(hit.dataset.act);
     else if ('go' in hit.dataset || 'send' in hit.dataset) next();
+    else if ('hold' in hit.dataset) holdTour(!stopped);
+    // The start button was just here, so a double click must not skip the first step.
+    else if ('on' in hit.dataset) { if (performance.now() - began > 600) skip(); }
     else if ('again' in hit.dataset) { jump(0, true); go.focus({ preventScroll: true }); }
     else if (hit.dataset.chapter) jump(chapters[hit.dataset.chapter][1]);
     else if (hit.dataset.set) choose(...hit.dataset.set.split(':'));
@@ -667,7 +873,11 @@
     return rules.openTimes(b.from, b.crew.length, busyTimes(b, -1), d, now(b, step));
   }
   const opening = id => { const b = co(), e = b.events[id]; for (let d = e[0]; d < 5; d++) for (let t = d === e[0] ? e[1] + .5 : b.from + 1; t + e[2] <= b.from + 8; t += .5) if (fits(id, d, t, e[3])) return [d, t, e[3]]; return null; };
-  function move(id, spot) { ui.moved[id] = spot; delete ui.told[id]; Object.assign(ui, { peek: id, day: spot[0] }); keys.forEach(key => paint(key, step)); }
+  function move(id, spot) {
+    const old = co().events[id], same = old[0] === spot[0] && old[1] === spot[1] && old[3] === spot[2];
+    ui.moved[id] = spot;
+    if (!same) { const b = co(), e = b.events[id], name = who(b, e[5])[0], text = `${name} is now ${short(e)} with ${b.crew[e[3]][0]}`; record('You', `moved ${name} to ${short(e)} with ${b.crew[e[3]][0]}`, 'event:' + id, ['calendar', text]); }
+    delete ui.told[id]; Object.assign(ui, { peek: id, day: spot[0] }); keys.forEach(key => paint(key, step)); }
   let dragged = false;
   root.addEventListener('pointerdown', event => {
     const el = event.target.closest('.is-loose'); dragged = false;
@@ -699,7 +909,7 @@
       dragged = true; over = under(ev); el.classList.add('is-lifted'); el.style.translate = `${ev.clientX - x}px ${ev.clientY - y}px`;
       columns.forEach(c => c.classList.toggle('is-over', c === over));
     };
-    const drop = () => { removeEventListener('pointermove', drag); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); if (!dragged) return; if (over) { ui.lane[id] = +over.dataset.lane; toast(`Moved to ${stages[over.dataset.lane]}`); } paint('customers', step); setTimeout(() => { dragged = false; }, 0); };
+    const drop = () => { removeEventListener('pointermove', drag); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); if (!dragged) return; if (over) setStage(id, +over.dataset.lane); else paint('customers', step); setTimeout(() => { dragged = false; }, 0); };
     addEventListener('pointermove', drag); addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   });
 
@@ -721,8 +931,8 @@
   tiny.addEventListener('change', cue);
 
   // Other parts of the site link straight to one screen.
-  const linked = { email: 'inbox', crm: 'customers', sheet: 'customers', projects: 'team', notes: 'team', reports: 'home', workflows: 'flows' };
-  const open = name => { const to = rules.lookup(linked, name); if (to) { jump(name === 'email' ? 1 : name === 'reports' ? last : 2); show(to); } };
+  const linked = { email: 'inbox', crm: 'customers', sheet: 'sheet', projects: 'team', notes: 'team', reports: 'home', workflows: 'flows' };
+  const open = name => { let to = rules.lookup(linked, name); if (to === 'sheet' && !ui.sheet) to = 'customers'; if (to) { jump(name === 'email' ? 1 : name === 'reports' ? last : 2); show(to); } };
   document.addEventListener('click', event => {
     const link = event.target.closest?.('[data-workspace-link]');
     if (link && !event.defaultPrevented && !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) open(link.dataset.workspaceLink);

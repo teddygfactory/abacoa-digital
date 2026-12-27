@@ -4,8 +4,23 @@
 // mail: [person, subject, body, time, group, channel, in short, reply]. rooms: [name, [[who, time, text]], reply]. Who -1 is the owner.
 // flows: [name, what starts it, [[kind, title, detail, tool]]]. Kind "ask" waits for the owner, and its last item is the button.
 // todo: the checklist on every customer page.
+// sheet: the inquiries on the Sheet screen, and the missed call that adds one. Only the first business has it so far.
 window.connectedBoardData = {
   ac: {
+    // The Sheet screen's inquiries. person points at people below and visit at events; the rest are new to the company.
+    sheet: {
+      rows: [
+        { name: 'Helen Ortega', need: 'Tune-up', value: 129, status: 'Qualified', person: 0, visit: 0 },
+        { name: 'Bayside Cafe', need: 'Walk-in cooler', value: 480, status: 'Qualified', person: 1, visit: 1 },
+        { name: 'Theo Marsh', need: 'Duct cleaning', value: 390, status: 'Qualified', person: 4, visit: 3 },
+        { name: 'Nadia Karim', need: 'Leak check', value: 150, status: 'Qualified', person: 5, visit: 6 },
+        { name: 'Sam Whitlock', need: 'Second thermostat', value: 210, status: 'Qualified', person: 2 },
+        { name: 'Gwen Abbott', need: 'Rattling noise', value: 180, status: 'New', extra: '2015 split unit', where: '66 Lantern Road' },
+        { name: 'Pilar Dunn', need: 'Uneven cooling', value: 240, status: 'New', extra: '2017 heat pump', where: '19 Coral Bend' },
+        { name: 'Otis Grange', need: 'Pool heater', value: 0, status: 'Not a fit', extra: 'Pool heater', where: '3 Marsh View' }
+      ],
+      call: { call: 'missed-1', name: 'Kim Adler', need: 'No cold air', value: 285, number: '(561) 555-0178', extra: '2018 split unit', where: '40 Driftwood Lane' }
+    },
     files: ['Before', 'After', 'Label'], snap: [0, 1], label: 'an air conditioning company', shop: 'Palm Cooling', todo: ['Confirm the address', 'Check the filter size', 'Take a photo of the unit', 'Note anything for next time'], kind: 'goal', from: 8, view: 'week',
     crew: [['Luis', 'Technician'], ['Ana', 'Technician'], ['Rob', 'Installer']],
     first: 'Dana', full: 'Dana Ruiz', where: '14 Palm Way', job: 'AC blowing warm', extra: '2016 split unit', price: 285, lines: [['Diagnostic visit', 95], ['Capacitor and labor', 190]],
