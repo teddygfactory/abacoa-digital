@@ -4,22 +4,23 @@
   const root = document.getElementById('journey');
   if (!root) return;
   const tabs = [...root.querySelectorAll('[role=tab]')], panels = [...root.querySelectorAll('.jr-panel')];
-  const back = document.getElementById('jrBack'), next = document.getElementById('jrNext'), count = document.getElementById('jrCount');
+  const back = document.getElementById('jrBack'), next = document.getElementById('jrNext'), end = document.getElementById('jrEnd'), count = document.getElementById('jrCount');
   const rail = root.querySelector('.jr-rail'), lines = [...root.querySelectorAll('.jr-lines li')], replay = document.getElementById('jrReplay');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => reduced.matches || navigator.connection?.saveData || document.documentElement.classList.contains('motion-paused');
   let at = 0, onScreen = false, timer, played = false;
 
   // The call plays by itself once, one line at a time, only while it can be seen.
-  const PAUSE = [3200, 4600, 2600, 3200, 2800];
-  function finishCall() { clearTimeout(timer); lines.forEach(line => line.classList.remove('is-waiting')); replay.textContent = 'Play the call again'; }
+  // Longer lines stay longer before the next one appears.
+  const hold = line => 1300 + line.textContent.length * 34;
+  function finishCall() { clearTimeout(timer); lines.forEach(line => line.classList.remove('is-waiting')); replay.textContent = 'Replay the conversation'; }
   function playCall() {
     clearTimeout(timer); played = true;
     if (still()) return finishCall();
-    lines.forEach((line, i) => line.classList.toggle('is-waiting', i > 0)); replay.textContent = 'Show the whole call';
-    let i = 1;
-    const step = () => { if (i >= lines.length) return finishCall(); lines[i].classList.remove('is-waiting'); i++; timer = setTimeout(step, PAUSE[i - 1]); };
-    timer = setTimeout(step, PAUSE[0]);
+    lines.forEach((line, i) => line.classList.toggle('is-waiting', i > 1)); replay.textContent = 'Show it all now';
+    let i = 2;
+    const step = () => { if (i >= lines.length) return finishCall(); lines[i].classList.remove('is-waiting'); timer = setTimeout(step, hold(lines[i])); i++; };
+    timer = setTimeout(step, hold(lines[0]) + hold(lines[1]));
   }
   function sync() {
     if (!panels[1].hidden && onScreen) { if (!played) playCall(); else if (still()) finishCall(); }
@@ -30,7 +31,10 @@
     tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === at)); tab.tabIndex = i === at ? 0 : -1; });
     panels.forEach((panel, i) => { panel.hidden = i !== at; });
     back.disabled = at === 0;
-    next.textContent = at === panels.length - 1 ? 'Start again' : `Next: ${tabs[at + 1].textContent} →`;
+    const last = at === panels.length - 1;
+    if (last && document.activeElement === next) back.focus({ preventScroll: true });
+    next.hidden = last; end.hidden = !last;
+    if (!last) next.textContent = `Next: ${tabs[at + 1].textContent} →`;
     count.textContent = `Step ${at + 1} of ${panels.length}`;
     if (focusTab) tabs[at].focus({ preventScroll: true });
     sync();
@@ -43,7 +47,7 @@
   root.classList.add('is-ready');
   tabs.forEach((tab, i) => tab.addEventListener('click', () => show(i)));
   back.addEventListener('click', () => move(Math.max(0, at - 1)));
-  next.addEventListener('click', () => move((at + 1) % panels.length));
+  next.addEventListener('click', () => move(Math.min(at + 1, panels.length - 1)));
   rail.addEventListener('keydown', event => {
     const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[event.key];
     if (to === undefined) return;
@@ -54,6 +58,14 @@
   replay.addEventListener('click', () => lines.some(line => line.classList.contains('is-waiting')) ? finishCall() : playCall());
 
   const el = id => document.getElementById(id);
+  // The same call with nobody there to take it.
+  const calls = [...root.querySelectorAll('[data-call]')], call = el('jrCall');
+  calls.forEach(button => button.addEventListener('click', () => {
+    calls.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    const missed = button.dataset.call === 'before';
+    call.classList.toggle('is-missed', missed); el('jrCallHead').textContent = missed ? 'You’re on a job. It rings out.' : 'You’re on a job. It picks up.';
+    finishCall();
+  }));
   const listing = el('jrListing'), sites = el('jrSites'), choices = [...root.querySelectorAll('[data-site]')];
   choices.forEach(button => button.addEventListener('click', () => {
     choices.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
@@ -67,7 +79,7 @@
 
   // The board: pick a person, take the next step, and every number that depends on it follows.
   const PEOPLE = {
-    dana: { name: 'Dana', what: 'Runs but won’t cool. 81° inside since this morning.', where: '118 Heron Lane, Jupiter', phone: '(561) 555-0187', via: 'By phone, 2:14 PM', soon: 'Today, if possible', act: 'Add Dana at 3:00 PM', undo: 'Added. Undo', tag: 'New', done: '3:00' },
+    dana: { name: 'Dana', what: 'The AC is running, but the house isn’t cooling.', where: '118 Heron Lane, Jupiter', phone: '(561) 555-0187', via: 'By phone, 2:14 PM', soon: 'Today, if possible', act: 'Add Dana at 3:00 PM', undo: 'Added. Undo', tag: 'New', done: '3:00' },
     luis: { name: 'Luis', what: 'Wants a price on a new system for a three-bedroom house.', where: 'Tequesta', phone: '(561) 555-0133', via: 'Website form, 1:20 PM', soon: 'This week', act: 'Mark the quote as sent', undo: 'Quote sent. Undo', tag: 'Quote', done: 'Sent' },
     joan: { name: 'Joan', what: 'Would like a tune-up before summer. Mornings are best.', where: 'Juno Beach', phone: '(561) 555-0168', via: 'By phone, 11:45 AM', soon: 'No rush', act: 'Mark as called back', undo: 'Called back. Undo', tag: 'Call', done: 'Called' }
   };
