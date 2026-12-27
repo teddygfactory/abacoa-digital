@@ -165,4 +165,24 @@ test('Briar and Bramble in a browser', { skip: chromium ? false : 'Playwright is
       await p.waitForFunction(() => /That’s the demo/.test(document.querySelector('.dock-count').textContent)); assert.ok(!await p.isVisible('.undo [data-undo=run]'), 'no undo offer from the demo'); await p.click('.dock [data-do=next]'); assert.deepEqual(await stored(p, name), was); await after(p); assert.deepEqual(p.errors, []);
     }
   });
+
+  /* One amount, one answer: does the visitor's cash cover moving in? */
+  const answer = p => p.innerText('#cashAnswer'), home = async (p, id) => { await p.click('#tab-find'); if (await p.isVisible('.panel [data-act=back]')) await p.click('.panel [data-act=back]'); await p.click(`.homes .open[data-id=${id}]`); };
+  await t.test('cash to move in: the same answer on each home and in the comparison, kept after a reload', async () => {
+    const p = await visit('bramble'); await home(p, 'duplex'); assert.equal(await answer(p), ''); await p.click('.panel .heart'); await p.fill('#cash', '4000'); assert.match(await answer(p), /You’d have \$260 left/);
+    await home(p, 'loft'); assert.equal(await p.inputValue('#cash'), '4000'); assert.match(await answer(p), /You’re \$150 short/); await p.click('.panel .heart');
+    await p.click('[data-act=back]'); await p.click('[data-act=compare]'); const row = await p.innerText('.versus tr:has(th:text("To move in"))'); assert.match(row, /\$3,740\s+\$260 left/); assert.match(row, /\$4,150\s+\$150 short/);
+    await p.click('#tab-plan'); await p.reload(); await home(p, 'duplex'); assert.match(await answer(p), /\$260 left/);
+    await p.click('#reset'); assert.equal((await stored(p, 'bramble')).cash, '4000', 'Start over asks first'); await p.click('#reset'); await home(p, 'duplex'); assert.equal(await p.inputValue('#cash'), ''); assert.deepEqual(p.errors, []);
+  });
+  await t.test('cash to move in: exact, cents, zero, empty and odd amounts', async () => {
+    const p = await visit('bramble'); await home(p, 'duplex');
+    for (const [cash, says] of [['3740', /covers it, with nothing left/], ['3740.5', /\$0\.50 left/], ['0', /\$3,740 short/], ['-1', /^$/], ['999999', /\$996,259 left/], ['1e30', /^$/], ['', /^$/]]) { await p.fill('#cash', cash); assert.match(await answer(p), says, cash); }
+    await p.click('.panel .heart'); await p.click('[data-act=back]'); await p.click('[data-act=compare]'); assert.doesNotMatch(await p.innerText('.versus'), / left| short/);
+  });
+  await t.test('cash to move in: a suspicious listing is never made to look safe, and your own places work', async () => {
+    const p = await visit('bramble', { ...search, cash: '2500' }); await home(p, 'cottage'); assert.match(await answer(p), /Check this listing before you pay/); assert.ok(await p.evaluate(() => document.querySelector('.mismatch').compareDocumentPosition(document.getElementById('cash')) & 4), 'the warning comes first');
+    await home(p, 'm1'); assert.match(await answer(p), /\$55 left/); await p.click('[data-act=drop]'); await undo(p); assert.match(await answer(p), /\$55 left/);
+    await p.focus('#cash'); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.type('2445'); assert.match(await answer(p), /nothing left/); assert.equal(await p.getAttribute('#cashAnswer', 'role'), 'status'); assert.equal(await p.evaluate(() => document.activeElement.id), 'cash');
+  });
 });

@@ -106,3 +106,10 @@ test('meeting audio: one cue per spoken sentence, in order, matching the printed
   S.cues.forEach(([a, b], i) => { assert.ok(b > a && (!i || a >= S.cues[i - 1][1])); });
   rows.forEach((r, i) => { if (!i || rows[i - 1].time !== r.time) assert.equal(r.time, '00:' + String(Math.floor(S.cues[i][0])).padStart(2, '0')); });
 });
+test('cash to move in: what is left, what is short, and no answer without a usable amount', () => {
+  const by = id => H.find(h => h.id === id), left = (cash, id) => M.leftover(cash, by(id));
+  assert.equal(left('4000', 'duplex'), 260); assert.equal(left('4000', 'loft'), -150); assert.equal(left('3740', 'duplex'), 0);
+  assert.equal(left('3740.10', 'duplex'), 0.1); assert.equal(left('3739.99', 'duplex'), -0.01); assert.equal(left('0', 'duplex'), -3740);
+  for (const none of ['', '  ', null, undefined, 'abc', '-5', 'Infinity', '1e30']) assert.equal(left(none, 'duplex'), null, String(none));
+  assert.equal(M.leftover('2500', { rent: 1500, deposit: 900, fee: 45 }), 55);
+});

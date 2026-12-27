@@ -54,6 +54,11 @@
   const miles = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * 5 / 1609.344;
   const matches = (h, f) => (!f.max || h.rent <= f.max) && (!f.beds || h.beds >= f.beds) && (!f.pets || h.pets !== false);
   const upfront = h => (Number(h.rent) || 0) + (Number(h.deposit) || 0) + (Number(h.fee) || 0);
+  /* What is left of the visitor's cash after move-in costs, or null when they haven't typed a usable amount. */
+  const leftover = (cash, h) => {
+    const n = String(cash == null ? '' : cash).trim() ? Number(cash) : NaN;
+    return n >= 0 && n < 1e9 ? (Math.round(n * 100) - Math.round(upfront(h) * 100)) / 100 : null;
+  };
   const middle = list => { const a = list.slice().sort((x, y) => x - y), m = a.length >> 1; return a.length ? (a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2) : null; };
   /* What looks odd about a listing next to the others: reused photos, and a rent far below homes with as many bedrooms. */
   const inspect = (home, all) => {
@@ -123,5 +128,5 @@
     const t = terms.find(x => x.id === id), lease = t && t.quote ? dollars(t.value)[0] : null, mine = Number(plan[id]);
     return lease == null || !mine ? null : { id, label: t.label, lease, mine, same: Math.abs(lease - mine) < 0.005 };
   }).filter(Boolean);
-  return { restore, planFrom, checkFrom, miles, matches, upfront, inspect, TASKS, CHECKS, TERMS, schedule, message, check, readLease, compare, sentences };
+  return { restore, planFrom, checkFrom, miles, matches, upfront, leftover, inspect, TASKS, CHECKS, TERMS, schedule, message, check, readLease, compare, sentences };
 });
