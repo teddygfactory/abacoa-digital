@@ -10,23 +10,25 @@ const server = http.createServer((q, r) => {
   if (!file.startsWith(root) || !fs.existsSync(file)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(r);
 });
+const count = page => page.locator('#jrCount').textContent();
 const checks = [], check = (name, run, { width = 1360, motion = 'reduce', js = true } = {}) => checks.push([name, run, width, motion, js]);
 const text = (page, id) => page.locator('#' + id).innerText();
 const waiting = page => page.locator('.jr-lines .is-waiting').count();
+const part = page => page.locator('.jr-lines').boundingBox();
 
 for (const width of [320, 390, 768, 1024, 1360]) check(`All four steps fit at ${width} px, with room to tap`, async page => {
   for (let i = 0; i < 4; i++) {
     await page.click('#jrTab' + i); assert.equal(await page.locator('.jr-panel:visible').count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page too wide');
-    const cut = await page.evaluate(n => { const box = document.querySelector('#journey').getBoundingClientRect(), app = document.querySelector('#jrBoard').getBoundingClientRect(); return [...document.querySelectorAll(`#jrPanel${n} :is(h3,p,a,button,dt,dd,li,time,small,em)`)].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('[role=img]') && (r.right > box.right + 1 || r.left < box.left - 1 || (e.closest('#jrBoard') && r.right > app.right - 8) || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map(e => e.textContent.slice(0, 40)); }, i);
+    const cut = await page.evaluate(n => { const box = document.querySelector('#journey').getBoundingClientRect(), app = document.querySelector('#jrBoard').getBoundingClientRect(); return [...document.querySelectorAll(`#jrPanel${n} :is(h3,.jr-head,p,a,button,dt,dd,li,time,small,em)`)].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('[role=img]') && (r.right > box.right + 1 || r.left < box.left - 1 || (e.closest('#jrBoard') && r.right > app.right - 8) || !e.matches('.jr-map') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map(e => e.textContent.slice(0, 40)); }, i);
     assert.deepEqual(cut, []);
     for (const b of await page.locator('.jr-panel:visible button, .jr-nav button').all()) assert.ok((await b.boundingBox()).height >= 44, await b.innerText());
   }
 }, { width });
 check('Next, Back, the arrow keys and Start again move through the steps', async page => {
-  for (const step of [2, 3, 4]) { await page.click('#jrNext'); assert.equal(await text(page, 'jrCount'), `Step ${step} of 4`); }
-  assert.equal(await text(page, 'jrNext'), 'Start again'); await page.click('#jrBack'); assert.equal(await text(page, 'jrCount'), 'Step 3 of 4');
-  await page.focus('#jrTab2'); await page.keyboard.press('ArrowRight'); assert.equal(await page.evaluate(() => document.activeElement.id), 'jrTab3'); await page.click('#jrNext'); assert.equal(await text(page, 'jrCount'), 'Step 1 of 4');
+  for (const step of [2, 3, 4]) { await page.click('#jrNext'); assert.equal(await count(page), `Step ${step} of 4`); }
+  assert.equal(await text(page, 'jrNext'), 'Start again'); await page.click('#jrBack'); assert.equal(await count(page), 'Step 3 of 4');
+  assert.equal(await page.locator('#jrNext').evaluate(b => b.getBoundingClientRect().height > 0), true); await page.focus('#jrTab2'); await page.keyboard.press('ArrowRight'); assert.equal(await page.evaluate(() => document.activeElement.id), 'jrTab3'); await page.click('#jrNext'); assert.equal(await count(page), 'Step 1 of 4');
 });
 check('The card keeps its size on a computer, so the buttons do not jump', async page => {
   const tall = []; for (let i = 0; i < 4; i++) { await page.click('#jrTab' + i); tall.push(Math.round((await page.locator('#journey').boundingBox()).height)); }
@@ -37,15 +39,15 @@ check('Before and After change the website and the listing together', async page
   await page.click('[data-site=after]'); assert.equal(await text(page, 'jrOpen'), 'Open · closes 6 PM'); assert.equal(await page.locator('.is-new.jr-site').getAttribute('aria-hidden'), 'false');
 });
 check('The board adds up after every step, and undo puts it back', async page => {
-  await page.click('#jrTab2'); const read = async () => [await text(page, 'jrWaiting'), await text(page, 'jrVisits'), await text(page, 'jrUrgent'), await text(page, 'jrSlotName')];
-  assert.deepEqual(await read(), ['3', '3', '1', 'Open']); await page.click('#jrDo'); assert.deepEqual(await read(), ['2', '4', '0', 'Dana']);
-  for (const [who, left] of [['luis', '1'], ['joan', '0']]) { await page.click(`[data-who=${who}]`); await page.click('#jrDo'); assert.deepEqual(await read(), [left, '4', '0', 'Dana']); }
-  await page.click('[data-who=dana]'); await page.click('#jrDo'); assert.deepEqual(await read(), ['1', '3', '1', 'Open']);
+  await page.click('#jrTab2'); const read = async () => [await text(page, 'jrWaiting'), await text(page, 'jrVisits'), await text(page, 'jrSlotName')];
+  assert.deepEqual(await read(), ['3', '3', 'Open']); await page.click('#jrDo'); assert.deepEqual(await read(), ['2', '4', 'Dana']);
+  for (const [who, left] of [['luis', '1'], ['joan', '0']]) { await page.click(`[data-who=${who}]`); await page.click('#jrDo'); assert.deepEqual(await read(), [left, '4', 'Dana']); }
+  await page.click('[data-who=dana]'); await page.click('#jrDo'); assert.deepEqual(await read(), ['1', '3', 'Open']);
 });
 check('The call plays one line at a time without changing size, and can be skipped or replayed', async page => {
   await page.click('#jrTab1'); await page.locator('#jrCall').scrollIntoViewIfNeeded(); await page.waitForTimeout(700); assert.equal(await waiting(page), 4);
-  const size = (await page.locator('.jr-call-card').boundingBox()).height; await page.waitForTimeout(3200); assert.equal(await waiting(page), 3);
-  await page.click('#jrReplay'); assert.equal(await waiting(page), 0); assert.equal((await page.locator('.jr-call-card').boundingBox()).height, size);
+  const size = await part(page); await page.waitForTimeout(3200); assert.equal(await waiting(page), 3);
+  await page.click('#jrReplay'); assert.equal(await waiting(page), 0); assert.deepEqual(await part(page), size);
   await page.click('#jrReplay'); assert.equal(await waiting(page), 4); await page.click('#jrTab0'); assert.equal(await waiting(page), 0);
 }, { motion: 'no-preference' });
 check('With less motion, the whole call is there at once', async page => { await page.click('#jrTab1'); await page.waitForTimeout(300); assert.equal(await waiting(page), 0); });

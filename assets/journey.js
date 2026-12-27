@@ -27,12 +27,11 @@
   }
   function show(step, focusTab) {
     at = step;
-    tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === at)); tab.tabIndex = i === at ? 0 : -1; tab.classList.toggle('is-past', i < at); });
+    tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === at)); tab.tabIndex = i === at ? 0 : -1; });
     panels.forEach((panel, i) => { panel.hidden = i !== at; });
     back.disabled = at === 0;
-    next.textContent = at === panels.length - 1 ? 'Start again' : 'Next: ' + tabs[at + 1].querySelector('span').textContent;
+    next.textContent = at === panels.length - 1 ? 'Start again' : `Next: ${tabs[at + 1].textContent} →`;
     count.textContent = `Step ${at + 1} of ${panels.length}`;
-    rail.scrollTo({ left: tabs[at].offsetLeft - 20, behavior: reduced.matches ? 'auto' : 'smooth' });
     if (focusTab) tabs[at].focus({ preventScroll: true });
     sync();
   }
@@ -68,18 +67,18 @@
 
   // The board: pick a person, take the next step, and every number that depends on it follows.
   const PEOPLE = {
-    dana: { name: 'Dana', what: 'Runs but won’t cool. 81° inside since this morning.', where: '118 Heron Lane, Jupiter', phone: '(561) 555-0187', soon: 'Today, if possible', act: 'Add Dana at 3:00 PM', undo: 'Added. Undo', tag: 'New', done: '3:00' },
-    luis: { name: 'Luis', what: 'Wants a price on a new system for a three-bedroom house.', where: 'Tequesta', phone: '(561) 555-0133', soon: 'This week', act: 'Mark the quote as sent', undo: 'Quote sent. Undo', tag: 'Quote', done: 'Sent' },
-    joan: { name: 'Joan', what: 'Would like a tune-up before summer. Mornings are best.', where: 'Juno Beach', phone: '(561) 555-0168', soon: 'No rush', act: 'Mark as called back', undo: 'Called back. Undo', tag: 'Call', done: 'Called' }
+    dana: { name: 'Dana', what: 'Runs but won’t cool. 81° inside since this morning.', where: '118 Heron Lane, Jupiter', phone: '(561) 555-0187', via: 'By phone, 2:14 PM', soon: 'Today, if possible', act: 'Add Dana at 3:00 PM', undo: 'Added. Undo', tag: 'New', done: '3:00' },
+    luis: { name: 'Luis', what: 'Wants a price on a new system for a three-bedroom house.', where: 'Tequesta', phone: '(561) 555-0133', via: 'Website form, 1:20 PM', soon: 'This week', act: 'Mark the quote as sent', undo: 'Quote sent. Undo', tag: 'Quote', done: 'Sent' },
+    joan: { name: 'Joan', what: 'Would like a tune-up before summer. Mornings are best.', where: 'Juno Beach', phone: '(561) 555-0168', via: 'By phone, 11:45 AM', soon: 'No rush', act: 'Mark as called back', undo: 'Called back. Undo', tag: 'Call', done: 'Called' }
   };
   const done = new Set(), people = [...root.querySelectorAll('[data-who]')];
   let who = 'dana';
   function drawBoard() {
     const p = PEOPLE[who], booked = done.has('dana');
-    for (const [id, key] of [['jrWho', 'name'], ['jrWhat', 'what'], ['jrWhere', 'where'], ['jrPhone', 'phone'], ['jrSoon', 'soon']]) el(id).textContent = p[key];
+    for (const [id, key] of [['jrWho', 'name'], ['jrWhat', 'what'], ['jrWhere', 'where'], ['jrPhone', 'phone'], ['jrVia', 'via'], ['jrSoon', 'soon']]) el(id).textContent = p[key];
     el('jrDo').textContent = done.has(who) ? p.undo : p.act; el('jrDo').classList.toggle('is-done', done.has(who));
     people.forEach(b => { const key = b.dataset.who; b.setAttribute('aria-pressed', String(key === who)); b.classList.toggle('is-done', done.has(key)); b.querySelector('em').textContent = done.has(key) ? PEOPLE[key].done : PEOPLE[key].tag; });
-    el('jrWaiting').textContent = 3 - done.size; el('jrVisits').textContent = booked ? 4 : 3; el('jrUrgent').textContent = booked ? 0 : 1; el('jrUrgentTile').classList.toggle('is-red', !booked);
+    el('jrWaiting').textContent = 3 - done.size; el('jrVisits').textContent = booked ? 4 : 3;
     el('jrSlot').className = booked ? 'is-booked' : 'is-open'; el('jrSlotName').textContent = booked ? 'Dana' : 'Open'; el('jrSlotWhat').textContent = booked ? 'AC not cooling' : 'One free spot';
   }
   people.forEach(b => b.addEventListener('click', () => { who = b.dataset.who; drawBoard(); }));
