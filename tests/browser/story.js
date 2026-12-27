@@ -1,0 +1,69 @@
+// Browser checks for the four-step story on the homepage.
+// Needs Playwright with Chromium. Run from the repository: node tests/browser/story.js
+const { chromium } = require('playwright'), assert = require('node:assert/strict');
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
+const root = path.resolve(__dirname, '../..');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
+const server = http.createServer((q, r) => {
+  let name = decodeURIComponent(q.url.split('?')[0]); if (name === '/') name = '/index'; if (!path.extname(name)) name += '.html';
+  const file = path.join(root, name);
+  if (!file.startsWith(root) || !fs.existsSync(file)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(r);
+});
+const checks = [], check = (name, run, { width = 1360, motion = 'reduce', js = true } = {}) => checks.push([name, run, width, motion, js]);
+const text = (page, id) => page.locator('#' + id).innerText();
+const waiting = page => page.locator('.jr-lines .is-waiting').count();
+
+for (const width of [320, 390, 768, 1024, 1360]) check(`All four steps fit at ${width} px, with room to tap`, async page => {
+  for (let i = 0; i < 4; i++) {
+    await page.click('#jrTab' + i); assert.equal(await page.locator('.jr-panel:visible').count(), 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page too wide');
+    const cut = await page.evaluate(n => { const box = document.querySelector('#journey').getBoundingClientRect(), app = document.querySelector('#jrBoard').getBoundingClientRect(); return [...document.querySelectorAll(`#jrPanel${n} :is(h3,p,a,button,dt,dd,li,time,small,em)`)].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('[role=img]') && (r.right > box.right + 1 || r.left < box.left - 1 || (e.closest('#jrBoard') && r.right > app.right - 8) || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map(e => e.textContent.slice(0, 40)); }, i);
+    assert.deepEqual(cut, []);
+    for (const b of await page.locator('.jr-panel:visible button, .jr-nav button').all()) assert.ok((await b.boundingBox()).height >= 44, await b.innerText());
+  }
+}, { width });
+check('Next, Back, the arrow keys and Start again move through the steps', async page => {
+  for (const step of [2, 3, 4]) { await page.click('#jrNext'); assert.equal(await text(page, 'jrCount'), `Step ${step} of 4`); }
+  assert.equal(await text(page, 'jrNext'), 'Start again'); await page.click('#jrBack'); assert.equal(await text(page, 'jrCount'), 'Step 3 of 4');
+  await page.focus('#jrTab2'); await page.keyboard.press('ArrowRight'); assert.equal(await page.evaluate(() => document.activeElement.id), 'jrTab3'); await page.click('#jrNext'); assert.equal(await text(page, 'jrCount'), 'Step 1 of 4');
+});
+check('The card keeps its size on a computer, so the buttons do not jump', async page => {
+  const tall = []; for (let i = 0; i < 4; i++) { await page.click('#jrTab' + i); tall.push(Math.round((await page.locator('#journey').boundingBox()).height)); }
+  assert.ok(Math.max(...tall) - Math.min(...tall) <= 4, tall.join());
+});
+check('Before and After change the website and the listing together', async page => {
+  await page.click('[data-site=before]'); assert.equal(await text(page, 'jrOpen'), 'Hours not listed'); assert.equal(await page.locator('.is-new.jr-site').getAttribute('aria-hidden'), 'true');
+  await page.click('[data-site=after]'); assert.equal(await text(page, 'jrOpen'), 'Open · closes 6 PM'); assert.equal(await page.locator('.is-new.jr-site').getAttribute('aria-hidden'), 'false');
+});
+check('The board adds up after every step, and undo puts it back', async page => {
+  await page.click('#jrTab2'); const read = async () => [await text(page, 'jrWaiting'), await text(page, 'jrVisits'), await text(page, 'jrUrgent'), await text(page, 'jrSlotName')];
+  assert.deepEqual(await read(), ['3', '3', '1', 'Open']); await page.click('#jrDo'); assert.deepEqual(await read(), ['2', '4', '0', 'Dana']);
+  for (const [who, left] of [['luis', '1'], ['joan', '0']]) { await page.click(`[data-who=${who}]`); await page.click('#jrDo'); assert.deepEqual(await read(), [left, '4', '0', 'Dana']); }
+  await page.click('[data-who=dana]'); await page.click('#jrDo'); assert.deepEqual(await read(), ['1', '3', '1', 'Open']);
+});
+check('The call plays one line at a time without changing size, and can be skipped or replayed', async page => {
+  await page.click('#jrTab1'); await page.locator('#jrCall').scrollIntoViewIfNeeded(); await page.waitForTimeout(700); assert.equal(await waiting(page), 4);
+  const size = (await page.locator('.jr-call-card').boundingBox()).height; await page.waitForTimeout(3200); assert.equal(await waiting(page), 3);
+  await page.click('#jrReplay'); assert.equal(await waiting(page), 0); assert.equal((await page.locator('.jr-call-card').boundingBox()).height, size);
+  await page.click('#jrReplay'); assert.equal(await waiting(page), 4); await page.click('#jrTab0'); assert.equal(await waiting(page), 0);
+}, { motion: 'no-preference' });
+check('With less motion, the whole call is there at once', async page => { await page.click('#jrTab1'); await page.waitForTimeout(300); assert.equal(await waiting(page), 0); });
+check('The dashboard picture opens the real demo, and every link leads somewhere', async (page, base) => {
+  await page.click('#jrTab3'); assert.equal(await page.locator('.jr-map').getAttribute('href'), '/see-it-work#owner-dashboard');
+  await page.waitForFunction(() => { const i = document.querySelector('.jr-map img'); return i.complete && i.naturalWidth > 0; });
+  const links = await page.locator('#journey a').evaluateAll(all => all.map(a => a.getAttribute('href'))); assert.deepEqual([...new Set(links)].sort(), ['#receptionist', '/see-it-work#owner-dashboard', '/start?offer=custom', '/start?offer=listing', '/start?offer=refresh']);
+  await page.goto(base + '/see-it-work', { waitUntil: 'domcontentloaded' }); assert.equal(await page.locator('#owner-dashboard').count(), 1);
+});
+check('Without JavaScript all four steps are there to read', async page => { assert.equal(await page.locator('.jr-panel:visible').count(), 4); assert.equal(await page.locator('.jr-lines li:visible').count(), 5); }, { js: false });
+
+(async () => {
+  await new Promise(done => server.listen(0, done)); const base = `http://127.0.0.1:${server.address().port}`, browser = await chromium.launch(); let failed = 0;
+  const queue = [...checks]; const work = async () => { for (let c; (c = queue.shift());) {
+    const [name, run, width, motion, js] = c, context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: motion, javaScriptEnabled: js }), page = await context.newPage(), errors = [];
+    page.setDefaultTimeout(9000); await context.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()); page.on('pageerror', e => errors.push(e.message));
+    try { await page.goto(base + '/', { waitUntil: 'domcontentloaded' }); await run(page, base); assert.deepEqual(errors, []); console.log('ok   ' + name); }
+    catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + e.message.split('\n').slice(0, 10).join('\n     ')); }
+    await context.close(); } };
+  await Promise.all([work(), work(), work()]); await browser.close(); server.close(); console.log(`${checks.length - failed} of ${checks.length} passed`); process.exit(failed ? 1 : 0);
+})();
