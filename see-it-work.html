@@ -29,7 +29,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="assets/page-base.css"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/page-base.css"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&amp;display=swap" rel="stylesheet">
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,&lt;svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'&gt;&lt;rect%20width='40'%20height='40'%20rx='8'%20fill='%230e1218'/&gt;&lt;g%20stroke='%23d4af37'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20fill='none'&gt;&lt;path%20d='M5%2032%20L17%208%20L29%2032'/&gt;&lt;path%20d='M10%2023%20L24%2023'/&gt;&lt;path%20d='M17%208%20Q34%208%2034%2020%20Q34%2032%2029%2032'/&gt;&lt;/g&gt;&lt;/svg&gt;">
 
@@ -46,6 +46,7 @@
 <!-- End Meta Pixel Code -->
 <link href="obsidian.css" rel="stylesheet">
 <link href="assets/analytics-section.css" rel="stylesheet">
+<link href="assets/connected-board.css" rel="stylesheet"><link href="assets/owner-day.css" rel="stylesheet">
 <link href="assets/business-stories.css?v=documentary-20261014-2" rel="stylesheet">
 <link href="assets/owner-paths.css" rel="stylesheet">
 <link href="assets/studio-experience.css?v=people-static-20261015" rel="stylesheet">
@@ -97,7 +98,7 @@
   </div>
 </nav>
 
-<main id="main"><header class="page-intro container"><span class="section-num">See it work</span><h1>Keep the possibilities<br><em>in view.</em></h1><p>Try the workspaces, follow an inquiry and explore what connected software could do. The examples use sample data. Booking, CRM and other integrations are quoted separately.</p><nav class="demo-index" aria-label="Demo collection"><a href="#system-film">Business stories</a><a href="#owner-dashboard">Business map</a><a href="#connected-tools">Six-tool workbench</a><a href="#start-here">Call story</a><a href="#approach">Choose a starting point</a><a href="#assistant-demo">Chat example</a></nav></header><section id="system-film" class="business-stories">
+<main id="main"><header class="page-intro container"><span class="section-num">See it work</span><h1>Keep the possibilities<br><em>in view.</em></h1><p>Try the workspaces, follow an inquiry and explore what connected software could do. The examples use sample data. Booking, CRM and other integrations are quoted separately.</p><nav class="demo-index" aria-label="Demo collection"><a href="#system-film">Business stories</a><a href="#owner-dashboard">Business map</a><a href="#connected-tools">Connected tools</a><a href="#start-here">Call story</a><a href="#approach">Choose a starting point</a><a href="#assistant-demo">Chat example</a></nav></header><section id="system-film" class="business-stories">
   <div class="container">
     <div class="story-heading">
       <div><span class="section-num">Built for the way business happens</span><h2 class="section-title">Life happens.<br><em>Keep things moving.</em></h2></div>
@@ -203,24 +204,11 @@ Timeline: within 2 weeks</textarea>
     </details>
 
   </div>
-</section><section id="connected-tools"><div class="container"><span class="section-num">Connected tools</span><h2 class="section-title">An inquiry.<br><em>Across the tools you know.</em></h2><details class="workspace-library" open=""><summary>Explore an inquiry across six connected tools <span aria-hidden="true">+</span></summary>
-<div class="app-workbench" id="app-workbench">
-      <div class="app-workbench-heading"><div><span class="small-eyebrow">Familiar tools. A connected working day.</span><h3>The work between the apps.</h3><p>Follow one inquiry from an email to the information your team needs. The tools can look familiar. The connection is what changes the day.</p></div><span class="sample-label">Interactive example · Sample data</span></div>
-      <div class="app-switcher" role="tablist" aria-label="Explore the connected workspaces">
-        <button type="button" role="tab" id="appEmailTab" data-workspace="email" aria-selected="true" aria-controls="workspacePanel"><span aria-hidden="true">✉</span>Email</button>
-        <button type="button" role="tab" id="appSheetTab" data-workspace="sheet" aria-selected="false" aria-controls="workspacePanel" tabindex="-1"><span aria-hidden="true">▦</span>Spreadsheet</button>
-        <button type="button" role="tab" id="appCrmTab" data-workspace="crm" aria-selected="false" aria-controls="workspacePanel" tabindex="-1"><span aria-hidden="true">◉</span>CRM</button>
-        <button type="button" role="tab" id="appNotesTab" data-workspace="notes" aria-selected="false" aria-controls="workspacePanel" tabindex="-1"><span aria-hidden="true">▤</span>Team notes</button>
-        <button type="button" role="tab" id="appProjectsTab" data-workspace="projects" aria-selected="false" aria-controls="workspacePanel" tabindex="-1"><span aria-hidden="true">☷</span>Project board</button>
-        <button type="button" role="tab" id="appReportsTab" data-workspace="reports" aria-selected="false" aria-controls="workspacePanel" tabindex="-1"><span aria-hidden="true">▥</span>Reporting</button>
-      </div>
-      <div class="connected-desktop">
-        <div class="workspace-window" id="workspacePanel" role="tabpanel" aria-labelledby="appEmailTab" tabindex="0"><div class="workspace-titlebar"><span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span><span id="workspaceName">Business inbox</span><span class="workspace-example">Example workspace</span></div><div id="workspaceContent"><div class="workspace-noscript"><h4>A website inquiry from Sam</h4><p>The request for a second-location website connects to a lead row, customer record, team brief, project tasks and reporting.</p><noscript><p>Enable JavaScript to explore each workspace.</p></noscript></div></div></div>
-        <aside class="handoff-card"><span class="handoff-brand">Abacoa Digital <span aria-hidden="true">✧</span></span><span class="small-eyebrow">The connection</span><h4 id="handoffTitle">An inquiry comes in.</h4><p id="handoffCopy">Sam wants a website for a second location. Capture the request without losing the context in the inbox.</p><div class="handoff-payload"><span>Information that travels</span><p id="handoffData">Sam · New website · Second location</p></div><ol class="handoff-trail" aria-label="Example workflow"><li><button type="button" data-handoff-step="0">Inquiry</button></li><li><button type="button" data-handoff-step="1">Lead row</button></li><li><button type="button" data-handoff-step="2">CRM record</button></li><li><button type="button" data-handoff-step="3">Team brief</button></li><li><button type="button" data-handoff-step="4">Next task</button></li><li><button type="button" data-handoff-step="5">Visibility</button></li></ol><button class="text-action" id="workspacePlay" type="button"><span aria-hidden="true">▶</span> Play the handoff</button><p class="sr-only" id="workspaceStatus" role="status"></p></aside>
-      </div>
-      <div class="workbench-bottom"><p>Keep the tools that work for you. Let Abacoa Digital connect the missing handoffs.</p><a class="text-action" href="/#contact" data-agent-topic="operations">Connect our workflow <span aria-hidden="true">↗</span></a></div>
-    </div>
-    </details>
+</section><section id="your-day"><div class="container"><div class="cb-intro"><span class="section-num">Run it from anywhere</span><h2 class="section-title">You make the calls.<br><em>Everyone else gets moving.</em></h2><p>Follow one owner from the kitchen table to the truck and home again. Tap the one thing that needs you, on whichever screen is closest, and watch your team, your customers and your apps answer.</p></div>
+<div class="od" id="owner-day"></div><noscript><p>Turn on JavaScript to try this example.</p></noscript>
+<p class="cb-note">A sample day at a made-up company. You choose which steps run on their own and which wait for you. App names belong to their owners, who don’t sponsor or endorse this example.</p></div></section><section id="connected-tools"><div class="container"><div class="cb-intro"><span class="section-num">Connected tools</span><h2 class="section-title">The apps you know.<br><em>One workspace, built for you.</em></h2><p>Pick your stack, or answer four quick questions and we’ll pick it for you. Then click around: book a visit, text a customer, send a payment link, or watch a workflow run one step at a time. It all works together, on whatever you carry.</p></div>
+<div class="cb" id="app-workbench"></div><noscript><p>Turn on JavaScript to try this example.</p></noscript>
+<p class="cb-note">Sample business and customers. Nothing here is sent or charged. We check which of your own tools can connect before we quote. App names belong to their owners, who don’t sponsor or endorse this example.</p>
 <details class="system-explainer"><summary>Explore the systems behind these connections <span aria-hidden="true">+</span></summary>
     <div class="system-map">
       <div class="system-map-top"><span>The pieces, working together</span><span>Explore an example architecture</span></div>
@@ -235,7 +223,7 @@ Timeline: within 2 weeks</textarea>
       <div class="system-map-detail" id="systemMapPanel" role="tabpanel" aria-labelledby="systemCrm" tabindex="0"><h3 id="systemMapTitle">Custom CRM</h3><p id="systemMapCopy">Bring the customer record, conversations and activity into a workspace built around the team’s actual day.</p><div class="system-data-note"><span>What moves through it</span><div id="systemMapData">One connected record for the people doing the work.</div></div></div>
     </div>
     </details>
-    </div></section><section id="start-here" class="automation-story" aria-labelledby="automationTitle">
+</div></section><section id="start-here" class="automation-story" aria-labelledby="automationTitle">
   <div class="container">
     <div class="automation-heading"><div><span class="section-num">Automation with a purpose</span><h2 class="section-title" id="automationTitle">The busywork moves.<br><em>Your people move forward.</em></h2></div><p>Follow one call through the connections. An AI receptionist handles the intake. Your software organizes the details. Your people bring the judgment, care, and expertise.<br><a class="text-action" href="#automation-flow">Scroll through the story <span aria-hidden="true">↓</span></a></p></div>
     <div class="automation-layout" id="automation-flow">
@@ -396,5 +384,5 @@ Timeline: within 2 weeks</textarea>
   }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
   document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => io.observe(el));
 </script>
-<script src="obsidian.js" defer></script><script src="assets/owner-paths.js" defer></script><script src="assets/launch-focus.js" defer></script><script src="assets/connected-background.js" defer></script><script src="assets/page-navigation.js" defer></script><script src="workflow-engine.js" defer></script><script src="workflow-demo.js" defer></script><script src="assets/analytics-section.js" defer></script><script src="assets/business-stories.js" defer></script><script src="assets/studio-experience.js" defer></script><script src="assets/automation-story.js" defer></script></body>
+<script src="obsidian.js" defer></script><script src="assets/owner-paths.js" defer></script><script src="assets/launch-focus.js" defer></script><script src="assets/connected-background.js" defer></script><script src="assets/page-navigation.js" defer></script><script src="workflow-engine.js" defer></script><script src="workflow-demo.js" defer></script><script src="assets/analytics-section.js" defer></script><script src="assets/business-stories.js" defer></script><script src="assets/connected-board-data.js" defer></script><script src="assets/connected-board-photos.js" defer></script><script src="assets/connected-board-stack.js" defer></script><script src="assets/connected-board-rules.js" defer></script><script src="assets/connected-board.js" defer></script><script src="assets/owner-day.js" defer></script><script src="assets/studio-experience.js" defer></script><script src="assets/automation-story.js" defer></script></body>
 </html>
