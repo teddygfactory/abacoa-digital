@@ -106,3 +106,19 @@ test('meeting audio: one cue per spoken sentence, in order, matching the printed
   S.cues.forEach(([a, b], i) => { assert.ok(b > a && (!i || a >= S.cues[i - 1][1])); });
   rows.forEach((r, i) => { if (!i || rows[i - 1].time !== r.time) assert.equal(r.time, '00:' + String(Math.floor(S.cues[i][0])).padStart(2, '0')); });
 });
+test('cash to move in: what is left, what is short, and no answer without a usable amount', () => {
+  const by = id => H.find(h => h.id === id), left = (cash, id) => M.leftover(cash, by(id));
+  assert.equal(left('4000', 'duplex'), 260); assert.equal(left('4000', 'loft'), -150); assert.equal(left('3740', 'duplex'), 0);
+  assert.equal(left('3740.10', 'duplex'), 0.1); assert.equal(left('3739.99', 'duplex'), -0.01); assert.equal(left('0', 'duplex'), -3740);
+  for (const none of ['', '  ', null, undefined, 'abc', '-5', 'Infinity', '1e30']) assert.equal(left(none, 'duplex'), null, String(none));
+  assert.equal(M.leftover('2500', { rent: 1500, deposit: 900, fee: 45 }), 55);
+});
+test('short on cash: part of the deposit later, weeks to save, and homes that fit', () => {
+  const by = id => H.find(h => h.id === id);
+  assert.deepEqual(M.split('4000', by('loft')), { now: 1900, later: 150, next: 2200 }); assert.deepEqual(M.split('2100', by('loft')), { now: 0, later: 2050, next: 4100 });
+  assert.equal(M.split('2099', by('loft')), null, 'rent and fees are not covered'); assert.equal(M.split('4150', by('loft')), null); assert.equal(M.split('', by('loft')), null);
+  const s = M.split('3999.9', by('loft')); assert.deepEqual(s, { now: 1899.9, later: 150.1, next: 2200.1 }); assert.equal(Math.round((2050 + 50 + s.now) * 100), 399990);
+  assert.equal(M.weeks(150, '50'), 3); assert.equal(M.weeks(150, '49.99'), 4); assert.equal(M.weeks(150, '1000'), 1); for (const none of ['', '0', '-5', 'abc', null]) assert.equal(M.weeks(150, none), null);
+  assert.deepEqual(M.within('4000', by('loft'), H, H).map(h => h.id), ['duplex', 'courtyard']); assert.ok(!M.within('99999', by('loft'), H, H).some(h => h.id === 'cottage' || h.id === 'loft'), 'never the suspicious listing or the same home');
+  assert.deepEqual(M.within('6000', by('bluedoor'), H, H).map(h => h.id), ['porch', 'duplex', 'loft'], 'homes with enough bedrooms first, then the closest rent'); assert.deepEqual(M.within('100', by('loft'), H, H), []);
+});

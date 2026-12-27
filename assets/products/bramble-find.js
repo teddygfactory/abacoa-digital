@@ -115,7 +115,7 @@
    * get() returns the saved state. keep() saves it. got(home) starts the move-in plan. check(home) opens the payment check.
    */
   window.BrambleFind = ({ view, get, keep, undo, got, check }) => {
-    let map = null, look = null, open = null, shot = 0, panel = 'list', mode = null, spot = null, asked = false, voice = null, scroll = 0;
+    let map = null, look = null, open = null, shot = 0, panel = 'list', mode = null, spot = null, asked = false, voice = null, scroll = 0, way = null, pause = 0;
     const all = () => Homes.concat(get().mine).map(h => ({ ...h, saved: get().saved.includes(h.id) }));
     const shown = () => all().filter(h => L.matches(h, get().filter));
     const find = id => all().find(h => h.id === id);
@@ -143,13 +143,39 @@
         <div class="row" style="margin-top:14px"><b class="price big">${money(h.rent)}<small> a month</small></b><span class="sub">${esc([h.town, away(h)].filter(Boolean).join(' · '))}</span></div><h2>${esc(h.name)}</h2><p class="sub">${rooms(h)}${h.pets == null ? '' : h.pets ? ' · Pets OK' : ' · No pets'}</p>${h.about ? `<p style="margin-top:8px">${esc(h.about)}</p>` : ''}
         ${odd.length ? `<div class="mismatch" style="margin:14px 0 0"><b>Slow down on this one.</b>${odd.map(o => `<br>${esc(o.text)}`).join('')}</div>` : ''}
         <dl class="cost"><dt>First month</dt><dd>${money(h.rent)}</dd><dt>Deposit</dt><dd>${money(h.deposit)}</dd>${h.fee ? `<dt>Application fee</dt><dd>${money(h.fee)}</dd>` : ''}<dt><b>To move in</b></dt><dd><b>${money(L.upfront(h))}</b></dd></dl>
+        <div class="cash"><label for="cash">Cash you have to move in ($)</label><input id="cash" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" value="${esc(get().cash)}" data-key="cash" aria-describedby="cashAnswer"><p id="cashAnswer" role="status">${afford(h)}</p></div><div id="ways">${ways(h)}</div>
         ${talk(h)}<div class="acts" id="acts">${h.mine ? `<button type="button" class="btn" data-act="check" data-key="check">Check it before you pay</button>` : asked ? '' : '<button type="button" class="btn" data-act="ask" data-key="ask">Ask to see it</button>'}
         ${h.voicemail ? '' : '<button type="button" class="btn quiet" data-act="got" data-key="got">I got this one</button>'}${h.mine ? '<button type="button" class="link" data-act="drop" data-key="drop">Remove</button>' : ''}</div>`;
     };
+    const amount = n => money(Math.abs(n), n % 1 !== 0);
+    /* A listing with warning signs never reads as good news, however affordable it is. */
+    const afford = h => {
+      const n = L.leftover(get().cash, h); if (n == null) return '';
+      return (n > 0 ? `You’d have ${amount(n)} left.` : n < 0 ? `You’re ${amount(n)} short.` : 'Your cash covers it, with nothing left.') + (L.inspect(h, all()).length ? ' Check this listing before you pay anything.' : '');
+    };
+    const request = (h, s) => `Hi, I’d like to rent ${h.name}. Could I pay ${s.now ? amount(s.now) + ' of the deposit when I move in and the other ' + amount(s.later) : 'the ' + amount(s.later) + ' deposit'} with next month’s rent? I’m happy to put it in the lease. Thank you.`;
+    const saveBy = gap => { const n = L.weeks(gap, get().weekly); return n == null ? '' : n > 104 ? 'That would take more than two years.' : `That takes ${plural(n, 'week')}, until about ${Kit.addDays(new Date(), n * 7).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}.`; };
+    /* What a visitor could do when the cash falls short. All closed at first, and one open at a time. A suspicious listing gets no help paying for it. */
+    const ways = h => {
+      const cash = get().cash, n = L.leftover(cash, h); if (n == null || n >= 0) return '';
+      const s = L.split(cash, h), fit = L.within(cash, h, shown(), all()), odd = L.inspect(h, all()).length, row = (id, title, body) => `<details name="way" data-way="${id}"${way === id ? ' open' : ''}><summary>${title}</summary><div>${body}</div></details>`;
+      const out = [
+        s && !odd && row('split', 'Ask to pay part of the deposit later', `<p>Pay ${s.now ? amount(s.now) + ' of the deposit now and ' + amount(s.later) : 'the ' + amount(s.later) + ' deposit'} with next month’s rent. That month would cost ${amount(s.next)}.</p><blockquote>${esc(request(h, s))}</blockquote><button type="button" class="btn quiet" data-act="copySplit" data-key="copySplit">Copy message</button><p class="sub">They can say no. If they agree, get it in writing before you pay.</p>`),
+        !odd && row('save', `Save the ${amount(n)} first`, `<div class="cash"><label for="weekly">You can save each week ($)</label><input id="weekly" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" value="${esc(get().weekly)}" data-key="weekly" aria-describedby="weekAnswer"><p id="weekAnswer" role="status">${saveBy(-n)}</p></div><p class="sub">Someone else could rent it before then.</p>`),
+        fit.length && row('homes', `See ${plural(fit.length, 'home')} your cash covers`, `<ul>${fit.map(f => `<li><button type="button" class="link" data-act="open" data-id="${esc(f.id)}">${esc(f.name)}</button><span class="sub">${money(f.rent)} a month · ${f.beds ? plural(f.beds, 'bed') : 'Studio'}${f.pets === false ? ' · No pets' : ''} · ${amount(L.leftover(cash, f))} left</span></li>`).join('')}</ul>`)
+      ].filter(Boolean);
+      return out.length ? `<h3>${odd ? 'Look at these instead' : 'Ways to make it work'}</h3>${out.join('')}` : '';
+    };
+    /* The options wait for a pause in typing before they first appear, then stay in step with the amount. */
+    const paintWays = () => {
+      clearTimeout(pause); const paint = () => { const box = document.getElementById('ways'), h = open && find(open); if (box && h) box.innerHTML = ways(h); }, box = document.getElementById('ways');
+      if (box.innerHTML || !ways(find(open))) paint(); else pause = setTimeout(paint, 700);
+    };
+    const gap = h => { const n = L.leftover(get().cash, h); return n == null ? '' : `<span class="gap">${n > 0 ? amount(n) + ' left' : n < 0 ? amount(n) + ' short' : 'Nothing left'}</span>`; };
     const compare = () => {
       const some = get().saved.map(find).filter(Boolean), low = f => Math.min(...some.map(f)), row = (name, f, val) => `<tr><th scope="row">${name}</th>${some.map(h => `<td${val && some.length > 1 && val(h) === low(val) ? ' class="best"' : ''}>${f(h)}</td>`).join('')}</tr>`, w = get().work;
       return `<div class="row head"><button type="button" class="link" data-act="back" data-key="back">← All homes</button></div><h2>Saved homes</h2>${some.length ? `<div class="scroll" tabindex="0" role="region" aria-label="Saved homes compared"><table class="versus"><thead><tr><td></td>${some.map(h => `<th scope="col"><button type="button" class="link" data-act="open" data-id="${esc(h.id)}">${esc(h.name)}</button></th>`).join('')}</tr></thead><tbody>
-        ${row('Rent', h => money(h.rent), h => h.rent)}${row('To move in', h => money(L.upfront(h)), L.upfront)}${w ? row('To work', h => L.miles(h, w).toFixed(1) + ' mi', h => L.miles(h, w)) : ''}${row('Bedrooms', h => h.beds || 'Studio')}${row('Size', h => h.size ? h.size.toLocaleString('en-US') + '\u00a0sq\u00a0ft' : 'Not given')}${row('Pets', h => h.pets == null ? 'Ask' : h.pets ? 'Yes' : 'No')}${row('Heads-up', h => L.inspect(h, all()).length ? '<b class="late">Check first</b>' : 'Nothing odd')}</tbody></table></div><p class="sub" style="margin-top:10px">Green marks the lowest number. Distance is a straight line, so the drive is longer.</p>` : '<p style="margin-top:8px">Tap a heart to save a home, and it shows up here.</p>'}`;
+        ${row('Rent', h => money(h.rent), h => h.rent)}${row('To move in', h => money(L.upfront(h)) + gap(h), L.upfront)}${w ? row('To work', h => L.miles(h, w).toFixed(1) + ' mi', h => L.miles(h, w)) : ''}${row('Bedrooms', h => h.beds || 'Studio')}${row('Size', h => h.size ? h.size.toLocaleString('en-US') + '\u00a0sq\u00a0ft' : 'Not given')}${row('Pets', h => h.pets == null ? 'Ask' : h.pets ? 'Yes' : 'No')}${row('Heads-up', h => L.inspect(h, all()).length ? '<b class="late">Check first</b>' : 'Nothing odd')}</tbody></table></div><p class="sub" style="margin-top:10px">Green marks the lowest number. Distance is a straight line, so the drive is longer.</p>` : '<p style="margin-top:8px">Tap a heart to save a home, and it shows up here.</p>'}`;
     };
     const form = () => `<div class="row head"><button type="button" class="link" data-act="back" data-key="back">← All homes</button></div><h2>Add a place you found</h2><p class="sub" style="margin:4px 0 14px">Copy the numbers from the listing. It stays in this browser.</p><form id="found" class="fields"><label class="wide">Name or street<input name="name" required maxlength="50" data-key="f-name"></label><label>Rent a month ($)<input name="rent" type="number" min="1" max="99999" inputmode="numeric" required></label><label>Deposit ($)<input name="deposit" type="number" min="0" max="99999" inputmode="numeric" required></label><label>Bedrooms<input name="beds" type="number" min="0" max="9" value="1" inputmode="numeric" required></label><label>Fees to apply ($)<input name="fee" type="number" min="0" max="9999" value="0" inputmode="numeric" required></label><div class="wide"><button class="btn">Add it to the map</button></div></form>`;
 
@@ -159,7 +185,7 @@
       Kit.draw(box, panel === 'home' ? detail(h) : panel === 'compare' ? compare() : panel === 'form' ? form() : list(), key); pins(); if (top !== undefined) box.scrollTop = top;
       if (panel === 'home' && shot === 'look') look = makeLook(document.getElementById('shot'), `/assets/products/homes/${h.look}-360.webp`, h.name);
     };
-    const show = id => { quiet(); if (panel === 'list') scroll = view.querySelector('.panel').scrollTop; const h = find(id); if (!h) return; open = id; panel = 'home'; shot = 0; asked = false; aim(null); draw('back', 0); map.focus(h); const box = view.querySelector('.panel'), r = box.getBoundingClientRect(); if (!Kit.flags.touring && r.top > innerHeight * 0.6) box.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); };
+    const show = id => { quiet(); if (panel === 'list') scroll = view.querySelector('.panel').scrollTop; const h = find(id); if (!h) return; open = id; panel = 'home'; shot = 0; asked = false; way = null; aim(null); draw('back', 0); map.focus(h); const box = view.querySelector('.panel'), r = box.getBoundingClientRect(); if (!Kit.flags.touring && r.top > innerHeight * 0.6) box.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); };
     const back = () => { quiet(); const was = open; open = null; panel = 'list'; aim(null); draw(was ? 'open-' + was : null, scroll); if (was && shown().length) map.fit(shown()); };
     const aim = m => { mode = m; const b = view.querySelector('.aim'); if (!b) return; b.hidden = !m; view.querySelector('.mapbox').classList.toggle('aiming', !!m); if (m) b.querySelector('span').textContent = m === 'work' ? 'Tap the map where you work.' : 'Tap the map where the place is.'; };
     const land = p => {
@@ -176,6 +202,7 @@
         if (voice) { voice.pause(); voice = null; } else { const a = voice = new Audio('/assets/products/audio/voicemail.mp3'), over = () => { if (voice === a) { voice = null; const b = document.getElementById('voice'); if (b) b.textContent = 'Play voicemail'; } }; a.onended = over; a.play().catch(over); }
         const b = document.getElementById('voice'); if (b) b.textContent = voice ? 'Stop' : 'Play voicemail';
       },
+      copySplit() { const h = find(open); Kit.copyAndSay(request(h, L.split(get().cash, h)), 'Message copied.'); },
       got() { const h = find(open); quiet(); got(h); }, check() { const h = find(open); quiet(); check(h, L.inspect(h, all())); },
       drop() {
         const s = get(), id = open, at = s.mine.findIndex(h => h.id === id), place = s.mine[at], heart = s.saved.indexOf(id);
@@ -191,6 +218,12 @@
     const bar = () => { const f = view.querySelector('.filters'); if (!f) return; const s = get().filter; f.elements.max.value = s.max; f.elements.beds.value = s.beds; f.elements.pets.checked = s.pets; };
     view.addEventListener('click', e => { const b = e.target.closest('.find [data-act]'); if (b && act[b.dataset.act]) act[b.dataset.act](b); });
     view.addEventListener('change', e => { const f = e.target.closest('.filters'); if (!f) return; get().filter = { max: +f.elements.max.value, beds: +f.elements.beds.value, pets: f.elements.pets.checked }; keep(); quiet(); open = null; panel = 'list'; draw(null, 0); if (shown().length) map.fit(shown()); });
+    view.addEventListener('input', e => {
+      const id = e.target.id, h = open && find(open);
+      if (id === 'cash') { get().cash = e.target.value; keep(); document.getElementById('cashAnswer').textContent = afford(h); paintWays(); }
+      if (id === 'weekly') { get().weekly = e.target.value; keep(); document.getElementById('weekAnswer').textContent = saveBy(-L.leftover(get().cash, h)); }
+    });
+    view.addEventListener('toggle', e => { const id = e.target.dataset.way; if (!id || !e.target.isConnected) return; if (e.target.open) way = id; else if (way === id) way = null; }, true);
     view.addEventListener('submit', e => {
       if (e.target.classList.contains('filters')) e.preventDefault(); if (e.target.id !== 'found') return; e.preventDefault(); const f = e.target.elements, n = k => Math.max(0, Number(f[k].value) || 0), s = get(), name = f.name.value.trim(); if (!name) return;
       const h = { id: 'm' + Date.now().toString(36), mine: true, name, rent: n('rent'), deposit: n('deposit'), fee: n('fee'), beds: Math.round(n('beds')), pets: null, ...spot }; s.mine.push(h); s.saved.push(h.id); s.filter = { max: 0, beds: 0, pets: false }; keep(); bar(); panel = 'list'; draw(); show(h.id); Kit.say('Added to your map.');

@@ -54,6 +54,11 @@
   const miles = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * 5 / 1609.344;
   const matches = (h, f) => (!f.max || h.rent <= f.max) && (!f.beds || h.beds >= f.beds) && (!f.pets || h.pets !== false);
   const upfront = h => (Number(h.rent) || 0) + (Number(h.deposit) || 0) + (Number(h.fee) || 0);
+  /* What is left of the visitor's cash after move-in costs, or null when they haven't typed a usable amount. */
+  const leftover = (cash, h) => {
+    const n = String(cash == null ? '' : cash).trim() ? Number(cash) : NaN;
+    return n >= 0 && n < 1e9 ? (Math.round(n * 100) - Math.round(upfront(h) * 100)) / 100 : null;
+  };
   const middle = list => { const a = list.slice().sort((x, y) => x - y), m = a.length >> 1; return a.length ? (a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2) : null; };
   /* What looks odd about a listing next to the others: reused photos, and a rent far below homes with as many bedrooms. */
   const inspect = (home, all) => {
@@ -65,6 +70,20 @@
     /* Only the higher rent of two listings with the same photos is treated as the original. */
     return twin && twin.rent < home.rent ? out.filter(f => f.id !== 'duplicate') : out;
   };
+
+  /*
+   * When the cash falls short. split: pay less of the deposit now and the rest with next month's rent. It only
+   * works if the cash covers the first month and the fee. next is what that second month would cost.
+   */
+  const cents = n => Math.round(n * 100) / 100;
+  const split = (cash, h) => {
+    const n = leftover(cash, h), later = n == null ? 0 : -n, deposit = Number(h.deposit) || 0;
+    return later > 0 && later <= deposit ? { now: cents(deposit - later), later, next: cents(Number(h.rent) + later) } : null;
+  };
+  const weeks = (gap, weekly) => Number(weekly) > 0 ? Math.ceil(Math.round(gap * 100) / Math.round(Number(weekly) * 100)) : null;
+  /* Up to three other homes the cash does cover: enough bedrooms first, then the closest rent. Suspicious ones are left out. */
+  const within = (cash, home, some, all) => some.filter(h => h.id !== home.id && leftover(cash, h) >= 0 && leftover(cash, h) != null && !inspect(h, all).length)
+    .sort((a, b) => (b.beds >= home.beds) - (a.beds >= home.beds) || Math.abs(a.rent - home.rent) - Math.abs(b.rent - home.rent)).slice(0, 3);
 
   /*
    * Choosing a home may replace the sample plan, never the visitor's own without a yes.
@@ -123,5 +142,5 @@
     const t = terms.find(x => x.id === id), lease = t && t.quote ? dollars(t.value)[0] : null, mine = Number(plan[id]);
     return lease == null || !mine ? null : { id, label: t.label, lease, mine, same: Math.abs(lease - mine) < 0.005 };
   }).filter(Boolean);
-  return { restore, planFrom, checkFrom, miles, matches, upfront, inspect, TASKS, CHECKS, TERMS, schedule, message, check, readLease, compare, sentences };
+  return { restore, planFrom, checkFrom, miles, matches, upfront, leftover, split, weeks, within, inspect, TASKS, CHECKS, TERMS, schedule, message, check, readLease, compare, sentences };
 });
