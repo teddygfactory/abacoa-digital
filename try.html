@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<script>
+  // Apply the saved choice before the page paints; storage may be unavailable.
+  try {
+    const choice = localStorage.getItem('abacoa-theme');
+    if (choice === 'light' || choice === 'dark') document.documentElement.dataset.theme = choice;
+  } catch (_) {}
+</script>
+<title>Hear an AI receptionist answer as your business | Abacoa Digital</title>
+<meta name="description" content="Type your business name and try a short sample call. You play the customer, then see the message your team would get. No sign-up.">
+<meta property="og:title" content="Hear an AI receptionist answer as your business | Abacoa Digital">
+<meta property="og:description" content="Type your business name and try a short sample call. You play the customer, then see the message your team would get. No sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abacoadigital.com/try">
+<meta property="og:image" content="https://abacoadigital.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Abacoa Digital. You do the work. We connect the rest.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hear an AI receptionist answer as your business | Abacoa Digital">
+<meta name="twitter:description" content="Type your business name and try a short sample call. You play the customer, then see the message your team would get. No sign-up.">
+<meta name="twitter:image" content="https://abacoadigital.com/og.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/page-base.css"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&amp;display=swap" rel="stylesheet">
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,&lt;svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'&gt;&lt;rect%20width='40'%20height='40'%20rx='8'%20fill='%230e1218'/&gt;&lt;g%20stroke='%23d4af37'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20fill='none'&gt;&lt;path%20d='M5%2032%20L17%208%20L29%2032'/&gt;&lt;path%20d='M10%2023%20L24%2023'/&gt;&lt;path%20d='M17%208%20Q34%208%2034%2020%20Q34%2032%2029%2032'/&gt;&lt;/g&gt;&lt;/svg&gt;">
+
+<!-- Meta Pixel Code — set FB_PIXEL_ID to your Meta Pixel ID to activate (inert until then) -->
+<script>
+(function () {
+  var FB_PIXEL_ID = 'FB_PIXEL_ID'; /* ← replace with your numeric Pixel ID, e.g. '123456789012345' */
+  if (!/^\d+$/.test(FB_PIXEL_ID)) return; /* stays inert until a real ID is set */
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', FB_PIXEL_ID);
+  fbq('track', 'PageView');
+})();
+</script>
+<!-- End Meta Pixel Code -->
+<link href="obsidian.css" rel="stylesheet">
+<link href="assets/launch-focus.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/site-pages.css"><link rel="canonical" href="https://abacoadigital.com/try">
+<link rel="stylesheet" href="assets/try.css">
+</head>
+<body data-site-page="try">
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="/" class="logo" aria-label="Abacoa Digital home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewbox="0 0 40 40" fill="none">
+          <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">Abacoa <span>Digital</span></span>
+    </a>
+    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li><li class="nav-more"><a href="/start?offer=help">Get help choosing</a></li><li class="nav-more"><a href="tel:+15615897339">AI demo line (561) 589-7339</a></li></ul>
+    <div class="nav-actions">
+<button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-controls="mainNavLinks" aria-expanded="false">Menu</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+        <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+        <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
+      </button>
+<a href="tel:+15615897339" class="nav-demo"><span class="cta-long">AI demo line (561) 589-7339</span><span class="cta-short">Call AI line</span></a>
+<a href="/#pricing" class="btn btn-primary nav-cta">Sign up</a>
+    </div>
+  </div>
+</nav>
+<main id="main" class="try-main">
+  <div class="container"><div class="try-wrap">
+    <span class="section-num">Try the AI receptionist</span>
+    <h1>Hear it answer<br><em>as your business.</em></h1>
+    <p class="try-lede">You play the customer. It answers, asks five short questions, and shows you the message your team would get. It takes about a minute.</p>
+    <div class="try-card" id="tryCard">
+      <section id="trySetup" aria-labelledby="trySetupTitle">
+        <h2 id="trySetupTitle" tabindex="-1">Who should it answer for?</h2>
+        <form id="trySetupForm">
+          <label for="tryName">Your business name</label>
+          <input type="text" id="tryName" maxlength="50" autocomplete="off" placeholder="Leave empty to use a made-up one">
+          <fieldset class="try-kinds"><legend>What kind of business is it?</legend><div class="try-options">
+            <label><input type="radio" name="tryKind" value="home" checked>Home services</label>
+            <label><input type="radio" name="tryKind" value="salon">Salon or spa</label>
+            <label><input type="radio" name="tryKind" value="clinic">Dental or medical</label>
+            <label><input type="radio" name="tryKind" value="law">Law or accounting</label>
+            <label><input type="radio" name="tryKind" value="other">Something else</label>
+          </div></fieldset>
+          <div class="try-go"><button class="btn btn-primary btn-lg" id="tryStart" type="submit" disabled>Start the sample call</button><button class="try-link" id="trySample" type="button" disabled>Use a made-up business</button></div>
+        </form>
+        <p class="try-note">It speaks out loud, and you can turn that off. This is a sample with prepared answers, not live AI. What you type stays on this page. We don’t send or save it.</p>
+        <noscript><p class="try-note">The sample needs JavaScript. You can also call Elliot, our AI receptionist, at (561) 589-7339.</p></noscript>
+      </section>
+      <section id="tryCall" aria-label="Sample call" hidden>
+        <div class="try-top"><b id="tryBusiness"></b><span id="tryStep"></span></div>
+        <p class="try-tip" id="tryTip"></p>
+        <p class="try-you" id="tryYou"></p>
+        <p class="try-line" id="tryLine" tabindex="-1"></p>
+        <div class="try-sound"><button class="try-link" id="tryAgain" type="button">Hear it again</button><button class="try-link" id="trySound" type="button">Turn sound off</button><span class="try-note" id="tryNoVoice" hidden>This browser has no built-in voice we can use, so read along instead.</span></div>
+        <div class="try-choices" id="tryChoices" role="group" aria-label="Your answer"></div>
+        <form class="try-type" id="tryForm"><input type="text" id="tryInput" maxlength="160" autocomplete="off" aria-label="Type your own answer" placeholder="Or type your own answer"><button type="submit">Say it</button></form>
+        <p class="try-note">Sample call. Prepared answers, not live AI. <button class="try-link" id="tryRestart" type="button">Start over</button></p>
+      </section>
+      <section id="tryDone" aria-labelledby="tryDoneTitle" hidden>
+        <h2 id="tryDoneTitle" tabindex="-1">Here’s what your team would get.</h2>
+        <div class="try-msg"><h3 id="tryMsgTitle"></h3><p class="try-first" id="tryMsgFirst"></p><dl id="tryMsgRows"></dl><p class="try-msg-notes" id="tryMsgNotes"></p></div>
+        <details class="try-words" id="tryWords"><summary>Read the whole call</summary><div id="tryLog"></div></details>
+        <div class="try-go"><a class="btn btn-primary btn-lg" href="/start?offer=receptionist">Get one for my business</a><button class="try-link" id="tryOver" type="button">Try another call</button></div>
+        <p class="try-note">AI receptionist: $299 a month, plus $750 setup, once. Sample message, not sent to anyone. Want a live one? <a class="try-link" href="tel:+15615897339">Call Elliot, our own AI receptionist</a>. Those calls are turned into text, and our phone provider may keep audio.</p>
+      </section>
+    </div>
+  </div></div>
+</main>
+<footer class="footer">
+  <div class="container footer-inner">
+    <a href="/" class="logo" aria-label="Abacoa Digital home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewbox="0 0 40 40" fill="none">
+          <g stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M5 32 L17 8 L29 32"></path>
+            <path d="M10 23 L24 23"></path>
+            <path d="M17 8 Q34 8 34 20 Q34 32 29 32"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">Abacoa <span>Digital</span></span>
+    </a>
+    <div class="footer-meta">
+      <span>© 2026 Abacoa Digital</span>
+      <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>
+      <a href="tel:+15615897339">Call our AI demo line</a>
+      <a href="/contact?topic=support">Client help</a>
+      <a href="/pay">Pay an invoice</a>
+      <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/about#feedback">Feedback</a>
+      <a href="/about#partners">Partners</a>
+      <a href="/contact">Contact</a>
+    </div>
+  </div>
+</footer>
+<script src="obsidian.js" defer></script>
+<script src="assets/launch-focus.js" defer></script>
+<script src="assets/page-navigation.js" defer></script>
+<script src="assets/try-call.js" defer></script>
+<script src="assets/try-page.js" defer></script>
+</body>
+</html>

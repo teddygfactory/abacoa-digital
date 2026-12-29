@@ -66,14 +66,15 @@
       </span>
       <span class="logo-text">Abacoa <span>Digital</span></span>
     </a>
-    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li></ul>
+    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li><li class="nav-more"><a href="/start?offer=help">Get help choosing</a></li><li class="nav-more"><a href="tel:+15615897339">AI demo line (561) 589-7339</a></li></ul>
     <div class="nav-actions">
 <button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-controls="mainNavLinks" aria-expanded="false">Menu</button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
         <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
         <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
       </button>
-<a href="tel:+15615897339" class="btn btn-primary nav-cta"><span class="cta-long">AI demo line (561) 589-7339</span><span class="cta-short">Call AI line</span></a>
+<a href="tel:+15615897339" class="nav-demo"><span class="cta-long">AI demo line (561) 589-7339</span><span class="cta-short">Call AI line</span></a>
+<a href="/#pricing" class="btn btn-primary nav-cta">Sign up</a>
     </div>
   </div>
 </nav>
@@ -84,10 +85,9 @@
       <h1 id="contactTitle">Your next idea.<br><em>Let's build it.</em></h1>
       <p class="contact-lede" id="contactIntro">A website, an app, an AI assistant, or a smoother working day. Tell us what you have in mind and what you want to make easier.</p>
       <p class="contact-reply">The Abacoa Digital team aims to reply within two business days with a useful next step.</p>
-      <div class="contact-direct">
-        <div><h2>Email the team</h2><a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com <span aria-hidden="true">&nearr;</span></a></div>
-        <div><h2>Talk it through with Elliot</h2><a href="tel:+15615897339">(561) 589-7339 <span aria-hidden="true">&nearr;</span></a><p>Our AI receptionist can take down your inquiry. Calls are turned into text, and our phone provider may keep audio.</p></div>
-      </div>
+      <section class="help-row" aria-labelledby="helpTitle"><h2 id="helpTitle">Not sure what you need?</h2><p>That’s fine. Pick whichever is easiest and we’ll help you work it out.</p>
+        <div class="help-ways"><a href="tel:+15615897339"><b>Call us</b><span>(561) 589-7339. Our AI receptionist answers and takes a message.</span></a><a href="mailto:hello@abacoadigital.com?subject=Not%20sure%20where%20to%20start"><b>Email us</b><span>hello@abacoadigital.com</span></a><a href="/start?offer=help"><b>Have us reach out</b><span>Just your name and email.</span></a></div>
+        <p class="help-note">Calls are turned into text, and our phone provider may keep audio.</p></section>
       <p class="contact-location">Based in Jupiter, Florida.<br>Building with businesses everywhere.</p>
     </header>
     <div class="form-card">
@@ -142,6 +142,7 @@
                 <label class="contact-choice"><input type="checkbox" name="mainfix" value="Connected tools or reports"><span>Connected tools or reports</span></label>
                 <label class="contact-choice"><input type="checkbox" name="mainfix" value="App or customer portal"><span>App or customer portal</span></label>
                 <label class="contact-choice"><input type="checkbox" name="mainfix" value="Something else"><span>Something else</span></label>
+                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Not sure yet"><span>I’m not sure yet</span></label>
           </div>
         </fieldset>
         <div class="field" id="detailsRow">
@@ -253,7 +254,15 @@
   if (interest) {
     const choice = [...document.querySelectorAll('input[name="mainfix"]')].find(input => input.value === interest[0]);
     if (choice) choice.checked = true;
-    if (!detailsField.value) detailsField.value = interest[1] + '\n';
+    if (!detailsField.value) {
+      const auto = interest[1] + '\n';
+      detailsField.value = auto;
+      // Untick the choice and an untouched note goes with it. Anything typed is kept.
+      if (choice) choice.addEventListener('change', () => {
+        if (!choice.checked && detailsField.value === auto) detailsField.value = '';
+        else if (choice.checked && !detailsField.value.trim()) detailsField.value = auto;
+      });
+    }
   }
   const topicCopy = {
     'fresh-eyes': ['See what customers see.', 'Tell us your business name and town. We will look you up the way a new customer would, then email you one page with the first thing we would fix and what it would cost. It is free, with nothing to sign up for.', 'Where should we look?'],
