@@ -64,6 +64,15 @@ check('On a phone the spot that fills is right under the button', async page => 
   await page.click('#jrTab2'); await page.click('#jrDo'); const a = await page.locator('#jrDo').boundingBox(), b = await page.locator('#jrSlot').boundingBox();
   assert.equal(await page.locator('.jr-day li:visible').count(), 1); assert.ok(b.y - a.y < 200); assert.equal(await text(page, 'jrSlotName'), 'Dana');
 }, { width: 390 });
+check('With nobody answering, Dana can’t be booked, and the only step is to see the answered call', async page => {
+  await page.click('#jrTab1'); await page.click('[data-call=before]'); await page.click('#jrNext');
+  const read = async () => [await text(page, 'jrWaiting'), await text(page, 'jrVisits'), await text(page, 'jrSlotName')];
+  assert.match(await text(page, 'jrDo'), /See the call answered/); assert.match(await text(page, 'jrWhat'), /Nobody answered/); assert.match(await text(page, 'jrBoardHead'), /never reaches/);
+  await page.click('#jrDo'); assert.deepEqual(await read(), ['3', '3', 'Open']); assert.equal(await count(page), 'Step 2 of 4');
+  assert.equal(await page.locator('.jr-lines').isVisible(), true); assert.equal(await page.locator('[data-call=after]').getAttribute('aria-pressed'), 'true');
+  await page.click('#jrTab2'); assert.equal(await text(page, 'jrDo'), 'Add Dana at 3:00 PM'); await page.click('#jrDo'); assert.deepEqual(await read(), ['2', '4', 'Dana']);
+  await page.click('#jrTab1'); await page.click('[data-call=before]'); assert.deepEqual(await read(), ['3', '3', 'Open']); await page.click('#jrTab3'); assert.match(await text(page, 'jrMapHead'), /ring out/);
+});
 check('With less motion, the whole call is there at once', async page => { await page.click('#jrTab1'); await page.waitForTimeout(300); assert.equal(await waiting(page), 0); });
 check('The dashboard picture opens the real demo, and every link leads somewhere', async (page, base) => {
   await page.click('#jrTab3'); assert.equal(await page.locator('.jr-map').getAttribute('href'), '/see-it-work#owner-dashboard');

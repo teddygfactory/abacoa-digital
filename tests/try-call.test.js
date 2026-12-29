@@ -29,7 +29,7 @@ test('a possible emergency is told to call 911 and goes first, whatever comes af
   assert.equal(run('home', '', 'I want a fire pit quote').urgent, false);
 });
 test('urgent answers are understood, and a no is not urgent', () => {
-  for (const [said, urgent] of [['Yes, it’s urgent', true], ['asap please', true], ['No, it can wait', false], ['not urgent', false], ['no, not today', false]]) assert.equal(run('home', '', 'AC', said).urgent, urgent, said);
+  for (const [said, urgent] of [['Yes, it’s urgent', true], ['asap please', true], ['No, it can wait', false], ['not urgent', false], ['no, not today', false], ['It is not urgent', false], ['It’s not an emergency', false], ['It isn\u2019t really urgent', false], ['No rush at all', false], ['Yes, urgent, but not an emergency', true], ['It’s an emergency', true]]) assert.equal(run('home', '', 'AC', said).urgent, urgent, said);
   assert.equal(run('salon', '', 'Haircut', 'Yes, I usually see Dana').urgent, false);
 });
 test('a typed name is tidied, and only the pretend number is ever kept', () => {

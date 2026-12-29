@@ -254,7 +254,15 @@
   if (interest) {
     const choice = [...document.querySelectorAll('input[name="mainfix"]')].find(input => input.value === interest[0]);
     if (choice) choice.checked = true;
-    if (!detailsField.value) detailsField.value = interest[1] + '\n';
+    if (!detailsField.value) {
+      const auto = interest[1] + '\n';
+      detailsField.value = auto;
+      // Untick the choice and an untouched note goes with it. Anything typed is kept.
+      if (choice) choice.addEventListener('change', () => {
+        if (!choice.checked && detailsField.value === auto) detailsField.value = '';
+        else if (choice.checked && !detailsField.value.trim()) detailsField.value = auto;
+      });
+    }
   }
   const topicCopy = {
     'fresh-eyes': ['See what customers see.', 'Tell us your business name and town. We will look you up the way a new customer would, then email you one page with the first thing we would fix and what it would cost. It is free, with nothing to sign up for.', 'Where should we look?'],

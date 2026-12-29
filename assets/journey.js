@@ -63,7 +63,7 @@
   calls.forEach(button => button.addEventListener('click', () => {
     calls.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     const missed = button.dataset.call === 'before';
-    call.classList.toggle('is-missed', missed); el('jrCallHead').textContent = missed ? 'You’re on a job. It rings out.' : 'You’re on a job. It picks up.';
+    setMissed(missed);
     finishCall();
   }));
   const listing = el('jrListing'), sites = el('jrSites'), choices = [...root.querySelectorAll('[data-site]')];
@@ -84,17 +84,31 @@
     joan: { name: 'Joan', what: 'Would like a tune-up before summer. Mornings are best.', where: 'Juno Beach', phone: '(561) 555-0168', via: 'By phone, 11:45 AM', soon: 'No rush', act: 'Mark as called back', undo: 'Called back. Undo', tag: 'Call', done: 'Called' }
   };
   const done = new Set(), people = [...root.querySelectorAll('[data-who]')];
-  let who = 'dana';
+  let who = 'dana', missed = false;
+  // With nobody answering, Dana never reaches the board: the only step left is to see the answered call.
+  const GONE = { what: 'Called at 2:14 PM. Nobody answered, so Dana called the next company.', where: '—', soon: '—', via: 'Missed call, 2:14 PM', act: 'See the call answered', tag: 'Missed' };
+  function setMissed(on) {
+    missed = on; if (on) done.delete('dana');
+    calls.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.call === 'before') === on)));
+    call.classList.toggle('is-missed', on);
+    el('jrCallHead').textContent = on ? 'You’re on a job. It rings out.' : 'You’re on a job. It picks up.';
+    el('jrBoardHead').textContent = on ? 'Dana never reaches your board.' : 'Your turn. Give Dana the 3:00 spot.';
+    el('jrMapHead').textContent = on ? 'See where calls ring out.' : 'Now Dana is a dot on your map.';
+    drawBoard();
+  }
   function drawBoard() {
-    const p = PEOPLE[who], booked = done.has('dana');
+    const p = who === 'dana' && missed ? { ...PEOPLE.dana, ...GONE } : PEOPLE[who], booked = done.has('dana');
     for (const [id, key] of [['jrWho', 'name'], ['jrWhat', 'what'], ['jrWhere', 'where'], ['jrPhone', 'phone'], ['jrVia', 'via'], ['jrSoon', 'soon']]) el(id).textContent = p[key];
     el('jrDo').textContent = done.has(who) ? p.undo : p.act; el('jrDo').classList.toggle('is-done', done.has(who));
-    people.forEach(b => { const key = b.dataset.who; b.setAttribute('aria-pressed', String(key === who)); b.classList.toggle('is-done', done.has(key)); b.querySelector('em').textContent = done.has(key) ? PEOPLE[key].done : PEOPLE[key].tag; });
+    people.forEach(b => { const key = b.dataset.who; b.setAttribute('aria-pressed', String(key === who)); b.classList.toggle('is-done', done.has(key)); b.querySelector('em').textContent = key === 'dana' && missed ? GONE.tag : done.has(key) ? PEOPLE[key].done : PEOPLE[key].tag; });
     el('jrWaiting').textContent = 3 - done.size; el('jrVisits').textContent = booked ? 4 : 3;
     el('jrSlot').className = booked ? 'is-booked' : 'is-open'; el('jrSlotName').textContent = booked ? 'Dana' : 'Open'; el('jrSlotWhat').textContent = booked ? 'AC not cooling' : 'One free spot';
   }
   people.forEach(b => b.addEventListener('click', () => { who = b.dataset.who; drawBoard(); }));
-  el('jrDo').addEventListener('click', () => { done.has(who) ? done.delete(who) : done.add(who); drawBoard(); });
+  el('jrDo').addEventListener('click', () => {
+    if (who === 'dana' && missed) { setMissed(false); show(1); return; }
+    done.has(who) ? done.delete(who) : done.add(who); drawBoard();
+  });
 
   new IntersectionObserver(entries => { onScreen = entries[0].isIntersecting; sync(); }).observe(root);
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

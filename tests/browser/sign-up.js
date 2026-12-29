@@ -12,7 +12,7 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(r);
 });
 const checks = [], check = (name, run, width = 1360) => checks.push([name, run, width]);
-const pages = ['', 'services', 'see-it-work', 'work', 'about', 'contact', 'start', 'pay', 'privacy', 'terms'];
+const pages = ['', 'services', 'see-it-work', 'work', 'about', 'contact', 'start', 'pay', 'privacy', 'terms', 'try'];
 const open = (page, base, to) => page.goto(base + '/' + to, { waitUntil: 'domcontentloaded' });
 
 for (const width of [320, 390, 768, 1120, 1360]) check(`Sign up is in the header of every page at ${width} px, and nothing is cut off`, async (page, base) => {
@@ -52,6 +52,29 @@ check('Picking a product again brings the full form back', async (page, base) =>
   await open(page, base, 'start?offer=help'); assert.equal(await page.isVisible('[data-help]'), false); await page.selectOption('#offer', 'listing');
   assert.equal(await page.isVisible('#business'), true); assert.equal(await page.isVisible('[data-help]'), true); assert.equal(await page.innerText('#psAmt'), '$297'); assert.equal(await page.innerText('#btnSubmitLabel'), 'Sign up');
   await page.fill('#name', 'Sam'); await page.fill('#email', 'sam@example.com'); await page.click('#btnSubmit'); assert.equal(await page.locator('.has-error #business').count(), 1);
+});
+check('Changing the choice while a form is sending can’t change what was sent or what is confirmed', async (page, base) => {
+  const sent = []; let release; const held = new Promise(done => { release = done; });
+  await page.route('**/api/lead', async r => { sent.push(r.request().postDataJSON()); await held; return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+  await open(page, base, 'start?offer=help'); await page.fill('#name', 'Sam Sample'); await page.fill('#email', 'sam@example.com'); await page.click('#btnSubmit');
+  await page.waitForFunction(() => document.getElementById('offer').disabled); await page.evaluate(() => { const p = document.getElementById('offer'); p.value = 'listing'; p.dispatchEvent(new Event('change')); });
+  assert.equal(await page.inputValue('#offer'), 'help'); release(); await page.waitForSelector('#success.active');
+  assert.equal(sent.length, 1); assert.equal(sent[0].extra.term, 'help request'); assert.match(await page.locator('#oDone').innerText(), /good place to start/); assert.doesNotMatch(await page.locator('#oDone').innerText(), /payment/i);
+});
+check('Asking for help while a call request is sending still confirms the call request', async (page, base) => {
+  const sent = []; let release; const held = new Promise(done => { release = done; });
+  await page.route('**/api/lead', async r => { sent.push(r.request().postDataJSON()); await held; return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+  await open(page, base, 'start?offer=custom'); for (const [id, v] of [['name', 'Sam Sample'], ['business', 'Sample Air'], ['email', 'sam@example.com'], ['phone', '5615550100']]) await page.fill('#' + id, v);
+  await page.click('#btnSubmit'); await page.waitForFunction(() => document.getElementById('offer').disabled);
+  await page.locator('[data-help]').evaluate(a => a.click()); assert.match(page.url(), /offer=custom/); release(); await page.waitForSelector('#success.active');
+  assert.equal(sent.length, 1); assert.equal(sent[0].extra.term, 'call request'); assert.match(await page.locator('#oDone').innerText(), /custom tools call/);
+});
+check('A note added for a ticked choice leaves when that choice is unticked, unless it was edited', async (page, base) => {
+  const box = v => page.locator(`input[name="mainfix"][value="${v}"]`);
+  await open(page, base, 'contact?interest=website'); assert.equal(await box('Website refresh or new website').isChecked(), true); assert.match(await page.inputValue('#details'), /interested in a website/);
+  await box('Website refresh or new website').setChecked(false, { force: true }); await box('AI receptionist').setChecked(true, { force: true }); assert.equal(await page.inputValue('#details'), '');
+  await box('Website refresh or new website').setChecked(true, { force: true }); assert.match(await page.inputValue('#details'), /interested in a website/);
+  await page.fill('#details', 'I am interested in a website, and a phone line.'); await box('Website refresh or new website').setChecked(false, { force: true }); assert.equal(await page.inputValue('#details'), 'I am interested in a website, and a phone line.');
 });
 for (const width of [320, 1360]) check(`Both forms offer a call, an email or a reply at ${width} px`, async (page, base) => {
   for (const name of ['start', 'contact']) {

@@ -41,7 +41,12 @@
   const asksPrice = text => /\b(how much|price|prices|pricing|cost|costs|charge|fee|fees|rates?)\b/i.test(text);
   const asksInsurance = text => /\binsurance\b/i.test(text);
   const asksPerson = text => /\b(real person|human|speak to (someone|a person)|talk to (someone|a person))\b/i.test(text);
-  const isYes = text => !/^\s*(no|nope|not|nah)\b/i.test(text) && /\b(yes|yeah|yep|urgent|urgently|asap|as soon as possible|right away|emergency|today|tonight|this week)\b/i.test(text);
+  // A negated word ("not urgent", "it isn't an emergency") is taken out before looking for a yes.
+  const NEGATED = /\b(not|no|never|isn[’']?t|aren[’']?t|wasn[’']?t|don[’']?t|doesn[’']?t|won[’']?t|nothing)\b((\s+|,\s*)(really|that|too|very|super|exactly|quite|so|an?|any|at all|need(ed)?|to|be|it|it[’']?s|done|by|until|in|a big))*(\s+|,\s*)(urgent(ly)?|emergency|asap|right away|today|tonight|this week|rush(ed)?|hurry)\b/gi;
+  const isYes = text => {
+    if (/^\s*(no|nope|not|nah)\b/i.test(text) || /\b(can wait|no rush|no hurry|whenever)\b/i.test(text)) return false;
+    return /\b(yes|yeah|yep|urgent|urgently|asap|as soon as possible|right away|emergency|today|tonight|this week)\b/i.test(text.replace(NEGATED, ' '));
+  };
 
   function start(kindKey, business) {
     const key = Object.prototype.hasOwnProperty.call(KINDS, kindKey) ? kindKey : 'other';

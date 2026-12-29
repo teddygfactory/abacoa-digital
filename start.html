@@ -286,7 +286,9 @@
     clearError($('phone').closest('.field'));
     btnSubmitLabel.textContent = submitLabel();
   }
+  let sending = false;
   picker.addEventListener('change', function () {
+    if (sending) { picker.value = offerKey; return; }
     setOffer(picker.value);
     history.replaceState(null, '', '?offer=' + offerKey);
   });
@@ -331,6 +333,7 @@
   document.querySelector('[data-help]').addEventListener('click', function (event) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (sending) return;
     setOffer('help');
     history.replaceState(null, '', '?offer=help');
     $('name').focus();
@@ -389,10 +392,17 @@
     ].join('\n');
   }
 
+  // While a request is out, the choice can't change, and the answer is matched to what was sent.
+  function lock(on) {
+    sending = on; picker.disabled = on;
+    const help = document.querySelector('[data-help]');
+    if (on) help.setAttribute('aria-disabled', 'true'); else help.removeAttribute('aria-disabled');
+  }
   async function submitForm() {
     btnSubmit.disabled = true;
     btnSubmitLabel.textContent = 'Sending…';
-    const data = collectData();
+    lock(true);
+    const sentKey = offerKey, data = collectData();
 
     // Primary path: Vercel proxy forwards to the agent on Railway.
     // Payload shape is IDENTICAL to /contact — name/email/company/message/extra —
@@ -425,8 +435,8 @@
           }),
         });
         if (res.ok) {
-          trackEvent('consultation_requested', { offer: offerKey });
-          showSuccess();
+          trackEvent('consultation_requested', { offer: sentKey });
+          showSuccess(sentKey);
           return;
         }
         console.error('Lead webhook returned', res.status);
@@ -440,20 +450,21 @@
     const subject = encodeURIComponent(subjectLine(data) + ', ' + data.name);
     const body = encodeURIComponent(buildEmailBody(data));
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-    trackEvent('consultation_mailto_fallback', { offer: offerKey });
+    trackEvent('consultation_mailto_fallback', { offer: sentKey });
+    lock(false);
     // Opening an email app does not prove that a message was sent.
     btnSubmit.disabled = false;
     btnSubmitLabel.textContent = 'Try sending again';
     document.getElementById('deliveryNotice').hidden = false;
   }
 
-  function showSuccess() {
+  function showSuccess(sentKey) {
     document.getElementById('deliveryNotice').hidden = true;
     form.style.display = 'none';
     actions.style.display = 'none';
     const consent = document.querySelector('.consent');
     if (consent) consent.style.display = 'none';
-    const o = OFFERS[offerKey], pay = hasPay(o);
+    const o = OFFERS[sentKey], pay = hasPay(o);
     $('oDone').textContent = o.kind === 'help' ? 'We have your message. We aim to write back within two business days with a good place to start and a link to sign up. Nothing has been charged.'
       : o.kind === 'call' ? 'We have your request for a ' + o.name.toLowerCase() + ' call. We aim to reply within two business days to confirm a time. Nothing has been charged.'
       : pay ? 'We have your details. The last step is payment on Stripe’s secure page. Your receipt comes by email.'
