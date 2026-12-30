@@ -3,6 +3,8 @@
   const dialog = byId('elliotDialog');
   if (!dialog) return;
   const topics = {
+    reports: { label: 'Reports and dashboards', brief: 'I’d like a dashboard that helps my team see where we miss calls and which customers need follow-up.' },
+    apps: { label: 'Custom app or portal', brief: 'I’d like to discuss a custom app or portal for my business. The task I want to make easier is…' },
     general: { label: 'Explore a project', brief: 'I would like to talk about where AI or custom software could help my business. The part I want to improve is…' },
     calls: { label: 'Answer more customer calls', brief: 'We miss customer calls while the team is busy or after hours. I would like to explore an AI receptionist that captures the need and helps us follow up.' },
     followup: { label: 'Follow up with leads', brief: 'We receive inquiries through different channels and follow-up is inconsistent. I would like one customer record, a clear next step and reminders for the team.' },
@@ -41,7 +43,7 @@
   const compact = window.matchMedia('(max-width: 820px)');
   const tablist = byId('futureChoices');
   let selectedRoute = 'calls', returnFocus = null, activeTopic = 'general';
-  const drafts = new Map();
+  const drafts = new Map(), edited = new Set(), personal = new Map();
   function setRoute(key) {
     if (!routes[key] || !byId('futurePanel')) return;
     selectedRoute = key;
@@ -58,6 +60,7 @@
     });
     byId('futureControl').textContent = route.control;
     byId('futureAction').dataset.agentTopic = key;
+    byId('futureAction').href = '/contact?interest=' + key;
     byId('futureActionLabel').textContent = route.cta;
   }
   const orient = () => tablist?.setAttribute('aria-orientation', compact.matches ? 'horizontal' : 'vertical');
@@ -91,12 +94,18 @@
     byId('agentDialogStatus').textContent = '';
     updateEmail();
   }
-  function openDialog(trigger, topic, brief) {
+  function openDialog(trigger, topic, brief, typed = '') {
     if (typeof dialog.showModal !== 'function') return false;
     if (dialog.open) saveDraft();
     returnFocus = trigger;
     setTopic(topic === 'selected' ? selectedRoute : topic);
-    if (typeof brief === 'string' && brief.trim()) { byId('agentBrief').value = brief.slice(0, 2500); saveDraft(); updateEmail(); }
+    if (typeof brief === 'string' && brief.trim()) {
+      if (edited.has(activeTopic)) byId('agentDialogStatus').textContent = 'Your edited note is still here. Review it before sharing.';
+      else {
+        personal.set(activeTopic, typed);
+        byId('agentBrief').value = brief.slice(0, 2500); saveDraft(); updateEmail();
+      }
+    }
     dialog.showModal();
     document.documentElement.classList.add('agent-dialog-open');
     const film = byId('elliotFilm'); film?.pause();
@@ -112,13 +121,28 @@
   });
   document.addEventListener('abacoa-prepare-brief', event => {
     const detail = event.detail;
-    if (detail && typeof detail.brief === 'string') openDialog(byId('chatDock'), detail.topic, detail.brief);
+    if (detail && typeof detail.brief === 'string') openDialog(byId('chatDock'), detail.topic, detail.brief, detail.personal);
   });
   byId('agentTopic').addEventListener('change', () => { saveDraft(); setTopic(byId('agentTopic').value); });
-  byId('agentBrief').addEventListener('input', () => { saveDraft(); updateEmail(); byId('agentDialogStatus').textContent = ''; });
+  byId('agentBrief').addEventListener('input', () => { edited.add(activeTopic); saveDraft(); updateEmail(); byId('agentDialogStatus').textContent = ''; });
   byId('agentDialogClose').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     saveDraft(); document.documentElement.classList.remove('agent-dialog-open'); returnFocus?.focus();
+  });
+  // Transfer only on a deliberate click. Keep free text out of URLs and analytics.
+  byId('agentForm').addEventListener('click', () => {
+    const target = activeTopic === 'client' ? '/contact?topic=support'
+      : activeTopic === 'general' ? '/contact' : '/contact?interest=' + activeTopic;
+    try {
+      sessionStorage.setItem('abacoa.inquiry', JSON.stringify({
+        target, text:byId('agentBrief').value, expires:Date.now() + 60000,
+        suggested:!edited.has(activeTopic), personal:edited.has(activeTopic) ? '' : personal.get(activeTopic) || ''
+      }));
+      location.assign(target + '#review-note');
+    } catch (_) {
+      byId('agentDialogStatus').textContent = 'This browser can’t carry the note over. Use Copy note, then open the blank form and paste it.';
+      byId('agentBrief').focus();
+    }
   });
   byId('agentCopy').addEventListener('click', async () => {
     const brief = byId('agentBrief');

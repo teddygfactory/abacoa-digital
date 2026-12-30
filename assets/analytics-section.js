@@ -9,6 +9,22 @@
     try {
       await Promise.all([add('link', { rel: 'stylesheet', href: 'assets/analytics-demo.css' }), add('script', { src: 'assets/map-data.js' })]);
       await add('script', { src: 'assets/analytics-demo.js' });
+      const shortcuts = document.querySelector('#owner-dashboard .map-shortcuts');
+      if (shortcuts) {
+        for (const button of shortcuts.querySelectorAll('[data-map-jump]')) {
+          const ask = button.dataset.mapJump === 'ask';
+          button.addEventListener('click', () => {
+            if (ask) host.dispatchEvent(new Event('map-question'));
+            const charts = button.dataset.mapJump === 'charts';
+            const target = host.querySelector(charts ? '.is-donut h3' : ask ? '.ab-ask form input' : '.ab-map canvas');
+            if (charts) target.tabIndex = -1;
+            target.focus({ preventScroll: true });
+            const anchor = ask || charts ? target : host.querySelector('.ab-filters');
+            anchor.scrollIntoView({ block: ask || charts ? 'center' : 'start', behavior: 'instant' });
+          });
+        }
+        shortcuts.hidden = false;
+      }
     } catch {
       host.style.minHeight = 0; host.innerHTML = '<p class="map-wait">The map didn’t load. Refresh the page to try again.</p>';
     }

@@ -77,7 +77,8 @@
   const parseNotes = text => String(text).replace(/\r/g, '').split('\n').flatMap(line => {
     const clean = line.replace(/^\s*(?:[-*•–]|\d+[.)]|\[[ x]?\])\s*/i, '').trim();
     if (!clean || /^#/.test(clean) || (/:$/.test(clean) && clean.length < 60)) return [];
-    if (!/[.!?]$/.test(clean) && words(clean).length < 3) return [];
+    if (!/[.!?]$/.test(clean) && words(clean).length < 3 && !numbers(clean).length &&
+        !words(clean).some(w => DATEWORDS.has(w) || w === 'may')) return [];
     return split(clean);
   });
 
@@ -120,9 +121,38 @@
       const around = rows.slice(Math.max(0, span[0].i - 2), last + 3).concat(answer), said = around.map(r => r.text).join(' ');
       const spanText = shown.map(r => r.text).join(' ');
 
-      const have = new Set(numbers(said)), off = numbers(note).filter(x => !have.has(x));
-      if (off.length) { const near = numbers(spanText); add('number', 'The note says ' + off.join(' and ') + '. ' + (near.length ? 'The transcript says ' + near.join(' and ') + ' here.' : 'That number isn’t in these lines.')); }
-      const noteDates = words(note).filter(w => DATEWORDS.has(w)), saidDates = words(said).filter(w => DATEWORDS.has(w));
+      // A nearby number can belong to a different purchase. Compare the claim
+      // with the clause that shares its subject, keeping other lines as context.
+      const generic = new Set(['cost','dollar','price','total','budget','amount','paid','pay','set','due','day','scheduled','schedul','plan','start','mov','move','finish']);
+      const subjects = want.filter(k => k[0] !== '#' && !peopleKeys.has(k) && !DATEWORDS.has(k) && !generic.has(k));
+      const datesIn = text => words(text.replace(/\bmay\b(?!\s+\d)/ig, (word, pos) =>
+        /\b(?:in|by|on|during|for)\s+$/i.test(text.slice(0, pos)) ? word : '')).filter(w => DATEWORDS.has(w) || w === 'may');
+      // Preserve thousands separators, but separate amounts for different items.
+      // A superseded time or date is context, never evidence for the old value.
+      const wording = s => s.toLowerCase().trim().replace(/[.!?]+$/, '').replace(/\s+/g, ' ');
+      const current = s => s.split(/\b(?:instead of|rather than)\b/i)[0].trim();
+      const fragments = shown.flatMap(row => row.text.split(/;|,(?!\d{3}\b)\s*|\s+(?:while|whereas|and)\s+(?=[a-z])/i).map(part => {
+        const text = current(part), bag = keys(text);
+        return { text, hits:subjects.filter(k => bag.has(k)).length };
+      }));
+      const evidenceFor = extract => {
+        const exactMatch = shown.filter(row => wording(current(row.text)) === wording(note));
+        if (exactMatch.length === 1) return current(exactMatch[0].text);
+        const relevant = fragments.filter(p => p.hits > 0 && extract(p.text).length);
+        const strongest = Math.max(0, ...relevant.map(p => p.hits));
+        const matches = relevant.filter(p => p.hits === strongest);
+        if (matches.length === 1) return matches[0].text;
+        // A conditional reply can name the proposed day without repeating the project.
+        if (!matches.length && extract === datesIn && HEDGE.test(core.text) && !NOTE_HEDGE.test(note)) return current(core.text);
+        return '';
+      };
+      const source = evidenceFor(numbers);
+      const have = new Set(numbers(source)), off = numbers(note).filter(x => !have.has(x));
+      if (off.length) {
+        const near = numbers(source);
+        add('number', 'The note says ' + off.join(' and ') + '. ' + (near.length ? 'The matching line says ' + near.join(' and ') + '.' : 'Check the amount against the same subject in the transcript.'));
+      }
+      const noteDates = datesIn(note), saidDates = datesIn(evidenceFor(datesIn));
       const badDates = noteDates.filter(w => !saidDates.includes(w));
       const title = w => w[0].toUpperCase() + w.slice(1);
       if (badDates.length) add('date', 'The note says ' + badDates.map(title).join(' and ') + '. ' + (saidDates.length ? 'These lines mention ' + [...new Set(saidDates)].map(title).join(' and ') + '.' : 'No one says that day in these lines.'));

@@ -5,6 +5,10 @@
   if (!field || !ctx) return;
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  // The fixed canvas never leaves the viewport. Follow the page intro instead.
+  const intro = document.querySelector('main > .hero, main > .page-intro');
+  let visible = !intro || !('IntersectionObserver' in window);
+  const canDraw = () => visible && !document.hidden && !suspended;
   let width = 0, height = 0, pixelRatio = 1, raf = 0, last = 0, clock = 0;
   let progress = 0, destination = 0, stopped = false, suspended = false;
   let light = root.dataset.theme === 'light', milestones = [];
@@ -44,14 +48,14 @@
       element, index, key:element.id || 'overview', top:element.getBoundingClientRect().top + window.scrollY
     })).filter(section => !section.element.closest('details:not([open]), [hidden]') && section.element.getClientRects().length > 0);
     followScroll();
-    if (stopped && !document.hidden) draw();
+    if (stopped && canDraw()) draw();
   }
   function followScroll() {
-    if (suspended) return;
-    if (stopped && !reduce.matches) return;
+    if (!canDraw() || (stopped && !reduce.matches)) return;
     const readingLine = window.scrollY + height * .4;
     let current = sections[0];
     for (const section of sections) if (section.top <= readingLine) current = section;
+    if (reduce.matches && current === activeSection) return;
     activate(current);
     if (reduce.matches) { draw(); return; }
     const position = window.scrollY + height * .2;
@@ -61,7 +65,7 @@
       if (position >= stops[i]) stage = (i + clamp((position - stops[i]) / Math.max(1, stops[i + 1] - stops[i]))) / 4;
     }
     destination = clamp(stage);
-    if (!raf && !document.hidden) { last = performance.now() - 42; raf = requestAnimationFrame(frame); }
+    if (!raf) { last = performance.now() - 42; raf = requestAnimationFrame(frame); }
   }
   function activate(section) {
     if (!section || section.key === activeSection?.key) return;
@@ -292,7 +296,7 @@
     field.style.setProperty('--field-turn', `${progress * 12}deg`);
   }
   function frame(now) {
-    if (stopped || document.hidden || suspended) { raf = 0; return; }
+    if (stopped || !canDraw()) { raf = 0; return; }
     if (now - last >= 42) {
       clock += Math.min(now - last, 65); last = now;
       progress += (destination - progress) * .075;
@@ -311,10 +315,17 @@
     light = root.dataset.theme === 'light';
     if (reduce.matches) progress = destination = .28;
     followScroll();
-    if (!document.hidden && !suspended) {
+    if (canDraw()) {
       draw(); last = performance.now();
       if (!stopped && !raf) raf = requestAnimationFrame(frame);
     }
+  }
+  if (!visible) {
+    new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].isIntersecting;
+      if (!visible) burst = null;
+      sync();
+    }).observe(intro);
   }
   window.addEventListener('scroll', followScroll, {passive:true});
   window.addEventListener('resize', measure, {passive:true});
@@ -328,8 +339,8 @@
     if (!Number.isInteger(index) || index < 0 || index > 3 || index === storyStage) return;
     const direction = index < storyStage ? -1 : 1;
     storyStage = index; field.dataset.automationStage = String(index);
-    if (!stopped && activeSection?.key === 'start-here') burst = {start:clock,direction};
-    if (stopped && !document.hidden && !suspended) draw();
+    if (canDraw() && !stopped && activeSection?.key === 'start-here') burst = {start:clock,direction};
+    if (stopped && canDraw()) draw();
   });
   window.addEventListener('pagehide',()=>{ suspended=true; cancelAnimationFrame(raf); raf=0; });
   window.addEventListener('pageshow',()=>{ suspended=false; measure(); sync(); });

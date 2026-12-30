@@ -12,10 +12,10 @@
     if (choice === 'light' || choice === 'dark') document.documentElement.dataset.theme = choice;
   } catch (_) {}
 </script>
-<title>Sign up | Abacoa Digital</title>
-<meta name="description" content="Sign up for an Abacoa Digital service. You get the scope and price in writing before you pay.">
-<meta property="og:title" content="Sign up | Abacoa Digital">
-<meta property="og:description" content="Sign up for an Abacoa Digital service. You get the scope and price in writing before you pay.">
+<title>Service requests | Abacoa Digital</title>
+<meta name="description" content="Request an Abacoa Digital service or join the AI receptionist waitlist. There’s no charge to join.">
+<meta property="og:title" content="Service requests | Abacoa Digital">
+<meta property="og:description" content="Request an Abacoa Digital service or join the AI receptionist waitlist. There’s no charge to join.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abacoadigital.com/start">
 <meta property="og:image" content="https://abacoadigital.com/og.png">
@@ -23,8 +23,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Abacoa Digital. You do the work. We connect the rest.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sign up | Abacoa Digital">
-<meta name="twitter:description" content="Sign up for an Abacoa Digital service. You get the scope and price in writing before you pay.">
+<meta name="twitter:title" content="Service requests | Abacoa Digital">
+<meta name="twitter:description" content="Request an Abacoa Digital service or join the AI receptionist waitlist. There’s no charge to join.">
 <meta name="twitter:image" content="https://abacoadigital.com/og.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,42 +66,42 @@
       </span>
       <span class="logo-text">Abacoa <span>Digital</span></span>
     </a>
-    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li></ul>
+    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li><li class="nav-more"><a href="/try">Try the AI receptionist</a></li><li class="nav-more"><a href="/start?offer=help">Get help choosing</a></li><li class="nav-more"><a href="tel:+15615897339">AI demo line (561) 589-7339</a></li></ul>
     <div class="nav-actions">
 <button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-controls="mainNavLinks" aria-expanded="false">Menu</button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
         <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
         <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
       </button>
-<a href="tel:+15615897339" class="btn btn-primary nav-cta"><span class="cta-long">AI demo line (561) 589-7339</span><span class="cta-short">Call AI line</span></a>
+<a href="tel:+15615897339" class="nav-demo"><span class="cta-long">AI demo line (561) 589-7339</span><span class="cta-short">AI demo line<br>(561) 589-7339</span></a>
+<a href="/#pricing" class="btn btn-primary nav-cta">Sign up</a>
     </div>
   </div>
 </nav>
 <main id="main" class="contact-main start-main">
   <div class="container contact-layout">
     <header class="contact-intro">
-      <span class="section-num" id="oEyebrow">Sign up</span>
+      <span class="section-num" id="oEyebrow">Service requests</span>
       <h1>Let’s get you<br><em>started.</em></h1>
-      <p class="contact-lede" id="oIntro">Check the details, tell us where to reach you, and we’ll send the scope and price in writing. Nothing is charged today.</p>
+      <p class="contact-lede" id="oIntro">Choose a service to see the next step. The AI receptionist is on a waitlist.</p>
       <section class="plan-summary" id="planSummary" aria-label="What you picked">
         <div class="field order-pick"><label for="offer">What would you like?</label><select id="offer"></select></div>
-        <div class="ps-top"><h2 id="psName">AI receptionist</h2><p class="ps-price"><b id="psAmt">$299</b> <span id="psPer">/ month</span><small id="psSetup">+ $750 setup, once</small></p></div>
+        <div class="ps-top"><h2 id="psName">AI receptionist waitlist</h2><p class="ps-price"><b id="psAmt">$299</b> <span id="psPer">/ month</span><small id="psSetup">+ $750 setup, once</small></p></div>
         <ul class="ps-features" id="psFeatures"></ul>
         <p class="ps-scope" id="psScope"></p>
       </section>
-      <p class="contact-reply">Not sure which one fits? <a href="/contact">Tell us what you need</a> and we’ll point you to it.</p>
     </header>
     <div class="form-card">
       <form id="contactForm" novalidate>
-        <h2 class="contact-form-title">Tell us about your business.</h2>
-        <p class="contact-form-note">A few details so we can put your plan in writing.</p>
+        <h2 class="contact-form-title" id="oTitle">Tell us about your business.</h2>
+        <p class="contact-form-note" id="oNote">Tell us where to reach you.</p>
         <div class="field-row">
           <div class="field">
             <label for="name">Your name <span class="required-mark" aria-hidden="true">*</span></label>
             <input id="name" name="name" type="text" placeholder="Your name" autocomplete="name" maxlength="200" required aria-describedby="nameError">
             <p class="field-error" id="nameError">Please enter your name.</p>
           </div>
-          <div class="field">
+          <div class="field" data-long>
             <label for="business">Business name <span class="required-mark" aria-hidden="true">*</span></label>
             <input id="business" name="business" type="text" placeholder="Your business" autocomplete="organization" maxlength="200" required aria-describedby="businessError">
             <p class="field-error" id="businessError">Please enter your business name.</p>
@@ -119,15 +119,15 @@
             <p class="field-error" id="phoneError">Please enter a phone number with area code.</p>
           </div>
         </div>
-          <div class="field">
+          <div class="field" data-long>
             <label for="bizType">What you do <span class="optional">Optional</span></label>
             <input id="bizType" name="bizType" type="text" placeholder="e.g. roofing, plumbing, AC" maxlength="200">
           </div>
-          <div class="field">
+          <div class="field" data-long>
             <label for="site">Website or Google listing <span class="optional">Optional</span></label>
             <input id="site" name="site" type="text" placeholder="yourcompany.com" inputmode="url" maxlength="400">
           </div>
-        <div class="field-row">
+        <div class="field-row" data-long>
           <div class="field"><label for="day">Best day to reach you <span class="optional">Optional</span></label><select id="day"><option value="">Any weekday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select></div>
           <div class="field"><label for="time">Best time <span class="optional">Optional</span></label><select id="time"><option value="">Any time</option><option>Morning</option><option>Midday</option><option>Afternoon</option><option>Early evening</option></select></div>
         </div>
@@ -136,21 +136,29 @@
           <textarea id="details" name="details" rows="3" maxlength="8000" placeholder="A sentence is plenty."></textarea>
         </div>
         <div class="form-trap" aria-hidden="true"><label for="leaveBlank">Leave this blank</label><input id="leaveBlank" type="text" tabindex="-1" autocomplete="off"></div>
-        <p class="reassure" id="oReassure">Nothing is charged today. You see the scope and price in writing first.</p>
-        <div class="actions" id="actions"><button type="submit" class="btn btn-primary" id="btnSubmit" disabled><span id="btnSubmitLabel">Sign up</span><span aria-hidden="true">&nearr;</span></button></div>
+        <p class="reassure" id="oReassure">Nothing is charged today.</p>
+        <div class="actions" id="actions"><button type="submit" class="btn btn-primary" id="btnSubmit" disabled><span id="btnSubmitLabel">Send request</span><span aria-hidden="true">&nearr;</span></button></div>
         <p class="consent">By submitting, you ask us to reply about your inquiry by email or phone. This does not opt you into marketing texts. See our <a href="/privacy">Privacy Policy</a>.</p>
       </form>
       <noscript><p class="contact-noscript">To send this form, enable JavaScript or email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>.</p></noscript>
-      <p id="deliveryNotice" role="status" hidden>The form could not confirm delivery. If an email draft opened, review it and send it yourself. Otherwise email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>, or try again. Your form details remain above.</p>
+      <div id="deliveryNotice" role="status" tabindex="-1" hidden>
+        <p>We couldn’t confirm delivery. Your details are still here. Try again or email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>.</p>
+        <button type="button" id="draftEmail" class="btn btn-ghost">Open an email draft with my details</button>
+      </div>
       <div class="success" id="success" tabindex="-1" role="status">
         <span class="success-mark" aria-hidden="true">&check;</span>
-        <h2>You’re in.<br><em>Here’s what’s next.</em></h2>
+        <h2>Thank you.<br><em>Here’s what’s next.</em></h2>
         <p id="oDone"></p>
         <p>If anything is urgent, email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>.</p>
         <a id="payLink" href="#" rel="noopener" class="btn btn-primary" style="display:none">Pay now</a>
         <a id="bookingLink" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="display:none">Book the call now</a>
         <a href="/" class="btn btn-ghost">Back to home <span aria-hidden="true">&nearr;</span></a>
       </div>
+    </div>
+    <div class="form-support">
+      <section class="help-row" aria-labelledby="helpTitle"><h2 id="helpTitle">Not sure what you need?</h2><p>That’s fine. Pick whichever is easiest and we’ll help you work it out.</p>
+        <div class="help-ways"><a href="tel:+15615897339"><b>Call us</b><span>(561) 589-7339. Our AI receptionist answers and takes a message.</span></a><a href="mailto:hello@abacoadigital.com?subject=Not%20sure%20where%20to%20start"><b>Email us</b><span>hello@abacoadigital.com</span></a><a href="/start?offer=help" data-help><b>Have us reach out</b><span>Just your name and email.</span></a></div>
+        <p class="help-note">Calls are turned into text, and our phone provider may keep audio.</p></section>
     </div>
   </div>
 </main>
@@ -171,7 +179,7 @@
     <div class="footer-meta">
       <span>© 2026 Abacoa Digital</span>
       <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>
-      <a href="tel:+15615897339">Call our AI demo line</a>
+      <a href="tel:+15615897339">Call our AI demo line (561) 589-7339</a>
       <a href="/contact?topic=support">Client help</a>
       <a href="/pay">Pay an invoice</a>
       <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
@@ -186,6 +194,7 @@
 <script src="obsidian.js" defer></script>
 <script src="assets/launch-focus.js" defer></script>
 <script src="assets/page-navigation.js" defer></script>
+<script src="assets/connected-board-rules.js"></script>
 <script>
   // ===========================================================
   // CONFIG
@@ -226,9 +235,9 @@
   // pay: a live Stripe payment link. While it is empty the page takes the
   // request and says the payment link comes with the written agreement.
   const OFFERS = {
-    receptionist: { name: 'AI receptionist', amt: '$299', per: '/ month', setup: '+ $750 setup, once', kind: 'buy', phone: true, pay: '', payLabel: '',
+    receptionist: { name: 'AI receptionist', amt: '$299', per: '/ month', setup: '+ $750 setup, once', kind: 'waitlist', phone: false, pay: '', payLabel: '',
       features: ['Answers the calls you can’t get to', 'Takes the name, number, address and problem', 'Emails you a summary after the call', 'Leaves prices and arrival times to you'],
-      scope: 'Setup is $375 to start and $375 when you approve it. The $299 a month starts only after your line is tested and live. Month to month.' },
+      scope: 'Planned pricing only. Joining the waitlist is free. We’ll email you when setup becomes available. You can decide then.' },
     listing: { name: 'Google listing improvements', amt: '$297', per: 'once', setup: '', kind: 'buy', pay: '', payLabel: '',
       features: ['Hours and contact details', 'Categories and services', 'Photos', 'Description'],
       scope: 'One fixed price for one listing. You keep ownership of it.' },
@@ -247,32 +256,69 @@
     custom: { name: 'Custom tools', amt: 'Quoted', per: '', setup: '', kind: 'call', phone: true,
       features: ['Calendars, reports and workspaces', 'Connections between the tools you use'],
       scope: 'Tell us what takes up your day. You get a written plan and price before you decide.' },
+    apps: { name: 'Custom app or portal', amt: 'Quoted', per: '', setup: '', kind: 'call', phone: true,
+      features: ['Who will use it and what they need to do', 'The first screen or task to build together'],
+      prompt: 'Who would use the app, and what would it help them do?',
+      scope: 'We’ll discuss a first version and quote the work before you decide.' },
+    followup: { name: 'Customer follow-up', amt: 'Quoted', per: '', setup: '', kind: 'call', phone: true,
+      features: ['Where new requests come in', 'Who should reply and when to remind them'],
+      prompt: 'Which inquiries are slipping through the cracks?',
+      scope: 'We’ll map one follow-up process and quote it for your team.' },
+    workflows: { name: 'Connected workflows', amt: 'Quoted', per: '', setup: '', kind: 'call', phone: true,
+      features: ['The tools you already use', 'The handoff you want to automate or review'],
+      prompt: 'Which tools should share information? What do you retype today?',
+      scope: 'We’ll agree on the connections and approvals before quoting the work.' },
+    reports: { name: 'Reports and dashboards', amt: 'Quoted', per: '', setup: '', kind: 'call', phone: true,
+      features: ['The question your report or map should answer', 'Where the data comes from and who needs access'],
+      prompt: 'What would you like to see on a map or dashboard?',
+      scope: 'We’ll discuss your data and quote a dashboard for your business.' },
+    // For anyone who can't tell which one fits. The form drops to a name and an email.
+    help: { name: 'Not sure yet', amt: '', per: '', setup: '', kind: 'help',
+      features: [],
+      scope: 'We write back with one place to start, what it costs and a link to sign up. You decide what happens next.' },
   };
   const $ = function (id) { return document.getElementById(id); };
   const picker = $('offer');
-  Object.keys(OFFERS).forEach(function (k) { picker.add(new Option(OFFERS[k].name, k)); });
+  Object.keys(OFFERS).forEach(function (k) { picker.add(new Option(OFFERS[k].kind === 'waitlist' ? 'AI receptionist waitlist' : OFFERS[k].name, k)); });
   let offerKey = 'receptionist';
   function hasPay(o) { return o.kind === 'buy' && /^https:\/\/buy\.stripe\.com\/(?!test_)/.test(o.pay); }
-  function submitLabel() { const o = OFFERS[offerKey]; return o.kind === 'call' ? 'Ask for a call' : hasPay(o) ? 'Continue to payment' : 'Sign up'; }
+  function submitLabel() { const o = OFFERS[offerKey]; return o.kind === 'waitlist' ? 'Join the waitlist' : o.kind === 'help' ? 'Get help choosing' : o.kind === 'call' ? 'Ask for a call' : hasPay(o) ? 'Continue to payment' : 'Sign up'; }
+  const autoFields = new Map();
+  function forgetPicks() {
+    for (const [input, text] of autoFields) if (input.value === text) input.value = '';
+    autoFields.clear();
+    try { window.connectedBoardRules.clearPicks(sessionStorage); } catch (e) {}
+  }
   function setOffer(key) {
+    if (offerKey === 'custom' && key !== 'custom') forgetPicks();
     offerKey = Object.prototype.hasOwnProperty.call(OFFERS, key) ? key : 'receptionist';
-    const o = OFFERS[offerKey], call = o.kind === 'call', pay = hasPay(o);
+    const o = OFFERS[offerKey], waiting = o.kind === 'waitlist', call = o.kind === 'call', help = o.kind === 'help', pay = hasPay(o);
     picker.value = offerKey;
-    $('psName').textContent = o.name; $('psAmt').textContent = o.amt; $('psPer').textContent = o.per; $('psSetup').textContent = o.setup;
+    $('psName').textContent = picker.selectedOptions[0].textContent; $('psAmt').textContent = o.amt; $('psPer').textContent = o.per; $('psSetup').textContent = o.setup;
     $('psFeatures').replaceChildren.apply($('psFeatures'), o.features.map(function (f) { const li = document.createElement('li'); li.textContent = f; return li; }));
     $('psScope').textContent = o.scope;
-    $('oEyebrow').textContent = call ? 'Ask for a call' : 'Sign up';
-    $('oIntro').textContent = call ? 'Tell us a little about it and when to reach you. We’ll call to talk it through, then send a price in writing. Nothing is charged for asking.'
+    $('details').placeholder = o.prompt || 'A sentence is plenty.';
+    $('oEyebrow').textContent = waiting ? 'Receptionist waitlist' : help ? 'Get help choosing' : call ? 'Ask for a call' : 'Sign up';
+    $('oIntro').textContent = waiting ? 'The AI receptionist is coming soon. Leave your details to hear when it’s available.' : help ? 'Leave your name and email, and we’ll write back with a good place to start. Nothing is charged for asking.'
+      : call ? 'Tell us a little about it and when to reach you. We’ll call to talk it through, then send a price in writing. Nothing is charged for asking.'
       : pay ? 'Check the details, tell us where to reach you, then pay securely through Stripe.'
       : 'Check the details, tell us where to reach you, and we’ll send the scope and price in writing. Nothing is charged today.';
-    $('oReassure').textContent = pay ? 'You pay on the next step, on Stripe’s secure page.' : 'Nothing is charged today. You see the scope and price in writing first.';
+    $('oTitle').textContent = waiting ? 'Join the waitlist.' : help ? 'Where can we reach you?' : call ? 'Request a consultation.' : 'Tell us about your business.';
+    $('oNote').textContent = waiting ? 'Enter your name, business and email. Your phone number is optional.' : help ? 'Your name and email are enough.' : call ? o.name + ' · We’ll confirm a time to talk. No payment today.' : 'A few details so we can put your plan in writing.';
+    form.querySelectorAll('[data-long]').forEach(function (el) { el.hidden = help; });
+    $('business').required = !help;
+    $('planSummary').classList.toggle('is-help', help);
+    document.querySelector('[data-help]').hidden = help;
+    $('oReassure').textContent = waiting ? 'Joining is free. No service starts and no payment is due.' : help ? 'Nothing is charged for asking.' : pay ? 'You pay on the next step, on Stripe’s secure page.' : 'Nothing is charged today. You see the scope and price in writing first.';
     $('phoneMark').textContent = o.phone ? '*' : 'Optional';
     $('phoneMark').className = o.phone ? 'required-mark' : 'optional';
     $('phone').required = !!o.phone;
     clearError($('phone').closest('.field'));
     btnSubmitLabel.textContent = submitLabel();
   }
+  let sending = false;
   picker.addEventListener('change', function () {
+    if (sending) { picker.value = offerKey; return; }
     setOffer(picker.value);
     history.replaceState(null, '', '?offer=' + offerKey);
   });
@@ -300,7 +346,7 @@
     let valid = true;
     const checks = [
       { id: 'name' },
-      { id: 'business' },
+      { id: 'business', test: function (v) { return !!v || OFFERS[offerKey].kind === 'help'; } },
       { id: 'email', test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } },
       { id: 'phone', test: function (v) { return v ? v.replace(/\D/g, '').length >= 10 : !OFFERS[offerKey].phone; } },
     ];
@@ -314,8 +360,38 @@
     return valid;
   }
 
+  document.querySelector('[data-help]').addEventListener('click', function (event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (sending) return;
+    setOffer('help');
+    history.replaceState(null, '', '?offer=help');
+    $('name').focus();
+  });
+
   setOffer(new URLSearchParams(location.search).get('offer'));
 
+  // Bring along the apps someone picked in the See it work example. They can edit or delete it.
+  // Only the link they just clicked brings picks. Any other way here starts with an empty form.
+  function prefill(id, value) {
+    const input = $(id);
+    // Firefox can restore the suggested text before this script runs on reload.
+    // Recognize the exact default, while leaving an edited value untouched.
+    if (!value || (input.value && input.value !== value)) return;
+    if (!input.value) input.value = value;
+    autoFields.set(input, value);
+    function edited() {
+      if (input.value === value) return;
+      autoFields.delete(input);
+      input.removeEventListener('input', edited);
+    }
+    input.addEventListener('input', edited);
+  }
+  try {
+    const kept = window.connectedBoardRules.readPicks(sessionStorage, offerKey === 'custom' ? new URLSearchParams(location.search).get('picks') : null, Date.now());
+    if (kept && kept.apps.length) prefill('details', 'Apps I picked on your site: ' + kept.apps.join(', ') + '.');
+    if (kept) prefill('business', kept.name);
+  } catch (e) {}
   // Clear errors as the user types
   form.addEventListener('input', (e) => {
     const f = e.target.closest('.field');
@@ -334,49 +410,73 @@
   btnSubmit.disabled = false;
 
   function collectData() {
-    const val = function (id) { return $(id).value.trim(); };
+    // Fields that are hidden for this choice are left out.
+    const val = function (id) { const el = $(id); return el.closest('[data-long][hidden]') ? '' : el.value.trim(); };
     return {
       name: val('name'), business: val('business'), email: val('email'), phone: val('phone'),
       bizType: val('bizType'), site: val('site'), details: val('details'),
-      when: [val('day') || 'Any weekday', (val('time') || 'any time').toLowerCase()].join(', '),
+      when: OFFERS[offerKey].kind === 'help' ? '' : [val('day') || 'Any weekday', (val('time') || 'any time').toLowerCase()].join(', '),
       offer: OFFERS[offerKey],
     };
   }
 
-  function subjectLine(data) { return (data.offer.kind === 'call' ? 'Call request: ' : 'New sign-up: ') + data.offer.name; }
+  function subjectLine(data) { if (data.offer.kind === 'waitlist') return 'Waitlist request for ' + data.offer.name; if (data.offer.kind === 'help') return 'Help request: not sure what to pick'; return (data.offer.kind === 'call' ? 'Call request: ' : 'New sign-up: ') + data.offer.name; }
 
   function buildEmailBody(data) {
     const o = data.offer;
     return [
       subjectLine(data),
-      'Price shown: ' + [o.amt, o.per, o.setup].filter(Boolean).join(' '),
-      'Payment: ' + (hasPay(o) ? 'sent to the Stripe page, check Stripe for the payment' : 'none taken, send the agreement first'),
+      'Price shown: ' + ([o.amt, o.per, o.setup].filter(Boolean).join(' ') || 'none'),
+      'Payment: ' + (o.kind === 'waitlist' ? 'none, waitlist only. Email when available.' : o.kind === 'help' ? 'none taken, reply with one place to start and its sign-up link' : hasPay(o) ? 'sent to the Stripe page, check Stripe for the payment' : 'none taken, send the agreement first'),
       '',
       '— Contact —',
       'Name:     ' + data.name,
-      'Business: ' + data.business,
+      'Business: ' + (data.business || '—'),
       'Email:    ' + data.email,
       'Phone:    ' + (data.phone || '—'),
       'Type:     ' + (data.bizType || '—'),
       'Website:  ' + (data.site || '—'),
-      'Reach at: ' + data.when,
+      ...(data.when ? ['Reach at: ' + data.when] : []),
       '',
       '— Notes —',
       data.details || '—',
     ].join('\n');
   }
 
+  // While a request is out, the choice can't change, and the answer is matched to what was sent.
+  function lock(on) {
+    sending = on; picker.disabled = on;
+    form.querySelectorAll('input, select, textarea').forEach(field => { field.disabled = on; });
+    const help = document.querySelector('[data-help]');
+    if (on) help.setAttribute('aria-disabled', 'true'); else help.removeAttribute('aria-disabled');
+  }
+  // Open a draft only on request. Include any corrections made after the failure.
+  document.getElementById('draftEmail').addEventListener('click', () => {
+    const data = collectData();
+    const subject = encodeURIComponent(subjectLine(data) + ', ' + data.name);
+    const body = encodeURIComponent(buildEmailBody(data));
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    trackEvent('consultation_mailto_fallback', { offer: offerKey });
+  });
+
   async function submitForm() {
+    const notice = document.getElementById('deliveryNotice');
+    notice.hidden = true;
     btnSubmit.disabled = true;
     btnSubmitLabel.textContent = 'Sending…';
-    const data = collectData();
+    lock(true);
+    const sentKey = offerKey, data = collectData();
 
     // Primary path: Vercel proxy forwards to the agent on Railway.
     // Payload shape is IDENTICAL to /contact — name/email/company/message/extra —
     // with new values (plan, term, etc.) added inside `extra` only.
     if (LEADS_ENDPOINT) {
+      // Allow time for upstream checks. A timeout does not confirm or cancel delivery.
+      const controller = new AbortController();
+      const deadline = setTimeout(() => controller.abort(), 25000);
       try {
         const res = await fetch(LEADS_ENDPOINT, {
+          signal: controller.signal,
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({
@@ -395,48 +495,49 @@
               website: data.site,
               referral: '',
               plan: data.offer.name,
-              term: data.offer.kind === 'call' ? 'call request' : 'sign-up',
+              term: data.offer.kind === 'waitlist' ? 'waitlist' : data.offer.kind === 'help' ? 'help request' : data.offer.kind === 'call' ? 'call request' : 'sign-up',
               businessType: data.bizType,
               notes: data.details,
             },
           }),
         });
-        if (res.ok) {
-          trackEvent('consultation_requested', { offer: offerKey });
-          showSuccess();
+        if (res.ok && (await res.json())?.ok === true) {
+          trackEvent('consultation_requested', { offer: sentKey });
+          showSuccess(sentKey);
           return;
         }
         console.error('Lead webhook returned', res.status);
       } catch (err) {
         console.error('Lead webhook failed:', err);
+      } finally {
+        clearTimeout(deadline);
       }
-      // Fall through to mailto on error
     }
 
-    // Mailto fallback: opens user's mail client with everything filled in
-    const subject = encodeURIComponent(subjectLine(data) + ', ' + data.name);
-    const body = encodeURIComponent(buildEmailBody(data));
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-    trackEvent('consultation_mailto_fallback', { offer: offerKey });
-    // Opening an email app does not prove that a message was sent.
+    // A failed response keeps the form editable. Only the visitor can open a draft.
+    lock(false);
     btnSubmit.disabled = false;
     btnSubmitLabel.textContent = 'Try sending again';
-    document.getElementById('deliveryNotice').hidden = false;
+    notice.hidden = false;
+    notice.focus();
   }
 
-  function showSuccess() {
+  function showSuccess(sentKey) {
+    try { window.connectedBoardRules.clearPicks(sessionStorage); } catch (e) {}
     document.getElementById('deliveryNotice').hidden = true;
     form.style.display = 'none';
     actions.style.display = 'none';
     const consent = document.querySelector('.consent');
     if (consent) consent.style.display = 'none';
-    const o = OFFERS[offerKey], pay = hasPay(o);
-    $('oDone').textContent = o.kind === 'call' ? 'We have your request for a ' + o.name.toLowerCase() + ' call. We aim to reply within two business days to confirm a time. Nothing has been charged.'
+    const o = OFFERS[sentKey], pay = hasPay(o);
+    $('oDone').textContent = o.kind === 'waitlist' ? 'We received your AI receptionist waitlist request. We’ll email you when setup becomes available. No service has started and nothing has been charged.'
+      : o.kind === 'help' ? 'We have your message. We aim to write back within two business days with a good place to start and a link to sign up. Nothing has been charged.'
+      : o.kind === 'call' ? 'We have your request for a ' + o.name.toLowerCase() + ' call. We aim to reply within two business days to confirm a time. Nothing has been charged.'
       : pay ? 'We have your details. The last step is payment on Stripe’s secure page. Your receipt comes by email.'
       : 'We have your sign-up for ' + o.name + '. We aim to send your written agreement and a secure payment link within two business days. Nothing has been charged.';
     if (pay) { $('payLink').href = o.pay; $('payLink').textContent = o.payLabel; $('payLink').style.display = 'inline-flex'; }
     success.classList.add('active');
-    if (BOOKING_URL) {
+    if (BOOKING_URL && o.kind !== 'waitlist') {
       const bookingLink = document.getElementById('bookingLink');
       if (bookingLink) {
         bookingLink.href = BOOKING_URL;

@@ -78,9 +78,21 @@
     if (announce) text('storyStatus', stories[current].steps[stage][0] + '. ' + stories[current].steps[stage][1]);
   }
   function setStory(key) {
-    if (!stories[key]) return;
+    if (!Object.hasOwn(stories, key)) return;
     stop(); film?.pause(); current = key;
     const s = stories[key];
+    const professional = key === 'professional';
+    const example = byId('storyExample');
+    if (professional) {
+      example.href = '?story=professional&samView=email#connected-inquiry';
+      example.textContent = 'Open Sam’s current workspace →';
+    } else {
+      const salon = key === 'appointments';
+      example.href = salon ? '/try?business=salon' : '/try?business=home';
+      example.textContent = salon ? 'Try a salon call →' : 'Try a home service call →';
+    }
+    byId('storyInquiry').href = professional ? '/start?offer=followup' : '/start?offer=workflows';
+    text('storyInquiry', professional ? 'Plan your lead follow-up →' : 'Discuss a custom booking workflow →');
     tabs.forEach(tab => { const selected = tab.dataset.story === key; tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1; if (selected) byId('storyPanel').setAttribute('aria-labelledby', tab.id); });
     text('storyCategory', s.label); text('storyTitle', s.title); text('storyDescription', s.description);
     text('storyInitials', s.initials); text('storyCustomer', s.name); text('storyChannel', s.channel); text('storyQuote', '“' + s.quote + '”');
@@ -108,7 +120,12 @@
       });
     });
   }
-  wireTabs(tabs, setStory, 'story');
+  wireTabs(tabs, key => {
+    setStory(key);
+    const url = new URL(location.href);
+    url.searchParams.set('story', current);
+    history.replaceState(history.state, '', url);
+  }, 'story');
   steps.forEach(button => button.addEventListener('click', () => { stop(); setStage(Number(button.dataset.storyStep)); }));
   byId('storyPlay').hidden = false;
   byId('storyPlay').addEventListener('click', () => {
@@ -131,6 +148,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   window.addEventListener('pagehide', stop);
   film?.addEventListener('play', stop);
+  byId('system-film').addEventListener('demo-pause', stop);
   document.addEventListener('abacoa-conversation-open', stop);
 
   const systems = {
@@ -160,6 +178,15 @@
     const link = event.target.closest?.('a[href^="#service-"]');
     if (link) { const target = byId(link.getAttribute('href').slice(1)); if (target?.classList.contains('service-detail')) target.open = true; }
   });
-  setStory('home'); setStory(new URLSearchParams(location.search).get('story')); setSystem('crm');
+  function requestedStory() {
+    const key = new URLSearchParams(location.search).get('story');
+    return Object.hasOwn(stories, key) ? key : 'home';
+  }
+  window.addEventListener('popstate', () => {
+    const key = requestedStory();
+    if (key !== current) setStory(key);
+  });
+  setStory(requestedStory());
+  setSystem('crm');
   revealService();
 })();

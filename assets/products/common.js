@@ -52,11 +52,37 @@
     return lines.concat('END:VCALENDAR').map(fold).join('\r\n') + '\r\n';
   };
 
+  // Inputs are decimal strings. Keep validation separate from display rounding.
+  const validAmount = (value, min = 0, max = 999999999.99) =>
+    /^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(String(value)) && Number(value) >= min && Number(value) <= max;
+  const fieldIssue = (input, message) => {
+    let notice = input.parentElement.querySelector('.field-issue');
+    if (!message && !notice) return;
+    if (message && !notice) input.dataset.hint = input.getAttribute('aria-describedby') || '';
+    if (message && !notice) {
+      notice = document.createElement('small');
+      notice.className = 'field-issue';
+      notice.id = 'issue-' + (input.id || input.dataset.plan || input.name);
+      notice.setAttribute('role', 'alert');
+      input.after(notice);
+    }
+    if (message) {
+      notice.textContent = message;
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', notice.id);
+    } else {
+      notice?.remove();
+      input.removeAttribute('aria-invalid');
+      if (input.dataset.hint) input.setAttribute('aria-describedby', input.dataset.hint);
+      else input.removeAttribute('aria-describedby');
+    }
+  };
+
   /* Browser-only helpers. Saved data stays in this browser. */
   const store = key => ({
     load() { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } },
     save(v) { if (flags.touring) return true; try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (_) { return false; } },
-    clear() { if (flags.touring) return; try { localStorage.removeItem(key); } catch (_) {} }
+    clear() { if (flags.touring) return true; try { localStorage.removeItem(key); return true; } catch (_) { return false; } }
   });
   const download = (name, text, type) => {
     if (flags.touring) return;
@@ -81,5 +107,37 @@
     el.innerHTML = html;
     if (key) { const next = el.querySelector('[data-key="' + CSS.escape(key) + '"]'); if (next) next.focus({ preventScroll: true }); }
   };
-  return { flags, esc, money, startOfDay, addDays, daysBetween, iso, fromIso, short, long, plural, when, calendar, store, download, copy, draw };
+  /* A question before something is erased. Closing it any other way, such as with Escape, keeps what the visitor has. */
+  const asker = id => {
+    const box = document.createElement('dialog'); box.id = id; box.setAttribute('aria-labelledby', id + 'Title'); box.setAttribute('aria-describedby', id + 'Body'); document.getElementById('app').append(box);
+    return (words, yes) => {
+      box.innerHTML = `<form method="dialog"><h2 id="${id}Title">${esc(words.title)}</h2><p id="${id}Body">${esc(words.text)}</p><div class="row"><button class="btn" value="keep" autofocus>${words.keep}</button><button class="btn quiet" value="replace">${words.replace}</button></div></form>`;
+      const inTour = flags.touring;
+      box.returnValue = '';
+      box.onclose = () => { if (box.returnValue === 'replace' && inTour === flags.touring) yes(); };
+      box.showModal();
+      // A second tap at the opener must never accept the destructive choice.
+      const confirm = box.querySelector('[value=replace]');
+      confirm.disabled = true;
+      setTimeout(() => { confirm.disabled = false; }, 450);
+    };
+  };
+  /*
+   * One undo at a time, for the last thing removed or recorded. It sits right after the tool in
+   * tab order and has no time limit: it goes when it is used, closed or replaced. The demo never offers one.
+   */
+  const undoBar = view => {
+    const bar = document.createElement('div'), [text, run, close] = ['p', 'button', 'button'].map(t => document.createElement(t)); let back = null;
+    bar.className = 'undo'; text.setAttribute('role', 'status'); run.type = close.type = 'button'; run.dataset.undo = 'run'; close.dataset.undo = 'close'; run.textContent = 'Undo'; close.textContent = '\u00d7'; close.setAttribute('aria-label', 'Close this message');
+    bar.append(text, run, close); view.after(bar);
+    const set = (words, fn) => { back = fn; text.textContent = words; run.hidden = close.hidden = !fn; bar.classList.toggle('on', !!fn); };
+    const clear = () => { if (!flags.touring) set('', null); };
+    /* The button that had the focus is gone now, so hand the focus to something real. */
+    const settle = () => { if (!document.activeElement || document.activeElement === document.body) document.querySelector('.tabs [aria-selected=true]').focus({ preventScroll: true }); };
+    run.addEventListener('click', () => { const fn = back; clear(); if (fn) fn(); settle(); });
+    close.addEventListener('click', () => { clear(); settle(); });
+    set('', null);
+    return { offer(words, fn) { if (!flags.touring) set(words, fn); }, clear };
+  };
+  return { validAmount, fieldIssue, asker, undoBar, flags, esc, money, startOfDay, addDays, daysBetween, iso, fromIso, short, long, plural, when, calendar, store, download, copy, draw };
 });

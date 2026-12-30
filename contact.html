@@ -66,14 +66,15 @@
       </span>
       <span class="logo-text">Abacoa <span>Digital</span></span>
     </a>
-    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li></ul>
+    <ul class="nav-links" id="mainNavLinks"><li><a href="/services">Services</a></li><li><a href="/see-it-work">See it work</a></li><li><a href="/work">Work</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/about">About</a></li><li class="nav-more"><a href="/try">Try the AI receptionist</a></li><li class="nav-more"><a href="/start?offer=help">Get help choosing</a></li><li class="nav-more"><a href="tel:+15615897339">AI demo line (561) 589-7339</a></li></ul>
     <div class="nav-actions">
 <button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-controls="mainNavLinks" aria-expanded="false">Menu</button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
         <svg class="icon-light" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
         <svg class="icon-dark" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
       </button>
-<a href="tel:+15615897339" class="btn btn-primary nav-cta"><span class="cta-long">AI demo line (561) 589-7339</span><span class="cta-short">Call AI line</span></a>
+<a href="tel:+15615897339" class="nav-demo"><span class="cta-long">AI demo line (561) 589-7339</span><span class="cta-short">AI demo line<br>(561) 589-7339</span></a>
+<a href="/#pricing" class="btn btn-primary nav-cta">Sign up</a>
     </div>
   </div>
 </nav>
@@ -84,11 +85,6 @@
       <h1 id="contactTitle">Your next idea.<br><em>Let's build it.</em></h1>
       <p class="contact-lede" id="contactIntro">A website, an app, an AI assistant, or a smoother working day. Tell us what you have in mind and what you want to make easier.</p>
       <p class="contact-reply">The Abacoa Digital team aims to reply within two business days with a useful next step.</p>
-      <div class="contact-direct">
-        <div><h2>Email the team</h2><a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com <span aria-hidden="true">&nearr;</span></a></div>
-        <div><h2>Talk it through with Elliot</h2><a href="tel:+15615897339">(561) 589-7339 <span aria-hidden="true">&nearr;</span></a><p>Our AI receptionist can take down your inquiry. Calls are turned into text, and our phone provider may keep audio.</p></div>
-      </div>
-      <p class="contact-location">Based in Jupiter, Florida.<br>Building with businesses everywhere.</p>
     </header>
     <div class="form-card">
       <form id="contactForm" novalidate>
@@ -142,6 +138,7 @@
                 <label class="contact-choice"><input type="checkbox" name="mainfix" value="Connected tools or reports"><span>Connected tools or reports</span></label>
                 <label class="contact-choice"><input type="checkbox" name="mainfix" value="App or customer portal"><span>App or customer portal</span></label>
                 <label class="contact-choice"><input type="checkbox" name="mainfix" value="Something else"><span>Something else</span></label>
+                <label class="contact-choice"><input type="checkbox" name="mainfix" value="Not sure yet"><span>I’m not sure yet</span></label>
           </div>
         </fieldset>
         <div class="field" id="detailsRow">
@@ -155,7 +152,10 @@
         <p class="consent">By submitting, you ask us to reply about your inquiry by email or phone. This does not opt you into marketing texts. See our <a href="/privacy">Privacy Policy</a>.</p>
       </form>
       <noscript><p class="contact-noscript">To send this form, enable JavaScript or email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>.</p></noscript>
-      <p id="deliveryNotice" role="status" hidden>The form could not confirm delivery. If an email draft opened, review it and send it yourself. Otherwise email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>, or try again. Your form details remain above.</p>
+      <div id="deliveryNotice" role="status" tabindex="-1" hidden>
+        <p>We couldn’t confirm delivery. Your details are still here. Try again or email <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>.</p>
+        <button type="button" id="draftEmail" class="btn btn-ghost">Open an email draft with my details</button>
+      </div>
       <div class="success" id="success" tabindex="-1" role="status" aria-labelledby="successTitle">
         <span class="success-mark" aria-hidden="true">&check;</span>
         <h2 id="successTitle">Thanks for<br><em>reaching out.</em></h2>
@@ -164,6 +164,12 @@
         <a id="bookingLink" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="display:none">Book a call</a>
         <a href="/" class="btn btn-ghost">Back to home <span aria-hidden="true">&nearr;</span></a>
       </div>
+    </div>
+    <div class="form-support">
+      <section class="help-row" aria-labelledby="helpTitle"><h2 id="helpTitle">Not sure what you need?</h2><p>That’s fine. Pick whichever is easiest and we’ll help you work it out.</p>
+        <div class="help-ways"><a href="tel:+15615897339"><b>Call us</b><span>(561) 589-7339. Our AI receptionist answers and takes a message.</span></a><a href="mailto:hello@abacoadigital.com?subject=Not%20sure%20where%20to%20start"><b>Email us</b><span>hello@abacoadigital.com</span></a><a href="/start?offer=help"><b>Have us reach out</b><span>Just your name and email.</span></a></div>
+        <p class="help-note">Calls are turned into text, and our phone provider may keep audio.</p></section>
+      <p class="contact-location">Based in Jupiter, Florida.<br>Building with businesses everywhere.</p>
     </div>
   </div>
 </main>
@@ -184,7 +190,7 @@
     <div class="footer-meta">
       <span>© 2026 Abacoa Digital</span>
       <a href="mailto:hello@abacoadigital.com">hello@abacoadigital.com</a>
-      <a href="tel:+15615897339">Call our AI demo line</a>
+      <a href="tel:+15615897339">Call our AI demo line (561) 589-7339</a>
       <a href="/contact?topic=support">Client help</a>
       <a href="/pay">Pay an invoice</a>
       <a href="https://www.youtube.com/@abacoadigital" rel="noopener" target="_blank">YouTube</a>
@@ -238,22 +244,143 @@
   // Single-step submit controller
   const form = document.getElementById('contactForm');
   const openedAt = Date.now();
-  const topicNotes = {feedback:'Feedback on my experience with Abacoa Digital:\n', partnership:'Partnership inquiry — my business and how we could work together:\n', support:'Existing project support — project name and what needs attention:\n', briar:'Please tell me when Briar is ready.\n',
-    polish:'Please tell me when Polish is ready.\n', bramble:'Please tell me when Bramble is ready.\n'};
-  const note = topicNotes[new URLSearchParams(location.search).get('topic')];
+  const params = new URLSearchParams(location.search);
+  const topicKey = params.get('topic');
+  const isLook = topicKey === 'fresh-eyes';
   const detailsField = document.getElementById('details');
-  if (note && !detailsField.value) detailsField.value = note;
-  // Links from the services page arrive with the matching choice already ticked.
+  // A topic wins over a conflicting interest. Never populate hidden free-look fields.
+  const topicNotes = {
+    feedback:'Feedback on my experience with Abacoa Digital:\n',
+    partnership:'Partnership inquiry — my business and how we could work together:\n',
+    support:'Existing project support — project name and what needs attention:\n'
+  };
+  if (Object.hasOwn(topicNotes, topicKey) && !detailsField.value) detailsField.value = topicNotes[topicKey];
+
+  const apps = {
+    briar: ['Briar', 'a due-date tracker', 'Which renewals or deadlines does your team track?'],
+    bramble: ['Bramble', 'a customer progress portal', 'Which steps do customers need to see, and what do you need from them?'],
+    polish: ['Polish', 'a review tool for drafts', 'Which details should your team check before approving a draft?']
+  };
   const interests = {
     website: ['Website refresh or new website', 'I am interested in a website.'],
     found: ['Google listing improvements', 'I am interested in search setup or ads.'],
-    support: ['Something else', 'I would like to ask about ongoing support.']
+    support: ['Something else', 'I would like to ask about ongoing support.'],
+    calls: ['AI receptionist', 'I’d like to discuss how to handle missed calls.'],
+    followup: ['Customer follow-up', 'I’d like to plan how my team follows up with customers.'],
+    operations: ['Connected tools or reports', 'I’d like to connect the tools my team uses.'],
+    reports: ['Connected tools or reports', 'I’d like to discuss a dashboard for my business.', 'Plan a dashboard.', 'What question should your dashboard answer? Tell us where the information lives today.', 'Reports and dashboards'],
+    apps: ['App or customer portal', 'I’d like to discuss a custom app for my business.'],
+    pricing: ['Not sure yet', 'Please help me choose a starting point.']
   };
-  const interest = interests[new URLSearchParams(location.search).get('interest')];
+  for (const [key, [name, use, prompt]] of Object.entries(apps)) {
+    interests['build-' + key] = ['App or customer portal', 'I’d like to build ' + use + ' like ' + name + ' for my business.',
+      'Build ' + use + '.', prompt + ' A short description is enough. Please leave out private records.', 'Business app inspired by ' + name];
+  }
+
+  // Keep the original product availability URLs separate from custom builds.
+  const interestKey = params.get('interest');
+  const product = Object.hasOwn(apps, topicKey) ? apps[topicKey][0] : '';
+  let interest = !topicKey && Object.hasOwn(interests, interestKey) ? interests[interestKey] : null;
+  if (product) {
+    const availability = product + ' availability';
+    interest = [availability, 'Please tell me when ' + product + ' is ready.', 'Updates about ' + product + '.',
+      'Ask when you can use ' + product + '. We’ll reply by email. No account or purchase is required.', availability];
+    const label = document.createElement('label');
+    label.className = 'contact-choice';
+    const input = document.createElement('input'), span = document.createElement('span');
+    input.type = 'checkbox'; input.name = 'mainfix'; input.value = span.textContent = availability;
+    label.append(input, span);
+    document.getElementById('fixChips').prepend(label);
+  }
+
+  // A visitor has explicitly chosen to review a note from the project dialog.
+  // Read it once in this tab. Only a public topic key travels in the URL.
+  const reviewing = location.hash === '#review-note';
+  let suggestion = '', personal = '';
+  if (reviewing) {
+    history.replaceState(null, '', location.pathname + location.search);
+    let draft;
+    try {
+      const saved = sessionStorage.getItem('abacoa.inquiry');
+      sessionStorage.removeItem('abacoa.inquiry');
+      draft = JSON.parse(saved);
+    } catch (_) { /* The form still works when storage is unavailable. */ }
+    if (!isLook && draft?.target === location.pathname + location.search && draft.expires > Date.now()
+        && typeof draft.text === 'string' && draft.text.length <= 2500) {
+      detailsField.value = draft.text;
+      if (draft.suggested) {
+        suggestion = draft.text;
+        if (typeof draft.personal === 'string' && draft.personal.length <= 2500) personal = draft.personal;
+      }
+      document.getElementById('formNote').textContent = 'Review your note below. Nothing has been sent. Your name and email are required.';
+    } else if (!isLook) {
+      detailsField.value = '';
+      document.getElementById('formNote').textContent = 'Your note was unavailable. Type or paste it below before sending. Nothing has been sent.';
+    }
+  }
+
+  // Keep existing controls and submission order. Only project inquiries use this layout.
+  function showProjectFields(primary) {
+    const chips = document.getElementById('fixChips');
+    const services = chips.closest('fieldset');
+    const formNote = document.getElementById('formNote');
+    const note = document.getElementById('detailsRow');
+    const layout = form.closest('.contact-layout');
+    layout.classList.add('project-inquiry');
+    layout.querySelector('.form-support').prepend(layout.querySelector('.contact-reply'));
+    if (reviewing) formNote.after(services, note);
+    else {
+      formNote.textContent = 'Name and email are required.';
+      formNote.before(services, note);
+    }
+    note.querySelector('label').firstChild.textContent = 'Your project note ';
+    const legend = services.querySelector('legend');
+    legend.textContent = 'Project services (optional)';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.id = 'moreServices';
+    toggle.setAttribute('aria-controls', chips.id);
+    const labels = [...chips.querySelectorAll('label')];
+    function expand(open) {
+      const empty = !chips.querySelector('input:checked');
+      toggle.hidden = empty;
+      legend.classList.toggle('sr-only', !empty);
+      if (empty) open = true;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Show selected services' : 'Add another service';
+      for (const label of labels) label.hidden = !open && !label.querySelector('input').checked;
+    }
+    toggle.addEventListener('click', () => expand(toggle.getAttribute('aria-expanded') !== 'true'));
+    chips.addEventListener('change', () => expand(true));
+    services.insertBefore(toggle, chips);
+    expand(!primary.checked);
+  }
+
+  let requestLabel = '';
   if (interest) {
     const choice = [...document.querySelectorAll('input[name="mainfix"]')].find(input => input.value === interest[0]);
-    if (choice) choice.checked = true;
-    if (!detailsField.value) detailsField.value = interest[1] + '\n';
+    const note = reviewing ? suggestion : interest[1] + '\n';
+    const headings = ['contactTitle', 'contactIntro', 'formTitle'].map(id => document.getElementById(id));
+    const original = headings.map(el => [...el.childNodes]);
+    const originalURL = location.pathname + location.search;
+    function selectInterest() {
+      requestLabel = choice.checked ? interest[4] || interest[0] : '';
+      if (note && choice.checked && !detailsField.value.trim()) detailsField.value = note;
+      if (note && !choice.checked && detailsField.value === note) detailsField.value = personal;
+      if (interest[2]) {
+        headings.forEach((el, i) => {
+          if (choice.checked) el.textContent = interest[i + 2];
+          else el.replaceChildren(...original[i]);
+        });
+      }
+    }
+    choice.checked = true;
+    selectInterest();
+    if (!product && (reviewing || interestKey === 'apps' || interestKey.startsWith('build-'))) showProjectFields(choice);
+    choice.addEventListener('change', () => {
+      selectInterest();
+      history.replaceState(null, '', choice.checked ? originalURL : location.pathname);
+    });
   }
   const topicCopy = {
     'fresh-eyes': ['See what customers see.', 'Tell us your business name and town. We will look you up the way a new customer would, then email you one page with the first thing we would fix and what it would cost. It is free, with nothing to sign up for.', 'Where should we look?'],
@@ -261,14 +388,14 @@
     feedback: ['Your experience matters.', 'Share what was useful, what could improve and what changed for your business.', 'Share your feedback.'],
     partnership: ["Let's work together.", 'Tell us about your business and where our software, AI or workflow expertise could complement your work.', 'Explore a partnership.']
   };
-  const topic = topicCopy[new URLSearchParams(location.search).get('topic')];
+  const topic = Object.hasOwn(topicCopy, topicKey) ? topicCopy[topicKey] : null;
   if (topic) {
+    requestLabel = { support:'Existing project support', feedback:'Feedback', partnership:'Partnership', 'fresh-eyes':'Free look' }[topicKey];
     document.getElementById('contactTitle').textContent = topic[0];
     document.getElementById('contactIntro').textContent = topic[1];
     document.getElementById('formTitle').textContent = topic[2];
   }
   // The free look only needs a business, a town and an email.
-  const isLook = new URLSearchParams(location.search).get('topic') === 'fresh-eyes';
   if (isLook) {
     document.getElementById('lookFields').hidden = false;
     document.querySelector('.contact-interests').hidden = true;
@@ -335,17 +462,18 @@
   btnSubmit.disabled = false;
 
   function collectData() {
-    const mainfix = Array.from(document.querySelectorAll('input[name="mainfix"]:checked')).map(i => i.value);
+    const mainfix = isLook ? [] : Array.from(document.querySelectorAll('input[name="mainfix"]:checked')).map(i => i.value);
     return {
       name:     isLook ? document.getElementById('business').value.trim() : document.getElementById('name').value.trim(),
       email:    document.getElementById('email').value.trim(),
       company:  isLook ? document.getElementById('business').value.trim() : '',
       role:     '',
-      phone:    document.getElementById('phone').value.trim(),
+      phone:    isLook ? '' : document.getElementById('phone').value.trim(),
+      request:  requestLabel,
       services: mainfix,
       budget:   '',
       timeline: '',
-      details:  [isLook ? lookNote() : '', document.getElementById('details').value.trim()].filter(Boolean).join('\n\n'),
+      details:  isLook ? lookNote() : detailsField.value.trim(),
       website:  '',
       referral: '',
     };
@@ -353,7 +481,7 @@
 
   function buildEmailBody(data) {
     return [
-      `New project inquiry from ${data.name}`,
+      topic ? `${data.request} inquiry from ${data.name}` : `New project inquiry from ${data.name}`,
       ``,
       `— Contact —`,
       `Name:  ${data.name}`,
@@ -362,21 +490,38 @@
       ``,
       `— Main thing to fix —`,
       data.services.join(', ') || '—',
+      ...(data.request && !topic && !data.services.includes(data.request) ? ['Project: ' + data.request] : []),
       ``,
       `— Notes —`,
       data.details || '—',
     ].join('\n');
   }
 
+  // Open a draft only on request. Include any corrections made after the failure.
+  document.getElementById('draftEmail').addEventListener('click', () => {
+    const data = collectData();
+    const subject = encodeURIComponent(`${data.request || 'New project'} inquiry from ${data.name}`);
+    const body = encodeURIComponent(buildEmailBody(data));
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    trackEvent('lead_mailto_fallback', { budget: data.budget });
+  });
+
   async function submitForm() {
+    const notice = document.getElementById('deliveryNotice');
+    notice.hidden = true;
     btnSubmit.disabled = true;
     btnSubmitLabel.textContent = 'Sending…';
     const data = collectData();
+    form.querySelectorAll('input, textarea').forEach(el => { el.disabled = true; });
 
     // Primary path: Vercel proxy forwards to the agent on Railway
     if (LEADS_ENDPOINT) {
+      // Allow time for upstream checks. A timeout does not confirm or cancel delivery.
+      const controller = new AbortController();
+      const deadline = setTimeout(() => controller.abort(), 25000);
       try {
         const res = await fetch(LEADS_ENDPOINT, {
+          signal: controller.signal,
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({
@@ -397,30 +542,31 @@
             },
           }),
         });
-        if (res.ok) {
+        if (res.ok && (await res.json())?.ok === true) {
           trackEvent('lead_submitted', { budget: data.budget, timeline: data.timeline, services: data.services });
-          showSuccess();
+          showSuccess(data);
           return;
         }
         console.error('Lead webhook returned', res.status);
       } catch (err) {
         console.error('Lead webhook failed:', err);
+      } finally {
+        clearTimeout(deadline);
       }
-      // Fall through to mailto on error
     }
 
-    // Mailto fallback: opens user's mail client with everything filled in
-    const subject = encodeURIComponent(`New project inquiry from ${data.name}`);
-    const body = encodeURIComponent(buildEmailBody(data));
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-    trackEvent('lead_mailto_fallback', { budget: data.budget });
-    // Opening an email app does not prove that a message was sent.
+    // A failed response keeps the form editable. Only the visitor can open a draft.
     btnSubmit.disabled = false;
+    form.querySelectorAll('input, textarea').forEach(el => { el.disabled = false; });
     btnSubmitLabel.textContent = 'Try sending again';
-    document.getElementById('deliveryNotice').hidden = false;
+    notice.hidden = false;
+    notice.focus();
   }
 
-  function showSuccess() {
+  function showSuccess(data) {
+    const selected = data.services.filter(value => !interest || value !== interest[0]);
+    const subject = [data.request, ...selected].filter(Boolean).join(', ');
+    if (subject) document.querySelector('#success p').textContent = 'Your inquiry about ' + subject + ' is with the Abacoa Digital team. We aim to reply within two business days.';
     document.getElementById('deliveryNotice').hidden = true;
     form.style.display = 'none';
     actions.style.display = 'none';

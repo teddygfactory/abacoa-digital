@@ -27,6 +27,12 @@
   const label = document.getElementById('filmPlayLabel');
   const group = document.querySelector('.film-chapters');
   if (!video || !play) return;
+  // Some engines leave the default caption track disabled. Initialize once so
+  // later changes made through the native player still belong to the viewer.
+  const captions = video.querySelector('track[kind="captions"][default]')?.track;
+  if (captions?.mode === 'disabled' && !Array.from(video.textTracks).some(t => t.mode === 'showing')) {
+    captions.mode = 'showing';
+  }
   const chapters = [...(group?.querySelectorAll('[data-film-seek]') || [])];
   let pendingSeek = null;
   play.hidden = false; if (group) group.hidden = false;
@@ -44,11 +50,36 @@
     pendingSeek = null;
     updateChapter();
   }
+  // A source error may leave play() pending. Keep the next step and transcript usable.
+  const notice = document.createElement('p');
+  notice.className = 'media-notice';
+  notice.hidden = true;
+  notice.setAttribute('role', 'status');
+  video.closest('figure').after(notice);
+  let retry = false;
+  function unavailable() {
+    retry = true;
+    play.hidden = false;
+    label.textContent = 'Try the film again';
+    notice.textContent = 'The film couldn’t load. Retry or read the transcript below.';
+    notice.hidden = false;
+  }
+  video.addEventListener('error', event => {
+    if (event.target === video || event.target.tagName === 'SOURCE') unavailable();
+  }, true);
+  video.addEventListener('playing', () => { retry = false; notice.hidden = true; });
   function start(at) {
+    if (retry) { retry = false; video.load(); }
     if (Number.isFinite(at)) { pendingSeek = at; applySeek(); }
     const playback = video.play();
     playback?.catch(() => { play.hidden = false; });
     video.focus({ preventScroll: true });
+    // A chapter may have been chosen below the fold on a small screen.
+    const bounds = video.getBoundingClientRect();
+    const header = document.getElementById('nav')?.getBoundingClientRect().bottom || 0;
+    if (bounds.top < header || bounds.bottom > innerHeight) {
+      video.scrollIntoView({ block:'center', behavior:'instant' });
+    }
   }
   play.addEventListener('click', () => start(video.ended ? 0 : undefined));
   chapters.forEach(chapter => chapter.addEventListener('click', () => start(Number(chapter.dataset.filmSeek))));

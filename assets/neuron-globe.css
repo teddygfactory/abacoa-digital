@@ -28,3 +28,35 @@ html[data-theme='light'] .neuron:hover span, html[data-theme='light'] .neuron:fo
 @media(max-width:1200px) { .neuron span { padding:9px 13px; font-size:14px; } .neuron.core span { font-size:21px; padding:12px 20px; } }
 @media(max-width:760px) { .globe-shell { width:100%; max-width:560px; margin:auto; } .globe-caption { grid-template-columns:1fr; } .globe-caption a { grid-column:1; grid-row:auto; } }
 @media(max-width:480px) { .neuron { --lift:14px; } .neuron span { padding:8px 11px; font-size:14px; } .neuron.core span { min-height:48px; padding:10px 16px; font-size:18px; } }
+
+/* Give the same nine links room when the browser cannot draw the network. */
+@media(max-width:700px) {
+  .globe:not(.is-ready) { display:grid; grid-template-columns:1fr 1fr; gap:6px; align-content:center; }
+  .globe:not(.is-ready) .neuron { position:static; transform:none; }
+  .globe:not(.is-ready) .neuron::before { content:none; }
+  .globe:not(.is-ready) .neuron span { white-space:normal; justify-content:center; text-align:center; height:100%; }
+  .globe:not(.is-ready) .core { grid-column:1/-1; }
+}
+/* Keep the destination and its caption legible when the network turns. */
+.globe .neuron:is(.is-active,:focus-visible) { opacity:1!important; z-index:5!important; }
+.globe-caption.has-topic { border-top-color:var(--gold); }
+.globe-caption.has-topic strong { color:var(--gold); }
+.globe-caption a { display:inline-flex; align-items:center; min-height:44px; }
+@media(max-width:560px) {
+  .globe { aspect-ratio: .84; margin-bottom:54px; }
+  .neuron { --lift:10px; }
+  .globe .neuron.core { --lift:-94%; }
+  .globe .neuron:is([href="/services#service-workflows"],[href="/services#service-brand"]) { --lift:16px; }
+  .globe .neuron[href="/services#service-voice"] { --lift:0px; }
+  .globe .neuron[href="/see-it-work#owner-dashboard"] { --lift:20px; }
+  .neuron::before { height:26px; }
+  .neuron.core::before { inset:-8px; }
+}
+@media(max-width:360px) {
+  .globe { aspect-ratio:.69; }
+  .globe .neuron span { font-size:13px; padding-inline:8px; }
+  .globe .neuron.core span { font-size:17px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .globe canvas, .globe .neuron span { transition:none; }
+}

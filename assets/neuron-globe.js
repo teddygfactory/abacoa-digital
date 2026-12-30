@@ -92,6 +92,7 @@
 
   function describe(index) {
     active = index;
+    caption.classList.toggle("has-topic", index > 0);
     links.forEach((link, i) => link.classList.toggle('is-active', i === index && i > 0));
     const link = links[index], go = caption.querySelector('a');
     caption.querySelector('strong').textContent = link.dataset.title;
@@ -105,7 +106,7 @@
     link.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch' && !drag) describe(index); });
     link.addEventListener('focus', () => describe(index));
     // A drag that ends on a neuron should not open it.
-    link.addEventListener('click', event => { if (moved > 8) event.preventDefault(); });
+    link.addEventListener('click', event => { if (event.detail && moved > 8) event.preventDefault(); });
   });
 
   globe.addEventListener('pointerdown', event => {
@@ -140,7 +141,11 @@
     pointer.x = (event.clientX - rect.left) / rect.width - .5;
     pointer.y = (event.clientY - rect.top) / rect.height - .5;
   });
-  globe.addEventListener('pointerleave', () => { pointer.x = pointer.y = 0; if (!drag) describe(0); });
+  globe.addEventListener('pointerleave', () => { pointer.x = pointer.y = 0; });
+  // Keep the selected destination while the pointer travels into its caption.
+  globe.closest('.globe-shell').addEventListener('pointerleave', () => {
+    if (!drag && !caption.contains(document.activeElement)) describe(Math.max(0, links.indexOf(document.activeElement)));
+  });
 
   function syncMotion() {
     root.classList.toggle('motion-paused', paused);
