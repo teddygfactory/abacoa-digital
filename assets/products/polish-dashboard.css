@@ -1,0 +1,84 @@
+/* The same dashboard handles the local library and browser-only saves. */
+.polish-web.library-open .after {display:none}
+.local-polish .workspace-head {flex-wrap:wrap}
+.local-polish .dash {max-width:1110px;margin:auto;font:400 15px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+.dash h2 {font:650 clamp(30px,3.6vw,44px)/1.1 var(--display);letter-spacing:-.045em;margin:0;outline:none}
+.dash h3 {font:620 21px/1.3 var(--display);letter-spacing:-.025em;margin:0;scroll-margin:24px}
+.dash-head,.dash-head>div:last-child,.dash-heading,.dash-key,.dash-id,.dash-track,.dash-tags {display:flex;align-items:center;gap:10px}
+.dash-head,.dash-heading {justify-content:space-between;flex-wrap:wrap}
+.dash-head p {margin:9px 0 0;color:#bbc1ce}
+.dash-head>div:last-child {flex-wrap:wrap}
+.dash-stats,.dash-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
+.dash-grid {grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:start;gap:22px}
+.dash {--late:#ffa7b2;--week:#ffca7c;--later:#a6baff;--done:#98e2ca}
+.dash .late {--color:var(--late);--fill:#482933}
+.dash .week {--color:var(--week);--fill:#48351e}
+.dash .open,.dash .later {--color:var(--later);--fill:#293049}
+.dash .done {--color:var(--done);--fill:#1c3b34}
+.local-polish .dash button.dash-stat {display:grid;justify-content:stretch;text-align:left;gap:4px;padding:17px 22px;background:#1b1d24;border:1px solid #343743;border-radius:16px}
+.dash-stat span {font-size:15px;display:flex;align-items:center;gap:8px;color:#dce0e9}
+.dash-stat span:before,.dash-key span:before {content:'';display:inline-block;border-radius:50%;height:8px;width:8px;background:var(--color)}
+.dash-stat strong {font:650 38px/1.2 var(--display);color:var(--color);letter-spacing:-.04em}
+.dash-stat small,.dash-rate small,.dash-task-meta,.dash-load span:last-child,.dash-foot,.dash-heading span,.dash-key,.dash-tags {font:400 13px/1.45 var(--sans);color:#b6bdcc}
+.local-polish .dash button.dash-stat:is(:hover,[aria-pressed=true]) {border-color:var(--color);background:linear-gradient(115deg,var(--fill),#1b1d24)}
+.dash-box {min-width:0;background:#1b1d24;border-radius:18px;border:1px solid #343743;padding:0 22px}
+.dash-heading {padding:19px 0 14px;min-height:68px}
+.dash-heading h3 span {padding:2px 7px;margin-left:3px;border-radius:6px;background:#313440;font-weight:600}
+.dash-key {flex-wrap:wrap;gap:7px 18px;padding-bottom:19px}
+.dash-key span:before {margin-right:7px}
+.local-polish .dash .dash-person,.local-polish .dash .dash-task,.dash div.dash-task {
+  width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 69px;gap:14px;
+  text-align:left;padding:18px 0;border-radius:0;border-top:1px solid #343743;overflow-wrap:anywhere;white-space:normal
+}
+.local-polish .dash button:is(.dash-person,.dash-task):is(:hover,[aria-pressed=true]) {background:#252832;box-shadow:14px 0 #252832,-14px 0 #252832}
+.local-polish .dash .dash-person[aria-pressed=true] strong {color:var(--accent)}
+.dash-id strong,.dash-task-title {font:600 15px/1.4 var(--sans);color:#f6f7fb}
+.dash-face {flex:none;display:grid;place-items:center;border-radius:50%;width:36px;height:36px;background:#443755;color:#ebc7ff;font-size:13px;font-weight:650}
+.dash-face.c1 {background:#254043;color:#9bebe2}.dash-face.c2 {background:#473924;color:#ffd58a}.dash-face.c3 {background:#283961;color:#bbd2ff}
+.dash-rate {display:grid;justify-items:end;gap:3px}
+.dash-rate strong {font-size:17px;color:var(--done)}
+.dash-track {border-radius:5px;overflow:hidden;height:9px;gap:0;background:#303441;margin-bottom:7px}
+.dash-track i {height:100%;background:var(--color)}
+.dash-load span:last-child {font-size:12px}
+.dash-foot {border-top:1px solid #343743;padding:18px 0;margin:0}
+.local-polish .dash .dash-task,.dash div.dash-task {grid-template-columns:minmax(0,1fr);gap:4px;padding:15px 0}
+.dash-tags {margin-top:4px;gap:9px;flex-wrap:wrap}
+.dash-date {font-weight:550;padding:3px 8px;background:var(--fill,#30333f);color:var(--color,#d6d9e6);border-radius:7px}
+.local-polish .dash :is(.dash-heading button,.dash-missing,.dash-clear,.dash-more) {font-size:13px;color:var(--accent);padding:4px 0;min-height:34px}
+.local-polish .dash :is(.dash-heading button,.dash-missing,.dash-clear,.dash-more):hover {text-decoration:underline}
+.local-polish .dash .dash-clear {margin-top:12px;background:#3f3425;padding:6px 12px;white-space:normal;overflow-wrap:anywhere}
+.local-polish .dash .dash-missing {padding:0 0 12px;color:#b6c8ff}
+.local-polish .dash .dash-more {width:100%;padding:14px 0}
+@media(min-width:1041px) and (max-width:1210px){
+  .local-polish .workspace-head:has(#teamInbox) .library-nav {order:3;width:100%;margin-left:0}
+}
+@media(max-width:990px){
+  .dash-grid {grid-template-columns:minmax(0,1fr)}
+  .local-polish .library-nav:has(#teamInbox) b {display:none}
+}
+@media(max-width:760px){
+  .dash-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:18px}
+  .dash-grid {margin-top:16px;gap:16px}
+  .dash-head p {font-size:13px}
+  .local-polish .dash button.dash-stat {gap:1px;padding:11px 14px;border-radius:13px}
+  .dash-stat strong {font-size:29px}
+  .dash-stat span {font-size:13px}
+  .dash-stat small {font-size:12px}
+  .dash-box {padding:0 15px}
+  .dash-key {gap:4px 10px;font-size:12px}
+  .dash-heading {padding:14px 0 11px;min-height:55px}
+  .local-polish .dash .dash-person {grid-template-columns:minmax(0,1fr) 64px;gap:9px 6px;padding:14px 0}
+  .dash-load {grid-row:2;grid-column:1/-1}
+  .dash-track {margin-bottom:4px;height:7px}
+  .dash-face {height:30px;width:30px}
+  .local-polish .library-nav:has(#teamInbox) button {padding-inline:3px;font-size:12px}
+  .local-polish .library-nav:has(#teamInbox) svg {display:none}
+}
+@media(max-width:405px){
+  .local-polish .library-nav {gap:0}
+  .local-polish .library-nav:has(#teamInbox) button {padding-inline:1px;font-size:11px}
+  .local-polish .dash button.dash-stat {padding:10px}
+  .dash-stat span:before {display:none}
+  .local-polish .dash .dash-head button {padding-inline:9px;font-size:12px}
+  .local-polish .library-nav button {padding-inline:3px}
+}

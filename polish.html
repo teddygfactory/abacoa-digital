@@ -6,9 +6,9 @@
 <!-- The page can load its own files and fonts. It is blocked from sending what people type anywhere. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Polish: check meeting notes against the transcript</title>
-<meta name="description" content="Play a meeting, read the AI notes, and hear the exact moment behind any line. Polish marks what does not match. A working prototype from Abacoa Digital.">
+<meta name="description" content="Check meeting notes against the words people used. Save meetings in your browser and track team workloads, deadlines and completed tasks.">
 <meta property="og:title" content="Polish: check meeting notes against the transcript">
-<meta property="og:description" content="Play a meeting, read the AI notes, and hear the exact moment behind any line. Polish marks what does not match. A working prototype from Abacoa Digital.">
+<meta property="og:description" content="Check meeting notes against the words people used. Save meetings in your browser and track team workloads, deadlines and completed tasks.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abacoadigital.com/polish">
 <meta property="og:image" content="https://abacoadigital.com/assets/products/polish.jpg">
@@ -20,17 +20,41 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/products/product.css">
+<link rel="stylesheet" href="/assets/products/polish.css">
+<link rel="stylesheet" href="/assets/products/polish-audio.css">
+<link rel="stylesheet" href="/assets/products/polish-library.css">
+<link rel="stylesheet" href="/assets/products/polish-accounts.css">
+<link rel="stylesheet" href="/assets/products/polish-team.css">
+<link rel="stylesheet" href="/assets/products/polish-reminders.css">
+<link rel="stylesheet" href="/assets/products/polish-dashboard.css">
 </head>
-<body class="polish">
-<a class="skip" href="#app">Skip to the prototype</a>
+<body class="polish local-polish polish-web">
+<a class="skip" href="#app">Skip to meeting review</a>
 <header class="site"><div class="wrap"><a class="home" href="/"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><g stroke="#d4af37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 32 L17 8 L29 32"/><path d="M10 23 L24 23"/><path d="M17 8 Q34 8 34 20 Q34 32 29 32"/></g></svg>Abacoa Digital</a><nav aria-label="Site"><a href="/work">All work</a><a href="/contact?topic=polish">Contact</a></nav></div></header>
 <main class="wrap">
-<div class="intro"><div class="mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="15" fill="#1c1c20" stroke="#3a3a42" stroke-width="2"/><path d="M16 21h32M16 32h17M16 43h11" stroke="#f7f7f5" stroke-width="4" stroke-linecap="round"/><path d="M35 42l6 6 11-14" fill="none" stroke="#f9a825" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Polish<span>Meeting notes, checked</span></div><h1>Did we agree to Friday?</h1><p>Check a meeting note against the recording before a “maybe” becomes a promise.</p><div class="studio-actions"><button class="btn" id="tryFriday" type="button">Check Friday’s date</button><button class="btn accent play" type="button" data-tour><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg>Play the demo</button></div></div>
-<section class="app" id="app" aria-label="Polish prototype"><div class="bar"><strong>Weekly crew meeting</strong><div class="tools"><span id="dataLabel">Sample data</span><button class="link" id="reset" type="button">Start over</button></div></div><ol class="track"><li><button type="button" data-step="0"><i>1</i><span>The meeting</span></button></li><li><button type="button" data-step="1"><i>2</i><span>The AI’s notes</span></button></li><li><button type="button" data-step="2"><i>3</i><span>The check</span></button></li><li><button type="button" data-step="3"><i>4</i><span>Your call</span></button></li><li><button type="button" data-step="4"><i>5</i><span>Notes to send</span></button></li></ol><div class="view" id="view"><noscript>This prototype needs JavaScript. Turn it on in your browser settings to try it.</noscript></div></section><p class="fine">Working prototype. It compares wording with fixed rules, not an AI model, so it can miss a point said in different words. Your text and recording never leave this tab. The sample meeting is made up, with computer-made voices.</p>
+<div class="workspace-head">
+  <div class="identity">
+    <svg viewBox="0 0 40 40" role="presentation" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ffc15d"/><g fill="none" stroke="#20190f" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 12h19M10 19h11M10 26h5M21 25l3.5 3.5L31 20"/></g></svg>
+    <h1>Polish</h1><p>Check meeting notes against the transcript.</p>
+  </div>
+  <div class="head-actions">
+    <button type="button" data-tour><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>Tour</button>
+    <button type="button" class="btn" id="import" data-act="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>Import meeting</span></button>
+  </div>
+</div>
+<section class="app" id="app" aria-label="Meeting review">
+  <div class="bar">
+    <div class="meeting"><h2 id="meetingName">Weekly crew meeting</h2><span id="dataLabel">Sample meeting</span></div>
+    <div class="tools">
+      <button id="reset" type="button" aria-label="Start over" title="Start over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>Start over</span></button>
+      <button id="summaryJump" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>Summary</button>
+    </div>
+  </div>
+  <ol class="track"><li><button type="button" data-step="0"><i>1</i><span>The meeting</span></button></li><li><button type="button" data-step="1"><i>2</i><span>The AI’s notes</span></button></li><li><button type="button" data-step="2"><i>3</i><span>The check</span></button></li><li><button type="button" data-step="3"><i>4</i><span>Your call</span></button></li><li><button type="button" data-step="4"><i>5</i><span>Notes to send</span></button></li></ol><div class="view" id="view"><noscript>This prototype needs JavaScript. Turn it on in your browser settings to try it.</noscript></div></section><p class="fine">Polish checks English wording with rules. It can miss context or paraphrases. Review the source before sharing. The sample uses fictional dialogue and synthetic voices. Choose Save meeting to keep a copy in this browser. Clearing site data removes saved meetings.</p>
 <div class="after">
 <section class="biz"><div class="pitch"><h2>Do you double-check what AI writes for you?</h2><p>Estimates, call summaries and customer emails need the same care. We can build a review step that shows your team where each detail came from before anything goes out.</p><div class="pitch-actions"><a class="btn accent" href="/contact?interest=build-polish">Discuss a similar project</a><a class="product-updates availability" href="/contact?topic=polish">Ask about Polish updates</a></div></div><div class="proof"><h3>Example: a fence estimate, checked against the call</h3><dl><div class="bad"><dt>The AI’s draft</dt><dd>Hauling away the old fence: included.</dd><dt>The customer, 04:12</dt><dd>“We’ll get rid of the old one ourselves.”</dd><dd class="mark-no">Doesn’t match</dd></div><div><dt>The AI’s draft</dt><dd>Cedar, 6 feet tall, 140 feet long.</dd><dt>The customer, 01:47</dt><dd>“Six foot cedar, about 140 feet.”</dd><dd class="mark-yes">Matches</dd></div></dl></div></section>
-<section><h2>What it does today</h2><ul><li>Play the moment behind a note, in our meeting or your own recording</li><li>Check your own notes against your own transcript</li><li>Mark wrong numbers, dates and names, and shaky commitments</li><li>Add promises the notes left out, then copy a clean version</li></ul></section>
-<section><h2>What it doesn’t do</h2><ul><li>Record a meeting or write the transcript for you</li><li>Understand meaning the way a person does</li><li>Connect to your notetaker or email</li><li>Save your meetings</li></ul></section>
+<section><h2>What it does today</h2><ul><li>Play the moment behind a note, in our meeting or your own recording</li><li>Check your own notes against your own transcript</li><li>Mark wrong numbers, dates and names, and shaky commitments</li><li>Save meetings in this browser and track owners, deadlines and completion on the team dashboard</li></ul></section>
+<section><h2>What it doesn’t do</h2><ul><li>Record a meeting or write the transcript for you</li><li>Understand meaning the way a person does</li><li>Connect to your notetaker or email</li><li>Sync across devices</li></ul></section>
 <nav class="next" aria-label="More work"><a href="/work">All work</a><a href="/bramble">Next · Bramble →</a></nav>
 </div>
 </main>
@@ -40,6 +64,14 @@
 <script src="/assets/products/tour.js"></script>
 <script src="/assets/products/samples.js"></script>
 <script src="/assets/products/polish-logic.js"></script>
+<script src="/assets/products/polish-people.js"></script>
+<script src="/assets/products/polish-archive.js"></script>
+<script src="/assets/products/polish-accounts.js"></script>
+<script src="/assets/products/polish-followups.js"></script>
+<script src="/assets/products/polish-team.js"></script>
+<script src="/assets/products/polish-reminders.js"></script>
+<script src="/assets/products/polish-dashboard.js"></script>
+<script src="/assets/products/polish-library.js"></script>
 <script src="/assets/products/polish.js"></script>
 </body>
 </html>

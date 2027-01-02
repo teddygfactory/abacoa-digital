@@ -1,0 +1,96 @@
+/* Accounts and browser copies use different stores. Label the active one. */
+.local-polish #accountButton {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:40px;padding:6px 13px;background:#22242c;border:1px solid #3b3f4b;
+  color:var(--text);border-radius:12px;white-space:nowrap;font:550 14px var(--sans);
+}
+#accountButton span:last-child {max-width:16ch;overflow:hidden;text-overflow:ellipsis}
+.local-polish #accountButton:hover {background:#30333c}
+.local-polish #accountButton:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.local-polish.touring #accountButton,.account-modal [hidden] {display:none!important}
+.local-polish :is(#accountButton,.account-modal) svg {
+  width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none;
+}
+.local-polish:is(.library-open,.recording-open) #accountButton {margin-left:auto}
+.local-polish.recording-open .head-actions:has(>[data-tour]:only-child) {margin-left:0}
+.local-polish .account-avatar {
+  display:inline-grid;place-items:center;flex:none;width:26px;height:26px;
+  border-radius:50%;background:#21493f;color:#a3f1db;font:650 13px/1 var(--sans)
+}
+.account-tools,.library-status,.library-status span,.auth-options,.account-id,.account-info {
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.account-tools:not(:empty) {margin:-12px 0 22px;justify-content:space-between;gap:6px 20px}
+.library-status span {color:var(--good);gap:7px;font:500 14px var(--sans)}
+.local-polish .library-status button {font-size:14px;min-height:34px;padding:4px 8px;color:#c9ced7;background:var(--tint)}
+.local-polish .library-status button:hover {background:#2b2f38}
+.local-polish :is(.library-pane,.library-modal) .account-link {
+  color:var(--accent);padding:0;background:none;font:550 14px/1.45 var(--sans);white-space:normal;text-align:left;
+}
+.local-polish .account-link:hover {text-decoration:underline;text-underline-offset:4px}
+.local-polish .library-modal.account-modal {width:min(460px,calc(100% - 24px))}
+.library-modal.account-modal h2 {font-size:clamp(21px,5vw,27px)}
+.library-modal.account-modal .dialog-body {gap:15px;margin-top:18px}
+.library-modal.account-modal input:not([type=checkbox]) {width:100%;min-height:45px;font-size:16px}
+.library-modal.account-modal input::placeholder {color:#9ca1af;opacity:1}
+.account-modal .account-info {background:#15171e;border:1px solid #343843;border-radius:12px;padding:14px;align-items:flex-start;flex-wrap:nowrap}
+.account-modal .account-info svg {color:var(--good);margin-top:2px}
+.account-modal .account-info p {font-size:14px;line-height:1.5}
+.account-modal .lib-hint:is(small) {margin-top:-9px}
+.account-modal .auth-options {justify-content:space-between}
+.account-modal .auth-options:empty {display:none}
+.account-id {flex-wrap:nowrap;overflow-wrap:anywhere}
+.account-id strong {font-size:19px}
+.account-id small,.import-list small {display:block;color:var(--sub);margin-top:4px;font:400 14px/1.4 var(--sans)}
+.local-polish .account-id .account-avatar {width:50px;height:50px;font-size:24px}
+.account-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.account-counts span {font:500 13px/1.3 var(--sans);color:var(--sub);padding:12px 8px;text-align:center;background:#292c34;border-radius:12px}
+.account-counts b {display:block;font:650 24px/1.3 var(--display);color:var(--text);margin-bottom:3px}
+.account-modal .import-list {max-height:min(32vh,335px);overflow:auto;background:var(--field);border-radius:12px}
+.account-modal .import-list label {padding:13px 12px;overflow-wrap:anywhere;cursor:pointer}
+.account-modal .import-list label:hover {background:#242932}
+.account-modal .import-list label+label {border-top:1px solid var(--line)}
+.account-modal .lib-check input {flex:none}
+.account-modal [role=status]:empty {display:none}
+.account-modal .recovery-code {font:550 16px/1.6 var(--mono);letter-spacing:.03em;color:var(--accent);text-align:center;background:#111319;padding:16px;border-radius:12px;overflow-wrap:anywhere;user-select:all}
+.session-ended :is(main,dialog:not(.locked-session),.toast) {visibility:hidden}
+.locked-session::backdrop {background:#101116}
+@media(max-width:1220px) {
+  .local-polish .workspace-head {flex-wrap:wrap;gap:12px}
+  .local-polish:not(.recording-open):not(.library-open) .library-nav {order:3;width:100%;margin-left:0}
+}
+@media(max-width:760px) {
+  .local-polish .workspace-head {gap:10px 8px}
+  .local-polish .head-actions {order:1}
+  .local-polish .library-nav {order:3}
+  .local-polish #accountButton {margin-left:auto;padding:5px 10px;gap:6px;font-size:13px}
+  #accountButton span:last-child {max-width:13ch}
+  .local-polish:not(.recording-open):not(.library-open) .head-actions {width:100%;justify-content:space-between}
+  .account-tools:not(:empty) {margin:0 0 20px}
+  .account-counts span {font-size:12px}
+  .auth-options {gap:6px}
+}
+@media(max-width:410px) {
+  .local-polish .account-counts span {padding:10px 3px}
+  .local-polish .account-modal footer {flex-wrap:wrap}
+  .local-polish .account-modal footer button {padding-inline:10px}
+  .local-polish .account-modal .auth-options .account-link {font-size:13px}
+}
+
+.local-polish .record-privacy .account-link,.local-polish .account-notice .account-link {
+  color:var(--accent);font:500 14px/1.5 var(--sans);background:none;border:0;padding:0;min-height:32px;white-space:normal;
+}
+.local-polish .record-privacy .account-link:hover,.local-polish .account-notice .account-link:hover {text-decoration:underline}
+.account-notice {margin-bottom:14px;border:1px solid #5e4930;background:#30281e;border-radius:12px;padding:11px 16px;color:var(--text)}
+.account-notice[hidden],.library-open .account-notice,.recording-open .account-notice,.touring .account-notice {display:none}
+.library-status .attention {color:var(--warn)}
+@media(min-width:761px) {
+  .local-polish.recording-open:not(.library-open) #accountButton {margin-left:0}
+}
+@media(max-width:760px) {
+  .local-polish.recording-open .head-actions {order:0;margin-left:auto}
+  .local-polish.recording-open:not(.library-open) #accountButton {margin-left:0}
+}
+@media(max-width:420px) {
+  #accountButton span:last-child {max-width:9ch}
+}

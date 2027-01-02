@@ -1,0 +1,128 @@
+/* Deadline overview, account assignment and personal progress. */
+.personal-tools,.due-banner,.due-banner>div,.reminder-head,.reminder-head>div:last-child,
+.reminder-tabs,.deadline-info,.deadline-buttons,.reminder-hint,.action-shortcuts {display:flex;align-items:center;gap:10px}
+.personal-tools {flex:none}
+.local-polish :is(.personal-tools,.due-banner) svg {height:18px;width:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.local-polish .personal-tools #accountButton {margin-left:0}
+.local-polish.library-open .personal-tools {margin-left:auto}
+.local-polish #reminderButton {
+  background:#20232b;border:1px solid #3c404c;border-radius:12px;min-width:40px;min-height:40px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;color:#daddE8;cursor:pointer
+}
+.local-polish #reminderButton:hover,.local-polish #reminderButton[aria-pressed=true] {background:#3c3223;color:var(--accent);border-color:#82643b}
+#reminderButton b {padding:1px 6px;border-radius:7px;background:#503f28;color:#ffcf81;font:650 13px/1.45 var(--sans)}
+#reminderButton.urgent b {background:#5e2c38;color:#ffcad3}
+#reminderButton b:empty {display:none}
+.local-polish .due-banner {
+  margin:0 auto 10px;padding:13px 19px;border-radius:14px;color:#f7f7fb;
+  background:linear-gradient(105deg,#292a30,#1e2027);border:1px solid #40414a;justify-content:space-between
+}
+.local-polish .due-banner>div {gap:14px}
+.local-polish .due-banner svg {height:22px;width:22px;color:var(--accent)}
+.due-banner strong {font:600 15px/1.4 var(--sans)}
+.due-banner small {display:block;color:var(--sub);font:400 13px/1.4 var(--sans);margin-top:2px}
+.local-polish .due-banner button {font:600 14px/1.35 var(--sans);background:none;color:var(--accent);border:0;padding:6px 0;cursor:pointer}
+.local-polish .due-banner button:hover {text-decoration:underline}
+.local-polish :is(#reminderButton,.due-banner button):focus-visible {outline:2px solid var(--accent);outline-offset:4px}
+.local-polish:not(.recording-open) .due-banner,.local-polish.touring :is(.personal-tools,.due-banner),.due-banner[hidden],.library-open .due-banner {display:none}
+.local-polish .action-shortcuts button {background:#282b35;border:1px solid #414552;min-height:37px;padding:7px 11px}
+.local-polish .action-shortcuts button:hover {background:#343744}
+.action-shortcuts b {color:var(--accent)}
+.reminder-view {margin:auto;max-width:1080px}
+.reminder-head {justify-content:space-between;gap:15px;flex-wrap:wrap}
+.reminder-head h2 {margin:0;font:650 clamp(30px,3.7vw,44px)/1.15 var(--display);letter-spacing:-.045em;outline:none}
+.reminder-head p {margin:9px 0 0;color:var(--sub);font:400 15px/1.5 var(--sans);overflow-wrap:anywhere}
+.deadline-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}
+.reminder-head time {white-space:nowrap}
+.local-polish .deadline-stats button.metric {display:flex;white-space:normal;text-align:left;align-items:center;justify-content:space-between;gap:10px;padding:18px 22px;border:1px solid #363a46;background:#1a1c23;border-radius:16px}
+.local-polish .deadline-stats .metric:hover {border-color:#696d7b}
+.local-polish .deadline-stats .metric[aria-pressed=true] {border-color:var(--signal);background:#252830}
+.metric span {display:flex;align-items:center;gap:9px;color:#d3d6df;font:550 15px/1.4 var(--sans)}
+.metric span:before {content:'';display:inline-block;border-radius:50%;background:var(--signal);width:8px;height:8px;flex:none}
+.metric b {font:630 34px/1.15 var(--display);color:var(--signal);letter-spacing:-.04em}
+.metric.late {--signal:#ffa6b4}.metric.today {--signal:#ffca73}.metric.soon {--signal:#94dcca}
+.reminder-tabs {gap:4px;border-bottom:1px solid var(--line);padding-bottom:13px;flex-wrap:wrap}
+.local-polish .reminder-tabs button {color:var(--sub);padding:8px 12px}
+.local-polish .reminder-tabs button:hover {background:#22242c;color:var(--text)}
+.local-polish .reminder-tabs button[aria-pressed=true] {background:#372e23;color:var(--accent)}
+.reminder-tabs b {background:#ffffff13;border-radius:6px;font-size:12px;padding:2px 6px}
+.deadline-list {margin:18px 0;border:1px solid #343844;background:#1b1d24;border-radius:16px;overflow:hidden}
+.deadline-card {display:grid;grid-template-columns:26px minmax(0,1fr) 160px 292px;align-items:center;gap:19px;padding:21px}
+.deadline-card+.deadline-card {border-top:1px solid #363943}
+.local-polish .deadline-card .deadline-check {height:24px;min-height:24px;width:24px;border:1.5px solid #797e8c;padding:0;border-radius:50%;color:#102722}
+.deadline-check[aria-checked=false] svg {display:none}
+.local-polish .deadline-card .deadline-check[aria-checked=true] {background:var(--good);border-color:var(--good)}
+.local-polish .deadline-card .deadline-check:hover {box-shadow:0 0 0 5px #ffffff0e;border-color:var(--good)}
+.local-polish .deadline-card .deadline-title {text-align:left;display:block;color:#fff;white-space:normal;font:600 16px/1.4 var(--sans);min-height:0;padding:0;overflow-wrap:anywhere}
+.local-polish .deadline-title:hover {color:var(--accent)}
+.deadline-info {margin-top:8px;font:400 13px/1.4 var(--sans);color:var(--sub);flex-wrap:wrap;gap:6px 11px;overflow-wrap:anywhere}
+.progress-label,.live-owner {display:inline-flex;align-items:center;border-radius:6px;color:#cacdd9;background:#ffffff0d;font:550 12px/1.4 var(--sans);padding:3px 7px}
+.progress-label.working {background:#293857;color:#b3ceff}.progress-label.blocked {background:#492933;color:#ffafbd}
+.progress-label.done,.live-owner {color:var(--good);background:var(--good-bg);overflow-wrap:anywhere}
+.deadline-when {display:grid;justify-items:end;gap:6px}
+.deadline-when small {color:var(--sub);font-size:12px}
+.deadline {padding:5px 10px;border-radius:8px;color:#d3d7e2;background:#2a2d36;font:550 13px/1.45 var(--sans);white-space:nowrap}
+.deadline.late {color:#ffb7c3;background:#482933}
+.deadline.today {color:#ffd68e;background:#443622}
+.deadline.soon,.deadline.done {color:#a0e8d2;background:#1c3b34}
+.deadline-buttons {gap:6px;flex-wrap:wrap;justify-content:end}
+.deadline-buttons [data-snooze] {margin-right:auto}
+.local-polish .deadline-buttons button {font-size:13px;min-height:38px;padding:7px 10px}
+.local-polish .deadline-buttons [data-snooze] {color:#c6c9d6}
+.local-polish .deadline-buttons [data-snooze]:hover {background:#30333d;color:white}
+.reminder-hint,.progress-note,.member-task small,.update-summary small {color:var(--sub);font:400 13px/1.55 var(--sans);overflow-wrap:anywhere}
+.reminder-hint {align-items:start}
+.progress-note,.local-polish .update-summary p {white-space:pre-wrap;margin:9px 0 0;color:#dedfea}
+.local-polish .library-modal .member-task p {font-weight:600;color:#fff;margin-bottom:6px}
+.local-polish .member-editor textarea {background:#15171d;border:1px solid #424654;color:var(--text);border-radius:11px;font:400 16px/1.5 var(--sans);padding:12px;width:100%;resize:vertical}
+.access-box,.update-summary {display:grid;gap:8px}
+.access-box {padding:15px;background:#15171d;border:1px solid #353844;border-radius:13px}
+.update-summary {gap:5px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:5px;overflow-wrap:anywhere}
+.update-summary strong {color:var(--good);font-size:14px}
+@media(max-width:1330px){
+  .local-polish .workspace-head {flex-wrap:wrap}
+  .local-polish:not(.recording-open):not(.library-open) .library-nav {order:3;width:100%;margin-left:0}
+}
+@media(max-width:970px){
+  .deadline-card {grid-template-columns:25px minmax(0,1fr) 148px;gap:10px 14px}
+  .deadline-buttons {grid-column:2/-1;justify-content:start}
+  .deadline-buttons [data-snooze] {margin-right:0}
+  .local-polish .deadline-stats button.metric {padding:16px}
+}
+@media(max-width:760px){
+  .local-polish .personal-tools {margin-left:auto;gap:6px}
+  .local-polish.recording-open:not(.library-open) .head-actions {margin-left:auto}
+  .local-polish.recording-open:not(.library-open) .personal-tools {margin-left:0}
+  .reminder-head h2 {font-size:30px}
+  .reminder-head {gap:12px}
+  .reminder-head p {font-size:14px}
+  .deadline-stats {gap:7px;margin:18px 0 12px}
+  .local-polish .deadline-stats button.metric {flex-direction:column-reverse;align-items:start;padding:13px;gap:5px}
+  .metric b {font-size:29px}
+  .metric span {font-size:12px;gap:4px}
+  .metric span:before {display:none}
+  .local-polish .reminder-tabs button {font-size:13px;padding:6px 9px;min-height:38px}
+  .action-shortcuts {flex-wrap:wrap}
+  .deadline-card {align-items:start;padding:17px 14px;grid-template-columns:22px minmax(0,1fr)}
+  .deadline-when,.deadline-buttons {grid-column:2;justify-content:start;align-items:center;display:flex;flex-wrap:wrap}
+  .local-polish .deadline-buttons button {font-size:12px;padding:7px 9px}
+  .local-polish .deadline-card .deadline-title {font-size:15px}
+  .local-polish .deadline-card .deadline-check {width:22px;min-height:22px;height:22px}
+  .local-polish .due-banner {padding:12px;flex-wrap:wrap;gap:6px}
+  .due-banner strong {font-size:14px}
+  .local-polish .due-banner button {font-size:13px}
+}
+@media(max-width:460px){
+  .local-polish #reminderButton {padding:6px 9px}
+  .local-polish .personal-tools #accountButton span:last-child {max-width:7ch}
+  .local-polish .record-privacy {font-size:13px}
+  .local-polish .deadline-buttons button>svg {display:none}
+  .local-polish .deadline-buttons {gap:5px}
+  .local-polish .action-shortcuts button {font-size:13px}
+}
+@media(max-width:370px){
+  .local-polish .personal-tools #accountButton:has(.account-avatar) span:last-child {display:none}
+  .local-polish .personal-tools #accountButton:has(.account-avatar) {padding:6px}
+  .local-polish .deadline-buttons button {padding:7px 6px}
+  .local-polish .deadline-stats button.metric {padding:12px 8px}
+}

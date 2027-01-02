@@ -1,0 +1,276 @@
+/* Meeting review. Keep the site shell and other products on product.css. */
+body.polish {
+  --bg:#101115; --paper:#18191e; --card:#202127; --tint:#292a32; --line:#34353d;
+  --field:#131419; --sub:#afb1bd; --text:#f5f5f7; --edge:#32333c; --border:#52555f;
+  --accent:#ffc15d; --strong:#ffc15d; --on-strong:#251a08; --on-accent:#251a08;
+  --good:#87ddbd; --good-bg:#203c34; --warn:#ffcc7c; --warn-bg:#483620;
+  --stop:#ffaaa7; --stop-bg:#46282e; --mono:"IBM Plex Mono",Consolas,monospace;
+  --sans:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --display:var(--sans);
+  --space:clamp(16px,2vw,28px);
+}
+.polish .wrap {width:min(1240px,100% - 64px)}
+.workspace-head,.identity,.head-actions,.meeting,.section-head,.section-head h2,.note-filters,
+.passage-head,.exports,.privacy,.attachment,.speaker {display:flex;align-items:center;gap:12px}
+.workspace-head {justify-content:space-between;padding:28px 0}
+.workspace-head h1 {font-size:32px;line-height:1.15;font-weight:650}
+.identity svg {width:40px;height:40px}
+.identity p {color:var(--sub);font-size:15px;border-left:1px solid var(--border);padding-left:18px;margin-left:6px}
+.polish :is(.head-actions,.tools,.acts,.exports,.attachment,.passage-head) button,.polish .jump,
+.polish .secondary,.polish [data-act=speed],.note-filters button,.polish .context-cue {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+  background:none;color:var(--text);border:1px solid transparent;border-radius:9px;padding:8px 12px;
+  font:550 14px/1.25 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s;
+}
+.polish :is(.workspace-head,.app) [hidden] {display:none}
+.polish button:disabled {opacity:.46;cursor:default}
+.polish :is(.head-actions,.tools,.acts,.exports,.attachment,.passage-head) button:not(:disabled):hover,
+.polish :is(.secondary,.jump,[data-act=speed],.context-cue):not(:disabled):hover {background-color:var(--tint)}
+.polish :is(.head-actions,.acts,.exports) .btn {background:var(--accent);color:var(--on-accent);padding-inline:18px;font-weight:650}
+.polish :is(.head-actions,.acts,.exports) .btn:not(:disabled):hover {background:#ffca77;filter:none}
+.polish :is(.head-actions,.tools,.app) svg:not(.sound-rail svg) {
+  width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.polish .app {border-radius:18px;box-shadow:0 14px 42px #06060a42;border:1px solid #393a43}
+.polish .app .bar {gap:8px;padding:16px var(--space);background:#202127}
+.meeting {flex-wrap:wrap;gap:6px 14px}
+.polish #meetingName {font-weight:600;font-size:clamp(21px,2.2vw,27px);letter-spacing:-.035em}
+#dataLabel {font:500 12px/1.4 var(--sans);border:1px solid #454650;background:#2b2d35;border-radius:6px;padding:4px 9px;color:#d0d1d9}
+.polish .app .tools {width:auto;gap:6px}
+.polish .tools #reset {color:#c3c4cd}
+.polish .secondary,.polish .tools #summaryJump,.polish .attachment .secondary,.polish .exports .secondary {background:#2b2c34;border-color:#484953}
+.polish:not(.touring) .track {display:none}
+.polish .view {padding:0}
+.polish .app .sheet {grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);margin:0;gap:0}
+.polish .app .sheet>div:first-child {padding:20px var(--space) 28px;min-width:0}
+.polish .sheet .heard {background:#14151a;top:0;min-width:0;padding:20px var(--space) 0;order:1}
+.section-head {justify-content:space-between;min-height:44px;scroll-margin-top:88px}
+.polish .section-head h2 {font-size:20px;letter-spacing:-.025em;gap:10px}
+.polish .section-head h2 .symbol {color:var(--accent);height:21px;width:21px}
+.polish .jump,.polish .passage-head .jump,.polish .context-cue {color:var(--sub);padding:6px 0;font-size:13px;gap:5px}
+.polish .jump:not(:disabled):hover,.polish .passage-head .jump:hover,.polish .context-cue:hover {color:var(--accent);background:none;text-decoration:underline;text-underline-offset:4px}
+.polish .app .jump .symbol {width:15px;height:15px}
+.polish .notes-panel .section-head .jump {color:var(--strong)}
+.polish .heard .section-head .jump {display:none}
+.polish .player {background:transparent;gap:14px;border:0;padding:10px 0 2px}
+.polish .player .go {width:45px;height:45px;background-size:16px;flex:none}
+.polish .player .timecode {font:500 13px var(--mono);white-space:nowrap}
+#length {color:var(--sub)}
+.polish .player [data-act=speed] {min-width:44px;padding:4px 7px;background:#25262d;color:#d2d3dc}
+.polish .wave-cues {padding:6px 0 12px;gap:7px}
+.polish .wave-cues button,.polish .wave-cues #tryFriday {background:transparent;border:1px solid #383941;color:#d4d5de;font-size:13px;min-height:40px;border-radius:8px}
+.polish .wave-cues button:is([aria-pressed=true],:hover),.polish .wave-cues #tryFriday:is([aria-pressed=true],:hover) {background:#372c1f;border-color:#8c6835;color:var(--warn)}
+.polish .wave-cues small {font-size:12px;padding-left:4px}
+.polish .find-line {position:relative;padding:0 0 10px;gap:4px}
+.polish .find-line .symbol {position:absolute;left:13px;top:13px;color:var(--sub)}
+.polish .find-line input {padding-left:40px;background:#1e1f26;border-color:#3a3b44}
+.polish .find-line input::placeholder,.polish textarea::placeholder {color:#999ca9}
+.polish .find-line button {background:none;border:0}
+.polish .find-line button:enabled:hover {background:var(--tint)}
+.polish .find-line output {font:500 13px var(--sans)}
+.polish .nosound {padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.polish .app .sheet .heard .script {
+  margin:0 calc(-1 * var(--space));padding:8px 12px 20px;position:static;background:none;
+  flex:none;max-height:clamp(250px,100dvh - 265px,680px);font:400 15px/1.5 var(--sans);
+  scrollbar-width:thin;scrollbar-color:#51525b transparent;overscroll-behavior:contain;
+}
+.polish .script:focus-visible {outline-offset:-3px}
+.polish .script .line {grid-template-columns:32px minmax(0,1fr);gap:12px;border-radius:10px;padding:10px 14px;color:#d2d3da;scroll-margin-top:4px}
+.polish .line.near {background:transparent}
+.polish .script .line.hit {background:#382e20;box-shadow:inset 3px 0 var(--accent);color:#fff1d7}
+.polish .script .line.hit .who,.polish .script .line.hit .time {color:#ffd38e}
+.polish .script .line.now .speech {text-decoration:none}
+.polish .player.on~.script .line.now {box-shadow:inset 3px 0 var(--good)}
+.polish .script .line.inspected,.polish .script .line.search-current {outline:2px solid #98ceff;outline-offset:-2px;background:#1d3447}
+.avatar {display:grid;place-items:center;background:#303640;border-radius:50%;height:32px;color:#d7dbe4;font:600 13px var(--sans);margin-top:3px}
+.speaker-0 {color:#c3beff;background:#35314e}
+.speaker-1 {color:#86dcd5;background:#1d3b3c}
+.speaker-2 {color:#ffb7c5;background:#4d2d3e}
+.speaker-3 {color:#a8cff8;background:#22364e}
+.speaker-4 {color:#d4e794;background:#393f27}
+.speaker {gap:10px;line-height:1.45;margin-bottom:2px}
+.polish .line .speaker .who {color:#f3f3f6;font-size:14px}
+.polish .line .speaker :is(.time,time) {font:400 12px/1.4 var(--mono);color:var(--sub);padding:5px;white-space:nowrap}
+.polish .line .speaker .time::before {content:"";position:absolute;inset:-6px -2px}
+.polish .line .speaker .time {position:relative}
+.polish .note-filters {gap:8px;margin:8px 0 16px;border-bottom:1px solid var(--line)}
+.polish .note-filters button {font-weight:500;color:var(--sub);padding-inline:4px;gap:7px;border-radius:0;border:0;border-bottom:2px solid transparent;margin-right:10px}
+.note-filters span {background:var(--tint);padding:2px 6px;font-size:12px;border-radius:6px;color:#d4d5dc}
+.note-filters [data-filter=check] span {background:var(--warn-bg);color:var(--warn)}
+.polish .note-filters button[aria-pressed=true] {color:var(--text);border-color:var(--accent)}
+.polish .note-filters button:hover {color:var(--text)}
+.polish .app .claim {
+  display:block;scroll-margin-top:16px;padding:0;margin-top:8px;border:1px solid var(--line);border-radius:12px;
+  background:#1d1e24;color:var(--text);font:400 15px/1.48 var(--sans);
+}
+.polish .app .claim:hover {border-color:var(--border)}
+.polish .app .claim[data-on=true] {background:#222329;border-color:#a27a40;box-shadow:inset 0 0 0 1px #a27a4022}
+.polish .claim>button {padding:15px 16px;font:450 15.5px/1.45 var(--sans);border-radius:12px}
+.polish .claim[data-on=true]>button {font-size:18px;font-weight:600;letter-spacing:-.015em;padding-bottom:6px}
+.polish .claim .pill {display:inline-flex;align-items:center;gap:4px;flex:none;font:550 12px/1.5 var(--sans);padding:3px 8px;letter-spacing:0}
+.polish .claim .pill .symbol {width:14px;height:14px;stroke-width:2}
+.polish .claim ins,.polish .claim del {display:block}
+.polish .claim del {font:400 14px/1.5 var(--sans);margin-bottom:4px}
+.polish .claim .why {padding:0 16px 14px;gap:12px}
+.polish .claim .why p {font-size:14.5px;color:#cbccd5;line-height:1.45}
+.passage {background:#191a20;padding:6px 14px 10px;border-radius:8px}
+.passage-head {gap:9px;flex-wrap:wrap;row-gap:0}
+.passage-head strong {font-weight:600;font-size:14px}
+.polish .passage-head [data-act=hear] {width:40px;margin-left:-6px;padding:0;position:relative;color:var(--accent)}
+.polish .passage-head [data-act=hear]::before {content:"";position:absolute;border-radius:50%;width:32px;height:32px;background:#423420}
+.polish .app [data-act=hear] .symbol {z-index:1;width:16px;height:16px;fill:currentColor}
+.polish [data-act=hear]:not(.playing) svg:last-child,.polish [data-act=hear].playing svg:first-child {display:none}
+.polish .why .moment,.polish .passage time {margin:0;color:var(--warn);font:500 12.5px var(--mono)}
+.polish .passage-head .jump {margin-left:auto}
+.passage blockquote {padding:3px 0;color:#f2f2f5;font-size:15.5px}
+.passage blockquote b {font-size:13px;color:var(--sub)}
+.polish .context-cue {min-height:32px;margin-top:2px;font-size:12.5px}
+.polish .acts {align-items:center;gap:6px}
+.polish .acts .danger {color:#e3b1b2;margin-left:auto}
+.polish .claim .acts .danger:hover {background:var(--stop-bg)}
+.polish .editor {display:grid;gap:9px;scroll-margin-top:90px}
+.editor textarea {resize:vertical;border-color:#686a78}
+.polish .editor .row {gap:0}
+.polish .editor .jump {color:var(--accent)}
+.polish .editor #feedback[data-warning=true] {color:var(--warn)}
+.polish .editor #feedback[data-warning=false] {color:var(--good)}
+.polish .group {margin-top:24px}
+.polish .group h3 {color:#d6d7df;font-size:16px;margin-bottom:6px}
+.polish .missed {padding:12px 0}
+.polish .missed .jump {padding-inline:8px}
+
+.polish .app .final {margin:0;padding:24px var(--space) 30px;background:#1d1e24;scroll-margin-top:12px}
+.polish .final h2 {font-size:24px;margin-top:0}
+.polish .final ul {grid-template-columns:1fr 1fr;gap:0 36px;margin:18px 0}
+.polish .final li {padding-bottom:8px;line-height:1.4}
+.polish .final li div {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.polish .final li::after {display:none}
+.polish .final li b {color:var(--warn);font:500 13px var(--mono)}
+.polish .final li .jump {font-size:14px}
+.polish .final li .check-again {color:var(--warn);text-decoration:none}
+.polish .final li .check-again:hover {text-decoration:underline}
+.exports,.attachment {flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px}
+.exports label {display:flex;align-items:center;gap:10px;cursor:pointer;margin-right:auto;font-size:15px;min-height:44px}
+.exports input {width:18px;height:18px;min-height:0;accent-color:var(--accent)}
+.import-panel {padding:var(--space);scroll-margin-top:100px}
+.privacy {background:var(--tint);padding:14px 18px;border-radius:10px;font-size:15px;margin-bottom:24px}
+.privacy svg {color:var(--good)}
+.polish .paste label {font-weight:600;font-size:18px}
+.polish .paste textarea {margin-top:12px;line-height:1.55;font-size:16px}
+.polish .attachment {margin:18px 0 24px;overflow-wrap:anywhere}
+.polish .toast {width:max-content;border:1px solid #51525c;background:#272830;box-shadow:0 8px 28px #0007}
+@media(max-width:1040px){
+  .polish .wrap {width:calc(100% - 32px)}
+  body.polish {--space:16px}
+  .identity p {font-size:14px}
+  .polish .player {gap:8px}
+  .polish .claim>button {padding:14px 12px}
+  .polish .claim .why {padding:0 12px 12px}
+  .polish .app .sheet .heard .script {padding-inline:6px}
+  .polish .script .line {padding:10px}
+}
+@media(max-width:860px){
+  .identity p {display:none}
+  .polish .app .sheet {grid-template-columns:minmax(0,1fr)}
+  .polish .app .sheet>div:first-child {order:0;padding-top:10px}
+  .polish .sheet .heard {display:contents}
+  .polish .app .sheet .heard .player {order:-3;top:0;padding:10px var(--space);background:#191a20;box-shadow:0 1px 0 var(--line)}
+  .polish .app .sheet .heard .wave-cues {order:-2;padding:10px var(--space) 0}
+  .polish .app .sheet .heard .nosound {order:-2;padding:6px var(--space)}
+  .polish .app .sheet .heard .section-head {order:1;border-top:1px solid var(--line);padding:14px var(--space) 0}
+  .polish .app .sheet .heard .section-head .jump {display:inline-flex}
+  .polish .app .sheet .heard .find-line {order:2;margin:10px var(--space) 0;scroll-margin-top:84px}
+  .polish .app .sheet .heard .script {order:3;margin:0;max-height:50dvh;min-height:140px;overscroll-behavior:auto}
+  .polish .app .claim {scroll-margin-top:82px}
+  .polish .app .tools {flex:0 0 auto}
+  .polish .current-note b {font:600 13px var(--sans)}
+  .polish .current-note p:first-child {color:inherit}
+  .polish .app .bar {padding:10px var(--space)}
+  .polish .app .claim .why {gap:10px}
+  .polish .note-filters {margin:0 0 12px}
+  .polish .final ul {grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .polish .wrap {width:calc(100% - 24px)}
+  .polish .site .wrap {min-height:52px}
+  body.polish {--space:12px}
+  .polish .app {border-radius:14px}
+  .workspace-head {padding:14px 2px;gap:6px}
+  .identity {gap:8px}
+  .identity svg {width:32px;height:32px}
+  .identity h1 {font-size:25px}
+  .head-actions {gap:4px}
+  .polish .head-actions button,.polish .head-actions .btn {padding:6px 9px;gap:5px;font-size:13px}
+  .polish #meetingName {font-size:18px}
+  .meeting {flex:1;align-items:start;flex-direction:column;gap:3px}
+  #dataLabel {padding:0;border:0;color:var(--sub);background:none}
+  .polish .app .tools {gap:2px;max-width:48%}
+  .polish .tools #reset span,.polish .tools #summaryJump svg {display:none}
+  .polish .tools #summaryJump {font-size:13px;padding-inline:9px}
+  .polish .player .go {width:44px;height:44px}
+  .polish .player .timecode {font-size:12px}
+  .polish .player [data-act=speed] {font-size:13px}
+  .polish .wave-cues small {font-size:11px;padding:0}
+  .polish .wave-cues button,.polish .wave-cues #tryFriday {padding:5px 3px;min-height:44px}
+  .polish .section-head h2 {font-size:18px}
+  .polish .claim[data-on=true]>button {font-size:17px;line-height:1.35}
+  .polish .claim>button {gap:8px}
+  .polish .app .pill {padding:3px 6px}
+  .polish .claim .acts button {padding-inline:9px;font-size:13.5px;gap:6px}
+  .polish .claim .acts .danger {padding-inline:11px}
+  .polish .note-filters {gap:7px}
+  .polish .note-filters button {margin:0;padding:4px 2px;font-size:13px;gap:4px}
+  .polish .passage {padding:4px 10px 8px}
+  .polish .passage-head {gap:5px}
+  .polish .passage-head .jump {font-size:12px;gap:2px}
+  .polish .passage blockquote {font-size:15px}
+  .polish .context-cue {min-height:36px}
+  .polish .why .moment {font-size:12px}
+  .polish .final header {gap:4px}
+  .polish .final h2 {font-size:21px}
+  .polish .exports {gap:8px}
+  .polish .exports label {flex-basis:100%}
+  .polish .exports button {padding-inline:10px;flex:1}
+  .polish .app .sheet .heard .find-line {gap:0}
+  .polish .find-line input {font-size:16px;padding-left:32px}
+  .polish .find-line .symbol {left:8px}
+  .polish .find-line output:not(:empty) {max-width:54px;padding-left:4px}
+  .polish .attachment {gap:8px}
+  .polish .paste textarea {min-height:165px}
+}
+@media(max-width:375px){
+  body.polish {--space:9px}
+  .polish .head-actions button svg,.polish .claim .pill svg,.polish #length,.polish .claim .btn .symbol {display:none}
+  .polish .head-actions button,.polish .head-actions .btn {padding-inline:7px}
+  .polish .claim .why {padding:0 9px 9px}
+  .polish .passage-head .jump .symbol {display:none}
+  .polish .acts {gap:0}
+  .polish .claim .acts button {padding-inline:7px;font-size:13px}
+  .polish .note-filters button {font-size:12.5px}
+  .polish .exports button {padding-inline:6px;font-size:13px}
+  .polish .tools #reset {padding-inline:8px}
+  .polish #meetingName {font-size:16px}
+  .polish .find-line input {padding-left:10px}
+  .polish .find-line .symbol {display:none}
+}
+
+.polish .link-prompt {padding:10px 12px;margin-bottom:8px;background:var(--warn-bg);color:var(--warn);font-size:14px;overflow-wrap:anywhere}
+.polish .line .attach {display:flex;color:var(--strong)}
+.polish .app .find-source {color:var(--strong);justify-self:start}
+.polish .passage-head .moment::before {content:"· ";color:var(--sub)}
+.polish .app .sheet .heard .link-prompt {order:1}
+@media(min-width:861px) {
+  .polish .app .sheet .heard .link-prompt {order:0}
+  .polish .script .line {font-size:16px}
+  .polish .claim>button {font-size:16px}
+}
+@media(max-width:860px) {
+  .polish .link-prompt {margin:8px var(--space)}
+}
+@media(max-width:375px) {
+  .polish .app .sheet>div:first-child {padding-top:3px}
+  .polish .note-filters {margin-bottom:6px}
+  .polish .app .claim .why {gap:7px}
+  .polish .context-cue {min-height:29px}
+  .polish .app .sheet .heard .wave-cues {padding-top:6px}
+  .polish .app .bar {padding-block:6px}
+}

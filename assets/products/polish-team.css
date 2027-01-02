@@ -1,0 +1,185 @@
+/* A two-pane editor for the outbound copy. On phones the panels stack. */
+.local-polish #shareMeeting {background:#32291d;color:var(--accent);border:1px solid #5c482b;border-radius:9px;padding:7px 12px;gap:7px}
+.local-polish #shareMeeting:hover {background:#4a3923}
+.local-polish #shareMeeting[hidden] {display:none}
+.local-polish :is(#shareMeeting,.team-dialog) svg {display:block;flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.local-polish .action-exports {display:flex;align-items:center;gap:10px}
+.local-polish .team-dialog {
+  --team-line:#393c47;--team-layer:#15171e;--team-quiet:#b4b7c5;
+  width:min(1030px,calc(100% - 48px));max-width:none;max-height:calc(100dvh - 38px);color:#f7f7fa;
+  background:#1e2028;border:1px solid #41444f;box-shadow:0 25px 84px #0008;border-radius:21px;
+  padding:0;overflow:hidden;font:400 15px/1.5 var(--sans);color-scheme:dark;
+}
+.team-dialog::backdrop {background:#080911bf;backdrop-filter:blur(6px)}
+.team-dialog .team-frame {height:min(750px,calc(100dvh - 42px));display:flex;flex-direction:column;min-height:0}
+.team-dialog :is(h2,h3,h4,p,pre,blockquote) {margin:0;overflow-wrap:anywhere}
+.team-dialog h2 {font:650 27px/1.25 var(--display);letter-spacing:-.04em}
+.team-dialog h3 {font:600 19px/1.3 var(--display);letter-spacing:-.02em}
+.team-dialog h4,.team-dialog .team-kicker {font:650 12px/1.5 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.team-dialog :is(p,small) {font:400 14px/1.5 var(--sans);color:var(--team-quiet)}
+.team-dialog small {display:block;font-size:13px;margin-top:4px}
+.team-dialog pre {white-space:pre-wrap;font:400 15px/1.55 var(--sans)}
+.local-polish .team-dialog button {
+  background:none;color:var(--team-quiet);border:0;border-radius:10px;min-height:40px;
+  padding:9px 13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:550 14px/1.4 var(--sans);cursor:pointer;white-space:normal;
+}
+.local-polish .team-dialog button:hover {background:#30343f;color:#fff}
+.local-polish .team-dialog button:disabled {opacity:.45;cursor:default}
+.local-polish .team-dialog button.secondary {background:#2b2e38;border:1px solid #454a57;color:#f8f8fa}
+.local-polish .team-dialog button.primary {background:var(--accent);color:#221707;font-weight:650;padding-inline:17px}
+.local-polish .team-dialog button.primary:hover,.local-polish .team-dialog button.secondary:hover {filter:brightness(1.12)}
+.local-polish .team-dialog button.danger {background:#452b32;color:#ffc1c6}
+.local-polish .team-dialog :is(button,textarea,input,summary):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.team-head,.team-foot,.team-buttons,.team-tabs,.team-side-title {display:flex;align-items:center;gap:10px;flex:none}
+.team-head,.team-foot,.team-side-title {justify-content:space-between}
+.team-head {padding:23px 27px 19px}
+.team-head p {margin-top:5px;max-width:72ch;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.local-polish .team-dialog .team-x {align-self:flex-start;padding:10px;flex:none}
+.team-tabs {padding:0 26px 14px;border-bottom:1px solid var(--team-line)}
+.local-polish .team-tabs button[aria-pressed=true] {background:#413425;color:#ffcc7a}
+.team-tabs b {font:600 12px/1.5 var(--sans);background:#ffffff14;padding:1px 7px;border-radius:6px}
+.team-tabs [data-team=reload] {margin-left:auto}
+.team-content {min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+.team-grid {display:grid;grid-template-columns:minmax(240px,34%) minmax(0,1fr);height:100%}
+.team-side,.team-paper {overflow:auto;overscroll-behavior:contain;padding:20px 22px;min-height:0;scrollbar-color:#4e5260 transparent;scrollbar-width:thin}
+.team-side {background:#1a1c23;border-right:1px solid var(--team-line)}
+.team-side-title {margin-bottom:12px}
+.team-side-title h3 {font-size:17px}
+.team-side-title>span {font-size:13px;color:var(--team-quiet)}
+.local-polish .team-dialog label {margin:0;display:grid;gap:6px;font:550 14px/1.5 var(--sans);color:#e3e4eb;overflow-wrap:anywhere}
+.local-polish .team-dialog :is(.team-sources,.team-choice) {display:flex;align-items:flex-start;gap:11px;padding:14px 4px;cursor:pointer}
+.local-polish .team-dialog .team-sources {color:var(--good);padding:4px 4px 17px;font-weight:500}
+.local-polish .team-dialog input[type=checkbox] {width:17px;height:17px;margin:2px 0 0;flex:none;accent-color:var(--accent);cursor:pointer}
+.team-choice {border-top:1px solid var(--team-line)}
+.team-choice:has(input:not(:checked))>span {color:var(--team-quiet)}
+.team-dialog .team-flag {color:#ffc678}
+.team-paper {background:var(--team-layer);padding:25px 30px}
+.team-paper h3 {font-size:24px;margin:8px 0 2px}
+.team-paper h4 {margin:23px 0 2px;color:var(--team-quiet)}
+.recap-entry {padding:13px 0;font-size:15px;overflow-wrap:anywhere}
+.recap-entry+.recap-entry {border-top:1px solid #2c303a}
+.recap-entry strong {font-weight:550}
+.recap-entry .team-meta {color:#94e2cb}
+.team-dialog blockquote {border-left:2px solid #83889b;padding:0 0 0 11px;margin-top:10px;font-size:14px;color:#c2c6d3}
+.team-paper .team-kicker+pre {margin-top:16px}
+.team-dialog .team-empty {padding:36px 20px;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.local-polish .team-dialog .team-empty svg {width:36px;height:36px;color:var(--accent)}
+.team-empty p {max-width:45ch}
+.local-polish .team-dialog .team-recipient {
+  display:flex;width:100%;padding:13px 12px;gap:11px;text-align:left;justify-content:flex-start;
+  border:1px solid transparent;margin-bottom:6px;color:#fff;
+}
+.local-polish .team-dialog .team-recipient[aria-pressed=true] {background:#373025;border-color:#695337;color:#ffd797}
+.team-recipient span:nth-child(2) {min-width:0;flex:1;overflow-wrap:anywhere}
+.team-recipient small {margin:3px 0 0;font-weight:400}
+.team-avatar {display:grid;place-items:center;width:35px;height:35px;border-radius:50%;flex:none;background:#224840;color:#a7ebd9;font-size:13px}
+.team-recipient:nth-child(2n) .team-avatar {background:#3c355a;color:#d7cbff}
+.team-recipient:nth-child(3n) .team-avatar {background:#493143;color:#fac3d8}
+.team-side p.team-detail {font-size:13px;margin:15px 0 0;padding-top:15px;border-top:1px solid var(--team-line)}
+.team-side p.team-detail.team-flag {border:0;padding:0}
+.team-dialog .team-editor {display:flex;flex-direction:column;gap:14px;padding-top:16px}
+.team-editor .team-side-title {margin:0}
+.team-editor h3 {margin:0;font-size:21px}
+.team-editor .draft-message {flex:1;grid-template-rows:auto 1fr;min-height:170px}
+.team-dialog :is(input:not([type=checkbox]),textarea) {
+  border:1px solid #434856;border-radius:10px;padding:10px 13px;min-width:0;width:100%;
+  color:#fff;background:#1f222b;font:400 15px/1.55 var(--sans);margin:0;
+}
+.team-dialog input::placeholder {color:#adb2c0;opacity:1}
+.team-dialog textarea {resize:none;height:100%;min-height:130px}
+.team-foot {padding:17px 24px;border-top:1px solid var(--team-line)}
+.team-foot p {max-width:48ch;font-size:13px}
+.team-foot .error {color:#ffb4bb}
+.team-buttons {flex-wrap:wrap;gap:7px;margin-left:auto}
+.local-polish .team-short {width:min(530px,calc(100% - 24px))}
+.team-short .team-frame {height:auto;max-height:calc(100dvh - 42px)}
+.team-short .team-content {display:grid;flex:auto;gap:13px;padding:0 26px 18px}
+.team-short details {background:var(--team-layer);padding:14px;border-radius:12px}
+.team-short summary {cursor:pointer;color:var(--accent);font-weight:550}
+.team-short pre {margin-top:12px;max-height:29vh;overflow:auto;font-size:14px}
+.team-short .team-foot {flex-wrap:wrap}
+.team-short .team-foot p:empty {display:none}
+@media(max-width:950px){
+  .team-foot {flex-wrap:wrap;gap:7px;padding:13px 20px}
+  .team-foot p {max-width:none}
+  .team-grid {grid-template-columns:minmax(215px,33%) minmax(0,1fr)}
+  .team-side {padding:17px 13px}
+  .team-paper {padding:18px}
+}
+@media(max-width:760px){
+  .local-polish .action-exports {grid-column:1/-1;grid-row:3;justify-content:space-between}
+  .local-polish .library-head:has(.action-exports) h2 {grid-column:1/-1}
+  .local-polish .team-dialog {width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:16px}
+  .team-dialog .team-frame {height:min(860px,calc(100dvh - 20px))}
+  .team-dialog.team-short .team-frame {height:auto;max-height:calc(100dvh - 20px)}
+  .team-head {padding:15px 15px 10px}
+  .team-head h2 {font-size:22px}
+  .team-head p {font-size:13px}
+  .team-tabs {padding:0 12px 10px;gap:3px}
+  .local-polish .team-dialog .team-tabs button {padding:6px 9px;font-size:13px;gap:6px}
+  .team-grid {display:block;height:auto}
+  .team-side {border:0;border-bottom:1px solid var(--team-line);padding:13px 14px;max-height:34dvh}
+  .team-side:has(.team-choice) {max-height:none}
+  .team-items {max-height:22dvh;overflow:auto}
+  .team-side .team-detail {margin-top:7px!important;padding:0!important;border:0!important}
+  .team-paper {padding:15px}
+  .team-paper h3 {font-size:20px}
+  .team-editor .draft-message textarea {min-height:260px}
+  .team-emails .team-side {max-height:none}
+  .team-owners {display:flex;gap:6px;overflow-x:auto;padding:2px 3px}
+  .local-polish .team-dialog .team-owners button {min-width:155px;width:auto;padding:9px 10px;gap:8px;margin:0}
+  .team-dialog .team-owners .team-recipient svg {display:none}
+  .team-owners .team-recipient small {font-size:12px}
+  .team-dialog :is(input:not([type=checkbox]),textarea) {font-size:16px}
+  .team-foot {padding:11px 13px;gap:8px}
+  .team-foot p {font-size:12px}
+  .team-foot p:empty {display:none}
+  .team-buttons {width:100%;justify-content:flex-end;gap:6px}
+  .local-polish .team-buttons button {padding:8px 9px;font-size:13px;gap:4px}
+  .local-polish .team-dialog .team-buttons svg {display:none}
+}
+@media(max-width:540px){
+  .local-polish .library-nav:has(#teamInbox) button {font-size:12px;padding-inline:4px;gap:4px}
+  .local-polish .library-nav:has(#teamInbox) svg,.local-polish #shareMeeting svg {display:none}
+  .local-polish #shareMeeting {font-size:12px;padding-inline:8px}
+  .local-polish .app .tools {flex-wrap:wrap;max-width:100%}
+  .local-polish .team-dialog .team-tabs svg {display:none}
+}
+@media(max-width:415px) {
+  .local-polish .library-nav:has(#teamInbox) b {display:none}
+  .local-polish .team-buttons button {padding:7px 6px;font-size:12px}
+  .team-buttons {gap:4px;justify-content:space-between}
+  .local-polish .team-dialog .team-tabs button {font-size:12px;padding-inline:7px}
+  .local-polish .app .tools #summaryJump,.local-polish #shareMeeting,.local-polish .app .tools #saveMeeting {font-size:12px;padding-inline:5px}
+}
+
+
+.local-polish .team-dialog input[type=checkbox] {min-height:0;min-width:0;padding:0}
+.team-dialog :is(pre,.team-paper):focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+.local-polish .library-head:has(.action-exports) {flex-wrap:wrap}
+.local-polish .library-head:has(.action-exports)>div:first-child {min-width:0;flex:1 1 330px}
+@media(max-width:815px) {
+  .local-polish .action-exports {flex-wrap:wrap}
+  .local-polish .action-exports button {padding-inline:10px;font-size:13px}
+}
+
+
+.local-polish .library-head>.action-exports {display:flex;flex:none}
+.preview-tools {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.local-polish .preview-tools [data-team=email] {padding:4px 8px;min-height:32px;color:#c6cbd8;font-size:13px}
+.local-polish .team-dialog .team-owners button>svg {height:15px;width:15px}
+@media(min-width:761px) {
+  .local-polish .team-editor label:not(.draft-message) {grid-template-columns:62px minmax(0,1fr);align-items:center}
+  .team-dialog .team-editor {gap:11px}
+}
+@media(max-width:760px){
+  .local-polish .library-head>.action-exports {justify-content:start;gap:10px}
+  .local-polish .library-head>.action-exports button {min-width:0;flex:1}
+  .local-polish .team-dialog .team-owners button>svg {display:none}
+  .team-dialog .team-editor {gap:10px}
+  .team-dialog .team-editor label:not(.draft-message) {grid-template-columns:57px minmax(0,1fr);align-items:center}
+  .local-polish .team-dialog .team-side .team-detail:not(.team-flag) {font-size:12px}
+  .local-polish .team-dialog .team-owners button {min-width:166px}
+  .team-dialog .team-owners {scrollbar-width:thin}
+}
