@@ -1,7 +1,22 @@
 /* Bramble's rental search: a real map, made-up homes, and the checks Bramble adds to each one. */
 (function () {
   'use strict';
-  const { esc, money, plural } = Kit, L = BrambleLogic, MAP = window.BRAMBLE_MAP;
+  const { esc, plural } = Kit, money = n => Kit.money(n, Number(n) % 1 !== 0), L = BrambleLogic, MAP = window.BRAMBLE_MAP;
+  const icon = name => {
+    const paths = {
+      heart:'M20.5 5.5a5.6 5.6 0 0 0-8.5.6 5.6 5.6 0 0 0-8.5-.6C-1 10 5 16 12 21c7-5 13-11 8.5-15.5Z',
+      work:'M3 7h18v13H3zM8 7V4h8v3M3 12q9 4 18 0M12 12v4',
+      center:'M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM12 2v5M12 17v5M2 12h5M17 12h5',
+      bed:'M2 18V6M22 18v-7Q22 9 20 9h-9v6M2 15h20M8 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+      bath:'M2 12h20M4 12v2q0 5 5 5h6q5 0 5-5v-2M6 12V5q0-4 4-2l2 2M10 7l4-4M7 19l-1 2M17 19l1 2',
+      size:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M8 16l8-8',
+      rotate:'M5 15c-6-2-4-8 7-8s14 6 4 9l-4 1m3-4-4 4 4 3',
+      arrow:'M4 12h16m-6-6 6 6-6 6',
+      sort:'M8 20V4L4 8M16 4v16l4-4',
+      pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z'
+    };
+    return `<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+  };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const trace = (list, shut) => {
     const p = new Path2D();
@@ -14,7 +29,7 @@
   /* A map you can drag, pinch and zoom. Pins are real buttons laid over the drawing. */
   const makeMap = (box, { onPin, onTap }) => {
     box.innerHTML = `<canvas class="map" tabindex="0" role="img" aria-label="Map of the Jupiter, Florida area. Use the arrow keys to move and plus or minus to zoom."></canvas><div class="pins"></div>
-      <div class="zoom"><button type="button" data-zoom="1.6" aria-label="Zoom in">+</button><button type="button" data-zoom="0.625" aria-label="Zoom out">−</button></div>
+      <div class="zoom"><button type="button" data-act="fit" aria-label="Show all results on map" title="Fit all homes">${icon("center")}</button><button type="button" data-zoom="1.6" aria-label="Zoom in">+</button><button type="button" data-zoom="0.625" aria-label="Zoom out">−</button></div>
       <small class="credit">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a></small>`;
     const canvas = box.querySelector('canvas'), pinBox = box.querySelector('.pins'), g = canvas.getContext('2d');
     let w = 0, h = 0, at = { x: 1850, y: 2150, k: 0.17 }, homes = [], extra = [], chosen = null, frame = 0, fly = 0, live = false, bounds = null;
@@ -26,7 +41,7 @@
         return { b, x, y, width: b.offsetWidth, height: b.offsetHeight };
       });
       const floor = h - box.querySelector('.credit').offsetHeight - 6;
-      const used = [{ left: w - 61, right: w, top: 0, bottom: 105 }];
+      const used = [{ left: w - 61, right: w, top: 0, bottom: 148 }];
       for (const {b,x,y,width,height} of marks) {
         b.style.visibility = 'hidden';
         if (x < 0 || y < 0 || x > w || y > h) continue;
@@ -54,17 +69,17 @@
     };
     const paint = () => {
       frame = 0; if (!w) return; const d = canvas.width / w, k = at.k;
-      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#f1f0e9'; g.fillRect(0, 0, canvas.width, canvas.height);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#faf4eb'; g.fillRect(0, 0, canvas.width, canvas.height);
       g.setTransform(k * d, 0, 0, k * d, (w / 2 - at.x * k) * d, (h / 2 - at.y * k) * d);
-      g.fillStyle = '#cfe5cb'; g.fill(land.green, 'evenodd'); g.fillStyle = '#a9d0ec'; g.fill(land.water, 'evenodd');
+      g.fillStyle = '#d5e4cd'; g.fill(land.green, 'evenodd'); g.fillStyle = '#bddedc'; g.fill(land.water, 'evenodd');
       g.lineJoin = g.lineCap = 'round';
       const big = clamp(k / 0.17, 1, 7), road = (i, px, color) => { g.strokeStyle = color; g.lineWidth = px / k; g.stroke(land.roads[i]); };
       if (k > 0.28) { road(3, 0.8 * big, '#d8d6cb'); road(3, 0.55 * big, '#fff'); }
       road(2, 1 * big, k > 0.28 ? '#cfccbf' : '#dedbd0'); if (k > 0.28) road(2, 0.75 * big, '#fff');
       road(1, 1.7 * big, '#cbc7b8'); road(1, 1.2 * big, '#fff'); road(0, 2.4 * big, '#d9a441'); road(0, 1.6 * big, '#fbdc8f');
-      g.setTransform(d, 0, 0, d, 0, 0); g.textAlign = 'center'; g.font = '600 13px "DM Sans",system-ui,sans-serif'; g.lineWidth = 4; g.strokeStyle = '#ffffffd9'; g.fillStyle = '#3d5370';
+      g.setTransform(d, 0, 0, d, 0, 0); g.textAlign = 'center'; g.font = '600 13px "DM Sans",system-ui,sans-serif'; g.lineWidth = 4; g.strokeStyle = '#ffffffd9'; g.fillStyle = '#544354';
       for (const [name, [x, y]] of Object.entries(MAP.towns)) { const [a, b] = spot({ x, y }); g.strokeText(name, a, b); g.fillText(name, a, b); }
-      const sea = spot({ x: 3020, y: 1900 }); g.font = 'italic 500 14px Fraunces,Georgia,serif'; g.fillStyle = '#2f6690'; g.fillText('Atlantic Ocean', sea[0], sea[1]);
+      const sea = spot({ x: 3020, y: 1900 }); g.font = 'italic 500 14px Fraunces,Georgia,serif'; g.fillStyle = '#346361'; g.fillText('Atlantic Ocean', sea[0], sea[1]);
       place();
     };
     const ask = () => { if (!frame) frame = requestAnimationFrame(paint); };
@@ -77,6 +92,7 @@
       requestAnimationFrame(step);
     };
     const fit = (list, quick) => {
+      list = list.filter(h => !h.unplaced);
       if (!list.length || !w) return; const xs = list.map(p => p.x), ys = list.map(p => p.y), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys);
       const k = Math.min((w - 110) / Math.max(400, b - a), (h - 120) / Math.max(400, d - c), 0.6); (quick ? move : glide)((a + b) / 2, (c + d) / 2 - 14 / k, k);
     };
@@ -112,7 +128,7 @@
     const watch = new ResizeObserver(size); watch.observe(box);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(ask);
     return {
-      show(list, work, on) { homes = list; extra = work ? [work] : []; chosen = on; if (!bounds) bounds = list; if (!w) size(); pins(); },
+      show(list, work, on) { homes = list.filter(h => !h.unplaced); extra = work ? [work] : []; chosen = on; if (!bounds) bounds = list; if (!w) size(); pins(); },
       fit: list => fit(list), focus(p) { glide(p.x, p.y, Math.max(at.k, 0.34)); }, center: () => ({ x: at.x, y: at.y }), stop() { watch.disconnect(); fly++; if (frame) cancelAnimationFrame(frame); }
     };
   };
@@ -150,19 +166,49 @@
     let map = null, look = null, open = null, shot = 0, panel = 'list', mode = null, spot = null, asked = false, voice = null, scroll = 0, way = null, pause = 0;
     let fromSaved = false, releaseSwitch, listingDraft = null;
     const all = () => Homes.concat(get().mine).map(h => ({ ...h, saved: get().saved.includes(h.id) }));
-    const shown = () => all().filter(h => L.matches(h, get().filter));
+    let sort = 'featured';
+    const shown = () => {
+      const homes = all(), selected = homes.filter(h => L.matches(h, get().filter));
+      const featured = h => h.mine ? -1 : h.id === 'duplex' ? 0 : h.id === 'loft' ? 1 : 2;
+      const value = { featured, rent: h => h.rent, cost: L.upfront, work: h => h.unplaced || !get().work ? Infinity : L.miles(h, get().work) }[sort];
+      return selected.sort((a,b) => value(a) - value(b));
+    };
     const find = id => all().find(h => h.id === id);
-    const away = h => { const w = get().work; return w ? L.miles(h, w).toFixed(1) + '\u00a0mi to\u00a0work' : ''; };
+    const away = h => { const w = get().work; return h.unplaced ? "Off map" : w ? L.miles(h, w).toFixed(1) + '\u00a0mi to\u00a0work' : ''; };
     const rooms = h => (h.beds ? plural(h.beds, 'bed') : 'Studio') + (h.baths ? ' · ' + plural(h.baths, 'bath') : '') + (h.size ? ' · ' + h.size.toLocaleString('en-US') + '\u00a0sq\u00a0ft' : '');
-    const heart = h => `<button type="button" class="heart" data-act="save" data-id="${esc(h.id)}" data-key="save-${esc(h.id)}" aria-pressed="${h.saved}" aria-label="Save ${esc(h.name)}">${h.saved ? '♥' : '♡'}</button>`;
-    const quiet = () => { if (voice) { voice.pause(); voice = null; } if (look) { look.stop(); look = null; } };
+    const heart = h => `<button type="button" class="heart" data-act="save" data-id="${esc(h.id)}" data-key="save-${esc(h.id)}" aria-pressed="${h.saved}" aria-label="Save ${esc(h.name)}">${icon("heart")}</button>`;
+    const quiet = () => { clearTimeout(pause); if (voice) { voice.pause(); voice = null; } if (look) { look.stop(); look = null; } };
 
-    const card = h => { const odd = L.inspect(h, all()).length; return `<li class="listing" data-id="${esc(h.id)}"><button type="button" class="open" data-act="open" data-id="${esc(h.id)}" data-key="open-${esc(h.id)}">${h.photos ? pic(h.photos[0][0], '', true) : '<span class="blank">Your find</span>'}<span class="text"><b class="price">${money(h.rent)}<small> a month</small></b><span>${esc(h.name)}</span><span class="sub">${rooms(h)}</span><span class="sub">${[h.town, away(h)].filter(Boolean).map(esc).join(' · ')}</span>${odd ? '<span class="pill missing">Check this one</span>' : ''}</span></button>${heart(h)}</li>`; };
+    const card = h => {
+      const odd = L.inspect(h, all()).length, rest = L.leftover(get().cash, h);
+      const specs = [['bed', h.beds ? plural(h.beds, 'bed') : 'Studio'], ['bath', h.baths && plural(h.baths, 'bath')], ['size', h.size && h.size.toLocaleString('en-US') + ' ft²']];
+      return `<li class="listing" data-id="${esc(h.id)}">
+        <button type="button" class="open" data-act="open" data-id="${esc(h.id)}" data-key="open-${esc(h.id)}">
+          <span class="cover">${h.photos ? pic(h.photos[0][0], '', true) : '<span class="blank">' + icon('pin') + 'Your listing</span>'}
+          ${odd ? '<strong class="flag">Check listing first</strong>' : h.look ? '<span class="photo-tag">' + icon('rotate') + '360°</span>' : ''}</span>
+          <span class="text">
+            <span class="card-price"><b class="price">${money(h.rent)}<small> /mo</small></b>${icon('arrow')}</span>
+            <strong>${esc(h.name)}</strong>
+            <span class="sub">${[h.town, away(h)].filter(Boolean).map(esc).join(' · ')}</span>
+            <span class="specs">${specs.filter(x => x[1]).map(([k,v]) => `<span>${icon(k)}${v}</span>`).join('')}</span>
+            <span class="total">${money(L.upfront(h))} to move in${odd ? '<b class="late">Verify first</b>' : rest == null ? '' : `<b class="${rest < 0 ? 'late' : 'positive'}">${rest < 0 ? amount(rest) + ' short' : amount(rest) + ' left'}</b>`}</span>
+          </span>
+        </button>${heart(h)}
+      </li>`;
+    };
     const list = () => {
       const some = shown(), kept = get().saved.filter(find).length;
-      return `<div class="row head"><h2>${plural(some.length, 'home')}</h2><button type="button" class="link" data-act="compare" data-key="compare" ${kept ? '' : 'hidden'}>Compare ${kept} saved</button></div>
-        ${some.length ? `<ul class="homes">${some.map(card).join('')}</ul>` : '<p style="margin:12px 0">Nothing fits those filters.</p><button type="button" class="btn quiet" data-act="clear">Clear the filters</button>'}
-        <button type="button" class="add" data-act="mine" data-key="mine">${listingDraft ? 'Continue your unfinished listing' : '+ Add a place you found'}</button>`;
+      const pool = all(), budget = get().cash;
+      const count = Kit.validAmount(budget) ? some.filter(h => L.leftover(budget, h) >= 0 && !L.inspect(h, pool).length).length : null;
+      return `<div class="row head">
+          <h2>${plural(some.length, 'home')}</h2>
+          <button type="button" class="link" data-act="compare" data-key="compare" ${kept ? '' : 'hidden'}>Compare ${kept} saved</button>
+          <label class="sort">${icon('sort')}<select id="sort" data-key="sort" aria-label="Sort homes">
+            ${[['featured','Featured'],['rent','Lowest rent'],['cost','Move-in cost'],['work','Nearest work']].map(([k,t])=>`<option value="${k}" ${sort === k ? 'selected' : ''}>${t}</option>`).join('')}
+          </select></label></div>
+        ${some.length && count != null ? `<p class="fit-count" role="status"><b>${count} of ${some.length}</b> within your ${amount(budget)} move-in budget. Flagged listings excluded.</p>` : ''}
+        ${some.length ? `<ul class="homes">${some.map(card).join('')}</ul>` : '<p style="margin:12px 0">No homes match these filters.</p><button type="button" class="btn quiet" data-act="clear">Clear filters</button>'}
+        <button type="button" class="add" data-act="mine" data-key="mine">${listingDraft ? 'Continue your unfinished listing' : '+ Add a home on the map'}</button>`;
     };
     const stage = h => {
       if (!h.photos) return '';
@@ -209,12 +255,12 @@
     const detail = h => {
       const odd = L.inspect(h, all());
       return `<div class="row head"><button type="button" class="link" data-act="back" data-key="back">← ${fromSaved ? 'Saved homes' : 'All homes'}</button>${heart(h)}</div>${stage(h)}
-        <div class="row" style="margin-top:14px"><b class="price big">${money(h.rent)}<small> a month</small></b><span class="sub">${esc([h.town, away(h)].filter(Boolean).join(' · '))}</span></div><h2>${esc(h.name)}</h2><p class="sub">${rooms(h)}${h.pets == null ? '' : h.pets ? ' · Pets OK' : ' · No pets'}</p>${h.about ? `<p style="margin-top:8px">${esc(h.about)}</p>` : ''}
+        <div class="row" style="margin-top:14px"><b class="price big">${money(h.rent)}<small> a month</small></b><span class="sub">${esc([h.town, away(h)].filter(Boolean).join(' · '))}</span></div><h2>${esc(h.name)}</h2><p class="sub">${rooms(h)}${h.pets == null ? ' · Ask about pets' : h.pets ? ' · Pets OK' : ' · No pets'}</p>${h.about ? `<p style="margin-top:8px">${esc(h.about)}</p>` : ''}
         ${odd.length ? `<div class="mismatch" style="margin:14px 0 0"><b>Slow down on this one.</b>${odd.map(o => `<br>${esc(o.text)}`).join('')}</div>` : ''}
-        <dl class="cost"><dt>First month</dt><dd>${money(h.rent)}</dd><dt>Deposit</dt><dd>${money(h.deposit)}</dd>${h.fee ? `<dt>Application fee</dt><dd>${money(h.fee)}</dd>` : ''}<dt><b>To move in</b></dt><dd><b>${money(L.upfront(h))}</b></dd></dl>
+        <dl class="cost"><dt>First month</dt><dd>${money(h.rent)}</dd><dt>Deposit</dt><dd>${money(h.deposit)}</dd>${h.fee ? `<dt>Application fee</dt><dd>${money(h.fee)}</dd>` : ''}${h.moving ? `<dt>Other move-in costs</dt><dd>${money(h.moving)}</dd>` : ''}<dt><b>To move in</b></dt><dd><b>${money(L.upfront(h))}</b></dd>${h.recurring ? `<dt>Monthly with extras</dt><dd>${money(L.monthly(h))}</dd>` : ''}</dl>
         <div class="cash"><label for="cash">Cash you have to move in ($)</label><input id="cash" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" value="${esc(get().cash)}" data-key="cash" aria-describedby="cashAnswer"><p id="cashAnswer" role="status">${afford(h)}</p></div><div id="ways">${ways(h)}</div>
-        ${talk(h)}<div class="acts" id="acts">${h.mine ? `<button type="button" class="btn" data-act="check" data-key="check">Check it before you pay</button>` : asked ? '' : '<button type="button" class="btn" data-act="ask" data-key="ask">Ask to see it</button>'}
-        ${h.voicemail ? '' : '<button type="button" class="btn quiet" data-act="got" data-key="got">I got this one</button>'}${h.mine ? '<button type="button" class="link" data-act="drop" data-key="drop">Remove</button>' : ''}</div>`;
+        ${talk(h)}<div class="acts" id="acts">${h.mine ? `<button type="button" class="btn" data-act="check" data-key="check">Check it before you pay</button>` : asked ? '' : '<button type="button" class="btn quiet" data-act="ask" data-key="ask">Preview a reply</button>'}
+        ${h.voicemail ? '' : '<button type="button" class="btn" data-act="got" data-key="got">Plan this move</button>'}${h.mine ? '<button type="button" class="link" data-act="editHome">Edit home</button><button type="button" class="link" data-act="drop" data-key="drop">Remove</button>' : ''}</div>`;
     };
     const amount = n => money(Math.abs(n), n % 1 !== 0);
     /* A listing with warning signs never reads as good news, however affordable it is. */
@@ -248,32 +294,40 @@
         const total = L.upfront(h), rest = L.leftover(cash, h);
         const home = example ? `<strong>${esc(h.name)}</strong>`
           : `<button type="button" class="link" data-act="open" data-id="${esc(h.id)}">${esc(h.name)}</button>${heart(h)}`;
-        return `<article class="budget-row${rest !== null && rest < 0 ? ' short' : ''}">
-          <div class="row">${home}</div>
+        return `<article class="budget-row${L.inspect(h, all()).length ? ' flagged' : ''}${rest !== null && rest < 0 ? ' short' : ''}">
+          <div class="row compare-heading">${h.photos ? pic(h.photos[0][0], '') : ''}${home}</div>
           <div class="row"><strong>${amount(total)} to move in</strong>${gap(h, cash)}</div>
           <div class="cost-track" aria-hidden="true"><span style="width:${100 * total / ceiling}%"></span>${budget == null ? '' : `<i style="left:${100 * budget / ceiling}%"></i>`}</div>
-          <span class="sub">${money(h.rent)} rent · ${money(h.deposit)} deposit · ${money(h.fee)} fees</span>
-          ${example && rest < 0 && L.weeks(-rest, weeklyInput.value) ? `<p class="saving-time">Save the gap in ${plural(L.weeks(-rest, weeklyInput.value), 'week')} at this pace.</p>` : ''}
-          ${example ? `<button type="button" class="link" data-preview="${h.id}">Inspect this rental →</button>` : ''}
+          <span class="sub">${money(h.rent)} rent · ${money(h.deposit)} deposit · ${money(h.fee)} fees${h.moving ? " · " + money(h.moving) + " other" : ""}</span>
+          ${rest < 0 && !L.inspect(h, all()).length && L.weeks(-rest, example ? weeklyInput.value : get().weekly) ? `<p class="saving-time">Save the gap in ${plural(L.weeks(-rest, example ? weeklyInput.value : get().weekly), 'week')} at this pace.</p>` : ''}
+          ${example ? `<button type="button" class="link" aria-label="Open ${esc(h.name)}" data-preview="${h.id}">Open home →</button>` : ''}
           ${L.inspect(h, example ? Homes : all()).length ? '<b class="late">Check this listing before you pay anything.</b>' : ''}
         </article>`;
       }).join('');
     };
-    // A separate read-only pair uses the same totals, without changing the search model.
+    // Edits are a sandbox until the visitor chooses to bring these numbers along.
     const demo = document.getElementById("sampleComparison");
     const launch = document.getElementById("compareSample");
     const cashInput = demo.querySelector("#sampleCash");
     const weeklyInput = demo.querySelector('#sampleWeekly');
     const pair = ["duplex", "loft"].map(id => Homes.find(h => h.id === id));
+    const carry = demo.querySelector('#useBudget');
     const renderPair = () => {
       Kit.fieldIssue(weeklyInput, weeklyInput.validity.badInput || (weeklyInput.value && !Kit.validAmount(weeklyInput.value, 0.01)) ? 'Use a positive amount with up to two decimals.' : '');
       Kit.fieldIssue(cashInput, cashInput.validity.badInput || (cashInput.value && !Kit.validAmount(cashInput.value)) ? 'Use a nonnegative amount with up to two decimals.' : '');
       demo.querySelector(".sample-costs").innerHTML = chart(pair, cashInput.value, true);
+      demo.querySelectorAll('[data-preview]').forEach(btn => {
+        btn.disabled = carry.checked && (!Kit.validAmount(cashInput.value) || weeklyInput.validity.badInput ||
+          (weeklyInput.value !== '' && !Kit.validAmount(weeklyInput.value, 0.01)));
+      });
     };
     launch.hidden = false;
     launch.addEventListener("click", () => {
-      cashInput.value = "4000"; weeklyInput.value = "50"; renderPair(); demo.showModal(); demo.scrollTop = 0;
+      cashInput.value = "4000"; weeklyInput.value = "50";
+      carry.checked = !Kit.validAmount(get().cash) && !Kit.validAmount(get().weekly);
+      renderPair(); demo.showModal(); demo.scrollTop = 0;
     });
+    carry.addEventListener('change', renderPair);
     cashInput.addEventListener("input", renderPair);
     weeklyInput.addEventListener('input', renderPair);
     demo.addEventListener('click', event => {
@@ -281,21 +335,42 @@
       if (!target) return;
       demo.close();
       if (!map) document.getElementById('tab-find').click();
+      if (carry.checked) {
+        get().cash = cashInput.value; get().weekly = weeklyInput.value;
+        keep(); bar();
+      }
+      panel = 'list';
       fromSaved = false;
       show(target.dataset.preview);
       view.querySelector('.panel').scrollIntoView({ block:'start', behavior:'instant' });
     });
     const compare = () => {
-      const some = get().saved.map(find).filter(Boolean), low = f => Math.min(...some.map(f)), row = (name, f, val) => `<tr><th scope="row">${name}</th>${some.map(h => `<td${val && some.length > 1 && val(h) === low(val) ? ' class="best"' : ''}>${f(h)}</td>`).join('')}</tr>`, w = get().work;
+      const some = get().saved.map(find).filter(Boolean), low = f => Math.min(...some.map(f)), row = (name, f, val) => `<tr><th scope="row">${name}</th>${some.map(h => `<td${val && some.length > 1 && Number.isFinite(val(h)) && val(h) === low(val) ? ' class="best"' : ''}>${f(h)}</td>`).join('')}</tr>`, w = get().work;
       return `<div class="row head"><button type="button" class="link" data-act="back" data-key="back">← All homes</button></div><h2>Saved homes</h2>${some.length ? `<div class="cash">
           <label for="savedCash">Move-in budget ($)</label>
           <input id="savedCash" type="number" min="0" step="any" inputmode="decimal" value="${esc(get().cash)}" placeholder="Enter cash available">
           <p class="sub">The marker shows your budget. Compare what you’d pay up front.</p>
         </div>
         <div class="budget-list" aria-live="polite">${chart(some)}</div><h3>Side by side</h3><div class="scroll" tabindex="0" role="region" aria-label="Saved homes compared"><table class="versus"><thead><tr><td></td>${some.map(h => `<th scope="col"><button type="button" class="link" data-act="open" data-id="${esc(h.id)}">${esc(h.name)}</button></th>`).join('')}</tr></thead><tbody>
-        ${row('Rent', h => money(h.rent), h => h.rent)}${row('To move in', h => money(L.upfront(h)) + gap(h), L.upfront)}${w ? row('To work', h => L.miles(h, w).toFixed(1) + ' mi', h => L.miles(h, w)) : ''}${row('Bedrooms', h => h.beds || 'Studio')}${row('Size', h => h.size ? h.size.toLocaleString('en-US') + '\u00a0sq\u00a0ft' : 'Not given')}${row('Pets', h => h.pets == null ? 'Ask' : h.pets ? 'Yes' : 'No')}${row('Heads-up', h => L.inspect(h, all()).length ? '<b class="late">Check first</b>' : 'Nothing odd')}</tbody></table></div><p class="sub" style="margin-top:10px">Green marks the lowest number. Distance is a straight line, so the drive is longer.</p>` : '<p style="margin-top:8px">Tap a heart to save a home, and it shows up here.</p>'}`;
+        ${row('Rent', h => money(h.rent), h => h.rent)}${row('Monthly with extras', h => money(L.monthly(h)), L.monthly)}${row('Deposit', h => money(h.deposit))}${row('Fees & other costs', h => money(+h.fee + (+h.moving || 0)))}${row('To move in', h => money(L.upfront(h)) + gap(h), L.upfront)}${w ? row('To work', h => h.unplaced ? 'Off map' : L.miles(h, w).toFixed(1) + ' mi', h => h.unplaced ? Infinity : L.miles(h, w)) : ''}${row('Bedrooms', h => h.beds || 'Studio')}${row('Size', h => h.size ? h.size.toLocaleString('en-US') + '\u00a0sq\u00a0ft' : 'Not given')}${row('Pets', h => h.pets == null ? 'Ask' : h.pets ? 'Yes' : 'No')}${row('Heads-up', h => L.inspect(h, all()).length ? '<b class="late">Check first</b>' : 'Not verified')}</tbody></table></div><p class="sub" style="margin-top:10px">Green marks the lowest number in each highlighted row. Distances are straight lines from the work pin.</p>` : '<p style="margin-top:8px">Tap a heart to save a home, and it shows up here.</p>'}`;
     };
-    const form = () => `<div class="row head"><button type="button" class="link" data-act="back" data-key="back">← All homes</button></div><h2>Add a place you found</h2><p class="sub" style="margin:4px 0 14px">Copy the numbers from the listing. Drafts stay in this page until you add or discard them.</p><form id="found" class="fields"><label class="wide">Name or street<input name="name" required maxlength="50" data-key="f-name"></label><label>Rent a month ($)<input name="rent" type="number" min="1" max="99999" inputmode="numeric" required></label><label>Deposit ($)<input name="deposit" type="number" min="0" max="99999" inputmode="numeric" required></label><label>Bedrooms<input name="beds" type="number" min="0" max="9" value="1" inputmode="numeric" required></label><label>Fees to apply ($)<input name="fee" type="number" min="0" max="9999" value="0" inputmode="numeric" required></label><div class="wide"><button class="btn">Add it to the map</button> <button type="button" class="link" data-act="discardListing">Discard listing</button></div></form>`;
+    const form = () => {
+      const dollars = (name, title, initial = '', min = 0) => `<label>${title} ($)<input name="${name}" type="number" min="${min}" max="99999.99" step="0.01" value="${initial}" inputmode="decimal" required></label>`;
+      return `<div class="row head"><button type="button" class="link" data-act="back" data-key="back">← All homes</button></div>
+        <h2>${listingDraft?.id ? 'Edit home' : 'Add a home'}</h2>
+        ${listingDraft?.id === get().listing?.id && listingDraft?.id ? '<p class="note">Your plan keeps the original numbers. Edit its budget separately to reflect a new quote.</p>' : ''}
+        <p class="sub">${spot.unplaced ? 'This home will appear in Saved without a map pin.' : 'Your map pin is set.'} The numbers and nickname stay in this browser. Use a nickname instead of a full address.</p>
+        <form id="found" class="fields">
+          <label class="wide">Home nickname<input name="name" required pattern=".*\\S.*" maxlength="50" data-key="f-name" placeholder="e.g. Oak Street upstairs"></label>
+          ${dollars('rent', 'Monthly rent', '', 0.01)}${dollars('deposit', 'Deposit')}
+          ${dollars('fee', 'Application fees', 0)}${dollars('moving', 'Other upfront costs', 0)}
+          ${dollars('recurring', 'Monthly extras', 0)}
+          <label>Bedrooms<input name="beds" type="number" min="0" max="9" value="1" inputmode="numeric" required></label>
+          <label class="wide">Pet policy<select name="pets"><option value="">Ask first</option><option value="yes">Pets allowed</option><option value="no">No pets</option></select></label>
+          <p class="wide sub">Include moving expenses and any extra rent due at signing in upfront costs. Monthly extras such as utilities only affect the monthly estimate.</p>
+          <div class="wide row"><button class="btn">Save home</button><button type="button" class="link" data-act="discardListing">Discard listing</button></div>
+        </form>`;
+    };
 
     // Preview the other half of a listing without changing selection, focus or map zoom.
     const preview = target => {
@@ -333,21 +408,26 @@
       map.show(points, get().work, open);
       const button = view.querySelector('[data-act=saved]');
       if (button) {
-        button.textContent = '♥ Saved (' + saved.length + ')';
+        button.innerHTML = icon('heart') + 'Saved (' + saved.length + ')';
         button.setAttribute('aria-pressed', String(panel === 'compare'));
       }
     };
     const draw = (key, top) => {
-      const box = view.querySelector('.panel'); if (!box) return; if (look) { look.stop(); look = null; } const h = open && find(open); if (panel === 'home' && !h) panel = 'list';
+      const box = view.querySelector('.panel'); if (!box) return;
+      if (look) { look.stop(); look = null; } const h = open && find(open); if (panel === 'home' && !h) panel = 'list';
+      box.dataset.panel = panel;
       Kit.draw(box, panel === 'home' ? detail(h) : panel === 'compare' ? compare() : panel === 'form' ? form() : list(), key); pins(); if (top !== undefined) box.scrollTop = top;
+      document.getElementById('addHome').lastChild.textContent = listingDraft ? 'Resume draft' : 'Add a home';
       if (panel === 'form' && listingDraft) {
         const inputs = box.querySelector('#found').elements;
         for (const [key, value] of Object.entries(listingDraft.fields)) inputs[key].value = value;
       }
+      const budget = view.querySelector('#searchCash');
+      if (budget && document.activeElement !== budget) budget.value = get().cash;
       if (box.contains(document.activeElement)) preview(document.activeElement);
       if (panel === 'home' && shot === 'look') look = makeLook(document.getElementById('shot'), `/assets/products/homes/${h.look}-360.webp`, h.name);
     };
-    const show = id => { quiet(); if (panel !== 'home') fromSaved = panel === 'compare'; if (panel === 'list') scroll = view.querySelector('.panel').scrollTop; const h = find(id); if (!h) return; open = id; panel = 'home'; shot = 0; asked = false; way = null; aim(null); draw('back', 0); map.focus(h); const box = view.querySelector('.panel'), r = box.getBoundingClientRect(); if (!Kit.flags.touring && (innerWidth <= 860 || r.top > innerHeight * 0.6)) box.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+    const show = id => { quiet(); if (panel !== 'home') fromSaved = panel === 'compare'; if (panel === 'list') scroll = view.querySelector('.panel').scrollTop; const h = find(id); if (!h) return; open = id; panel = 'home'; shot = 0; asked = false; way = null; aim(null); draw('back', 0); if (!h.unplaced) map.focus(h); const box = view.querySelector('.panel'), r = box.getBoundingClientRect(); if (!Kit.flags.touring && (innerWidth <= 860 || r.top > innerHeight * 0.6)) box.scrollIntoView({ block: 'start', behavior: 'instant' }); };
     const back = () => {
       if (panel === 'home' && fromSaved) { act.saved(); return; }
       quiet();
@@ -363,9 +443,32 @@
     const aim = m => { mode = m; const b = view.querySelector('.aim'); if (!b) return; b.hidden = !m; view.querySelector('.mapbox').classList.toggle('aiming', !!m); if (m) b.querySelector('span').textContent = m === 'work' ? 'Tap the map where you work.' : 'Tap the map where the place is.'; };
     const land = p => {
       const m = mode; if (!m) return; p = { x: Math.round(p.x), y: Math.round(p.y) }; aim(null);
-      if (m === 'work') { get().work = p; keep(); draw(); Kit.say('Work is set. Every home now shows the distance.'); } else { spot = p; panel = 'form'; draw('f-name', 0); }
+      if (m === 'work') { get().work = p; keep(); draw(); Kit.say('Work pin set. Distances are straight lines from the pin.'); } else { spot = p; panel = 'form'; draw('f-name', 0); view.querySelector('.panel').scrollIntoView({block:'start',behavior:'instant'}); }
     };
+    document.getElementById('addHome').addEventListener('click', () => {
+      if (Kit.flags.touring) return;
+      if (!map) document.getElementById('tab-find').click();
+      quiet(); aim(null); open = null; fromSaved = false;
+      spot = listingDraft?.spot || { unplaced: true };
+      panel = 'form'; draw('f-name', 0);
+      view.querySelector('.panel').scrollIntoView({block:'start',behavior:'instant'});
+    });
     const act = {
+      editHome() {
+        const h = find(open);
+        if (!h?.mine) return;
+        const start = () => {
+          spot = h.unplaced ? {unplaced:true} : {x:h.x,y:h.y};
+          const { name, rent, deposit, fee, beds, moving = 0, recurring = 0, pets } = h;
+          listingDraft = { id:h.id, spot, fields:{name, rent, deposit, fee, beds, moving, recurring, pets:pets == null ? '' : pets ? 'yes' : 'no'} };
+          panel = 'form'; draw('f-name', 0);
+          view.querySelector('.panel').scrollIntoView({block:'start',behavior:'instant'});
+        };
+        if (listingDraft?.id === open) { panel = 'form'; spot = listingDraft.spot; draw('f-name',0); return; }
+        if (listingDraft) ask({ title:'Discard your unfinished listing?', text:'Editing another home will replace the current draft.', keep:'Keep draft', replace:'Discard draft' }, start);
+        else start();
+      },
+      fit() { map.fit(panel === 'compare' ? get().saved.map(find).filter(Boolean) : shown()); },
       // Both views stay mounted, including map zoom, current photo and unsaved text.
       jump(b) {
         const target = document.getElementById(b.getAttribute("aria-controls"));
@@ -404,6 +507,10 @@
       drop() {
         const place = get().mine.find(h => h.id === open);
         if (!place) return;
+        if (listingDraft?.id === place.id) {
+          Kit.say('Save or discard your edits before removing this home.');
+          act.editHome(); return;
+        }
         ask({ title:'Remove ' + place.name + '?', text:'This removes the place from your list and saved homes. You can undo the removal.', keep:'Keep home', replace:'Remove home' }, () => {
           if (open !== place.id) return;
           const s = get(), id = open, at = s.mine.findIndex(h => h.id === id), heart = s.saved.indexOf(id);
@@ -413,21 +520,26 @@
             /* Go back to the place, unless the visitor has moved on to something else. */
             if (map && panel === 'list') show(id); else if (map && panel === 'compare') draw('back'); else pins();
           });
-          view.querySelector('.panel [data-act=mine], .panel [data-act=back]')?.focus({ preventScroll: true });
+          const status = document.querySelector('.undo.on [role=status]');
+          if (status) { status.tabIndex = -1; status.focus({ preventScroll:true }); }
         });
       },
-      work() { aim('work'); view.querySelector('.aim button').focus({ preventScroll: true }); }, center() { land(map.center()); }, cancel() { aim(null); }
+      work() { aim('work'); view.querySelector('.mapbox').scrollIntoView({block:'nearest',behavior:'instant'}); view.querySelector('.aim button').focus({ preventScroll: true }); }, center() { land(map.center()); }, cancel() { aim(null); }
     };
-    const bar = () => { const f = view.querySelector('.filters'); if (!f) return; const s = get().filter; f.elements.max.value = s.max; f.elements.beds.value = s.beds; f.elements.pets.checked = s.pets; };
+    const bar = () => { const f = view.querySelector('.filters'); if (!f) return; f.elements.searchCash.value = get().cash; const s = get().filter; f.elements.max.value = s.max; f.elements.beds.value = s.beds; f.elements.pets.checked = s.pets; };
     view.addEventListener('click', e => { const b = e.target.closest('.find [data-act]'); if (b && act[b.dataset.act]) act[b.dataset.act](b); });
-    view.addEventListener('change', e => { const f = e.target.closest('.filters'); if (!f) return; get().filter = { max: +f.elements.max.value, beds: +f.elements.beds.value, pets: f.elements.pets.checked }; keep(); quiet(); open = null; panel = 'list'; draw(null, 0); if (shown().length) map.fit(shown()); });
+    view.addEventListener('change', e => {
+      if (e.target.id === 'sort') { sort = e.target.value; draw('sort', 0); return; }
+      if (e.target.id === 'searchCash') return;
+      const f = e.target.closest('.filters'); if (!f) return; get().filter = { max: +f.elements.max.value, beds: +f.elements.beds.value, pets: f.elements.pets.checked }; keep(); quiet(); open = null; panel = 'list'; draw(null, 0); if (shown().length) map.fit(shown()); });
     view.addEventListener('input', e => {
       if (e.target.form?.id === 'found') {
-        listingDraft = { spot, fields: Object.fromEntries(new FormData(e.target.form)) };
+        document.getElementById('addHome').lastChild.textContent = 'Resume draft';
+        listingDraft = { id:listingDraft?.id, spot, fields: Object.fromEntries(new FormData(e.target.form)) };
         return;
       }
       const id = e.target.id, h = open && find(open);
-      if (['cash','savedCash','weekly'].includes(id)) {
+      if (['cash','savedCash','weekly','searchCash'].includes(id)) {
         const invalid = e.target.validity.badInput || (e.target.value !== '' && !Kit.validAmount(e.target.value));
         Kit.fieldIssue(e.target, invalid ? 'Use a nonnegative amount with up to two decimals. Previous budget kept.' : '');
         if (invalid) {
@@ -440,6 +552,11 @@
           return;
         }
       }
+      if (id === 'searchCash') {
+        get().cash = e.target.value; keep();
+        if (panel !== 'form') draw();
+      }
+      if (id === 'cash' || id === 'savedCash') view.querySelector('#searchCash').value = e.target.value;
       if (id === 'savedCash') {
         get().cash = e.target.value;
         keep();
@@ -454,7 +571,7 @@
     });
     view.addEventListener('focusout', e => {
       const t = e.target;
-      if (['cash','savedCash','weekly'].includes(t.id) && t.getAttribute('aria-invalid') === 'true') {
+      if (['cash','savedCash','weekly','searchCash'].includes(t.id) && t.getAttribute('aria-invalid') === 'true') {
         t.value = get()[t.id === 'weekly' ? 'weekly' : 'cash'];
         if (t.isConnected) {
           t.dispatchEvent(new Event('input', { bubbles:true }));
@@ -465,7 +582,17 @@
     view.addEventListener('toggle', e => { const id = e.target.dataset.way; if (!id || !e.target.isConnected) return; if (e.target.open) way = id; else if (way === id) way = null; }, true);
     view.addEventListener('submit', e => {
       if (e.target.classList.contains('filters')) e.preventDefault(); if (e.target.id !== 'found') return; e.preventDefault(); const f = e.target.elements, n = k => Math.max(0, Number(f[k].value) || 0), s = get(), name = f.name.value.trim(); if (!name) return;
-      const h = { id: 'm' + Date.now().toString(36), mine: true, name, rent: n('rent'), deposit: n('deposit'), fee: n('fee'), beds: Math.round(n('beds')), pets: null, ...spot }; listingDraft = null; s.mine.push(h); s.saved.push(h.id); s.filter = { max: 0, beds: 0, pets: false }; keep(); bar(); panel = 'list'; draw(); show(h.id); Kit.say('Added to your map.');
+      const editing = listingDraft?.id, index = s.mine.findIndex(h => h.id === editing);
+      const h = { id: editing || 'm' + Date.now().toString(36), mine: true, name, rent: n('rent'), deposit: n('deposit'), fee: n('fee'), moving: n('moving'), recurring: n('recurring'),
+        beds: Math.round(n('beds')), pets: f.pets.value === '' ? null : f.pets.value === 'yes', ...spot };
+      listingDraft = null;
+      if (index >= 0) {
+        if (s.mine[index].moveIn) h.moveIn = s.mine[index].moveIn;
+        s.mine[index] = h;
+      }
+      else { s.mine.push(h); s.saved.push(h.id); }
+      s.filter = { max: 0, beds: 0, pets: false }; keep(); bar(); panel = 'list'; draw(); show(h.id);
+      Kit.say(index >= 0 ? 'Home updated.' : h.unplaced ? 'Added to Saved.' : 'Added to your map.');
     });
     document.addEventListener('demohold', () => { if (!voice) return; voice.pause(); voice = null; const b = document.getElementById('voice'); if (b) b.textContent = 'Play voicemail'; });
     const opt = (v, t) => `<option value="${v}">${t}</option>`;
@@ -473,29 +600,39 @@
       draw() {
         quiet(); if (map) map.stop();
         releaseSwitch?.();
-        view.innerHTML = `<div class="find"><form class="filters"><label>Rent up to<select name="max">${opt(0, 'Any rent')}${[2000, 2500, 3500, 4500].map(n => opt(n, money(n))).join('')}</select></label><label>Bedrooms<select name="beds">${opt(0, 'Any')}${[1, 2, 3, 4].map(n => opt(n, n + ' or more')).join('')}</select></label><label class="tickbox"><input type="checkbox" name="pets">Pets OK</label><button type="button" class="btn quiet" data-act="work" data-key="work">Set where I work</button><button type="button" class="btn quiet" data-act="saved">♥ Saved</button></form>
+        view.innerHTML = `<div class="find">
+          <form class="filters">
+            <label class="budget-label">Move-in budget ($)<input type="number" id="searchCash" inputmode="decimal" step="0.01" min="0" placeholder="Any amount" autocomplete="off"></label>
+            <label>Monthly rent<select name="max">${opt(0, 'Any rent')}${[1500, 1800, 2000, 2250, 2500, 3000, 3500, 4500].map(n => opt(n, 'Up to ' + money(n))).join('')}</select></label>
+            <label>Bedrooms<select name="beds">${opt(0, 'Any')}${[1, 2, 3, 4].map(n => opt(n, n + '+ beds')).join('')}</select></label>
+            <label class="tickbox"><input type="checkbox" name="pets">Pets OK</label>
+            <button type="button" class="btn quiet" data-act="work" data-key="work">${icon('work')}Set work</button>
+            <button type="button" class="btn quiet" data-act="saved">Saved</button>
+          </form>
           <nav class="map-switch" aria-label="Rental views">
-            <button type="button" data-act="jump" data-jump="map" aria-controls="rentalMap">Map</button>
             <button type="button" data-act="jump" data-jump="list" aria-controls="rentalList">List</button>
+            <button type="button" data-act="jump" data-jump="map" aria-controls="rentalMap">Map</button>
           </nav>
-          <div class="mapbox" id="rentalMap"><div class="mapin"></div><div class="aim" role="status" hidden><span></span><button type="button" class="link" data-act="center">Use the middle of the map</button><button type="button" class="link" data-act="cancel">Cancel</button></div></div><div class="panel" id="rentalList"></div></div>`;
+          <div class="panel" id="rentalList"></div>
+          <div class="mapbox" id="rentalMap"><div class="mapin"></div><div class="aim" role="status" hidden><span></span><button type="button" class="link" data-act="center">Use the middle of the map</button><button type="button" class="link" data-act="cancel">Cancel</button></div></div>
+        </div>`;
         const nav = view.querySelector(".map-switch");
-        const panelBox = view.querySelector(".panel");
+        const mapBox = view.querySelector(".mapbox");
         const current = () => {
-          const below = panelBox.getBoundingClientRect().top <= nav.offsetHeight + 6;
+          const below = mapBox.getBoundingClientRect().top < innerHeight * 0.5;
           nav.querySelectorAll("button").forEach((b,i) => {
             if (!!i === below) b.setAttribute("aria-current", "location");
             else b.removeAttribute("aria-current");
           });
         };
-        const observer = new IntersectionObserver(current, {rootMargin: "-64px 0px 0px 0px"});
+        const observer = new IntersectionObserver(current, {threshold:[0,0.5,1]});
         observer.observe(view.querySelector(".mapbox"));
         current();
         releaseSwitch = () => observer.disconnect();
         map = makeMap(view.querySelector('.mapin'), { onPin: show, onTap: land }); bar(); draw();
       },
       draft: () => listingDraft,
-      setDraft(draft) { listingDraft = draft; },
+      setDraft(draft) { listingDraft = draft; sort = 'featured'; },
       leave() { releaseSwitch?.(); quiet(); if (map) { map.stop(); map = null; } mode = null; }, home() { fromSaved = false; open = null; panel = 'list'; shot = 0; asked = false; scroll = 0; }
     };
   };

@@ -52,17 +52,29 @@
 
   /* Rental search. Distances are straight lines: map steps are 5 metres. */
   const miles = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * 5 / 1609.344;
-  const matches = (h, f) => (!f.max || h.rent <= f.max) && (!f.beds || h.beds >= f.beds) && (!f.pets || h.pets !== false);
-  const upfront = h => (Number(h.rent) || 0) + (Number(h.deposit) || 0) + (Number(h.fee) || 0);
+  const matches = (h, f) => (!f.max || h.rent <= f.max) && (!f.beds || h.beds >= f.beds) && (!f.pets || h.pets === true);
+  const pennies = n => Math.round((Number(n) || 0) * 100);
+  const upfront = h => (pennies(h.rent) + pennies(h.deposit) + pennies(h.fee) + pennies(h.moving)) / 100;
+  const monthly = h => (pennies(h.rent) + pennies(h.recurring)) / 100;
   /* What is left of the visitor's cash after move-in costs, or null when they haven't typed a usable amount. */
   const leftover = (cash, h) => {
     const n = String(cash == null ? '' : cash).trim() ? Number(cash) : NaN;
     return Kit.validAmount(cash) ? (Math.round(n * 100) - Math.round(upfront(h) * 100)) / 100 : null;
   };
+  // Only count complete weeks. Never treat future savings as cash available today.
+  const forecast = (plan, cash, weekly, today) => {
+    const balance = leftover(cash, plan), move = Kit.fromIso(plan.moveIn);
+    const deposits = move ? Math.max(0, Math.floor(Kit.daysBetween(today, move) / 7)) : 0;
+    const weeklyCents = Kit.validAmount(weekly) ? pennies(weekly) : 0;
+    const projected = balance == null ? null : (pennies(balance) + deposits * weeklyCents) / 100;
+    return { balance, deposits, projected, total: upfront(plan), monthly: monthly(plan) };
+  };
   const middle = list => { const a = list.slice().sort((x, y) => x - y), m = a.length >> 1; return a.length ? (a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2) : null; };
   /* What looks odd about a listing next to the others: reused photos, and a rent far below homes with as many bedrooms. */
   const inspect = (home, all) => {
-    const others = all.filter(h => h.id !== home.id), out = [];
+    // A fictional price distribution is not market evidence for someone's own rental.
+    if (home.mine) return [];
+    const others = all.filter(h => !h.mine && h.id !== home.id), out = [];
     const pics = (home.photos || []).map(p => p[0]), twin = others.find(h => (h.photos || []).some(p => pics.includes(p[0])));
     if (twin) out.push({ id: 'duplicate', twin: twin.id, text: 'The same photos are on “' + twin.name + '” for ' + Kit.money(twin.rent) + ' a month.' });
     const like = others.filter(h => h.beds >= home.beds && h.beds <= home.beds + 1), mid = middle(like.map(h => h.rent));
@@ -78,7 +90,7 @@
   const cents = n => Math.round(n * 100) / 100;
   const split = (cash, h) => {
     const n = leftover(cash, h), later = n == null ? 0 : -n, deposit = Number(h.deposit) || 0;
-    return later > 0 && later <= deposit ? { now: cents(deposit - later), later, next: cents(Number(h.rent) + later) } : null;
+    return later > 0 && later <= deposit ? { now: cents(deposit - later), later, next: cents(monthly(h) + later) } : null;
   };
   const weeks = (gap, weekly) => Kit.validAmount(weekly, 0.01) ? Math.ceil(Math.round(gap * 100) / Math.round(Number(weekly) * 100)) : null;
   /* Up to three other homes the cash does cover: enough bedrooms first, then the closest rent. Suspicious ones are left out. */
@@ -96,15 +108,20 @@
     for (const key of ['rent', 'deposit']) {
       if (!Kit.validAmount(current.plan[key])) current.plan[key] = fresh.plan[key];
     }
+    for (const key of ['fee', 'moving', 'recurring']) {
+      if (key in current.plan && !Kit.validAmount(current.plan[key])) current.plan[key] = 0;
+    }
     if (!Kit.fromIso(current.plan.moveIn)) current.plan.moveIn = fresh.plan.moveIn;
     return current;
   };
   const planFrom = (state, home, moveIn, agreed) => state.planned && !agreed ? null
-    : { ...state, plan: { place: home.name, rent: home.rent, deposit: home.deposit, moveIn }, done: [], extra: [], planned: true };
+    : { ...state, plan: { place: home.name, rent: home.rent, deposit: home.deposit, fee: home.fee || 0,
+      moving: home.moving || 0, recurring: home.recurring || 0, moveIn },
+      listing: { id: home.id, name: home.name, rent: home.rent, deposit: home.deposit }, done: [], extra: [], planned: true };
   const checkFrom = (state, home, odd, agreed) => {
     if (state.answered && !agreed) return null;
     const answers = { ...(home.heard || {}) }; odd.forEach(o => { answers[o.id] = 'yes'; });
-    return { ...state, about: home.name, answers, answered: false };
+    return { ...state, about: home.name, checkId: home.id, answers, answered: false };
   };
 
   /* Lease reader: finds common terms by wording and always shows the sentence it used. */
@@ -123,9 +140,21 @@
     return best;
   };
   const cash = n => n == null ? '' : Kit.money(n, n % 1 !== 0);
+  // Bind rent and deposit to their own wording. "Nearest dollar" can select
+  // the rent twice when both terms are in one sentence. Avoid guessing on a range.
+  const amountFor = (sentence, term) => {
+    const money = String.raw`(\$\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?!\d|[.,]\d)`;
+    const after = new RegExp(term + String.raw`\s*(?:(?:is|of|shall be|in the amount of|equals|will be|due)\s*)?[:=-]?\s*` + money, 'i');
+    const before = new RegExp(money + String.raw`\s*(?:(?:as|for|in)\s+)?(?:a\s+|the\s+)?` + term, 'i');
+    if (/\$[\d., ]+(?:or|to|[-–])\s*\$/i.test(sentence)) return '';
+    const match = after.exec(sentence) || before.exec(sentence);
+    if (!match) return '';
+    const amount = match[1].replace(/[$,\s]/g, '');
+    return Kit.validAmount(amount) ? cash(Number(amount)) : '';
+  };
   const TERMS = [
-    { id: 'rent', label: 'Monthly rent', find: [/monthly rent[^.]*\$/i, /rent[^.]*\$[^.]*(?:per|each|a) month/i, /\$[^.]*per month/i], not: /late|pet rent/i, value: s => cash(near(s, /rent/i)), ask: 'What is the exact monthly rent, and what does it include?' },
-    { id: 'deposit', label: 'Security deposit', find: [/security deposit[^.]*\$/i, /\$[^.]*security deposit/i, /security deposit/i], value: s => cash(near(s, /security deposit/i)), ask: 'How much is the deposit, and when is it returned?' },
+    { id: 'rent', label: 'Monthly rent', find: [/monthly rent[^.]*\$/i, /\brent\s+(?:in the amount of\s+|is\s+)?\$[^;]*(?:per|each|a) month/i, /\brent\s*[:=]\s*\$/i, /\$[\d,.]+\s+(?:in |for )?monthly rent/i], not: /pet rent/i, value: s => amountFor(s, '\\b(?:monthly )?rent\\b'), ask: 'What is the exact monthly rent, and what does it include?' },
+    { id: 'deposit', label: 'Security deposit', find: [/security deposit[^.]*\$/i, /\$[^.]*security deposit/i, /security deposit/i], value: s => amountFor(s, '\\bsecurity deposit\\b'), ask: 'How much is the deposit, and when is it returned?' },
     { id: 'term', label: 'Lease dates', find: [/(?:begin|commenc|start)[^.]*(?:end|expir|terminat)/i, /term of (?:this|the) lease/i], value: s => dates(s).slice(0, 2).join(' to '), ask: 'What are the exact start and end dates?' },
     { id: 'late', label: 'Late fee', find: [/late (?:fee|charge)[^.]*[$%]/i, /[$%][^.]*late (?:fee|charge)/i, /late (?:fee|charge)/i], value: s => { const n = near(s, /late/i); const p = /\d+(?:\.\d+)?\s?%/.exec(s); return n != null ? cash(n) : p ? p[0] : ''; }, ask: 'When is rent late, and how much is the fee?' },
     { id: 'notice', label: 'Notice to move out', find: [/(?:days?|months?)[^.]*notice[^.]*(?:vacat|renew|move|terminat|end)/i, /(?:vacat|renew|move out|terminat)[^.]*(?:days?|months?)[^.]*notice/i], not: /enter|early terminat|early-terminat/i, value: dayCount, ask: 'How many days before the end date do I have to give notice?' },
@@ -141,12 +170,13 @@
     return TERMS.map(t => {
       let hit = null;
       for (const re of t.find) { hit = all.find(s => re.test(s) && !(t.not && t.not.test(s))); if (hit) break; }
-      return { id: t.id, label: t.label, ask: t.ask, quote: hit || null, value: hit ? t.value(hit) || 'Mentioned' : null };
+      const value = hit && t.value(hit);
+      return { id: t.id, label: t.label, ask: t.ask, quote: hit || null, value: hit ? value || 'Mentioned' : null };
     });
   };
   const compare = (terms, plan) => ['rent', 'deposit'].map(id => {
     const t = terms.find(x => x.id === id), lease = t && t.quote ? dollars(t.value)[0] : null, mine = Number(plan[id]);
     return lease == null || !Kit.validAmount(plan[id]) ? null : { id, label: t.label, lease, mine, same: Math.abs(lease - mine) < 0.005 };
   }).filter(Boolean);
-  return { restore, planFrom, checkFrom, miles, matches, upfront, leftover, split, weeks, within, inspect, TASKS, CHECKS, TERMS, schedule, message, check, readLease, compare, sentences };
+  return { restore, planFrom, checkFrom, miles, matches, upfront, monthly, forecast, leftover, split, weeks, within, inspect, TASKS, CHECKS, TERMS, schedule, message, check, readLease, compare, sentences };
 });

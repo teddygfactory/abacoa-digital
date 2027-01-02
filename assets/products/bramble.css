@@ -1,0 +1,382 @@
+/* Bramble's workspace sits inside the existing site header and footer. */
+body.bramble {
+  --bg:#fffcf8; --bg2:#f7eae4; --accent:#f5ab7d; --ink:#361e33; --text:#361e33; --dim:#645364; --sub:#645364;
+  --strong:#75234f; --edge:#eedbe4; --line:#eedbe4; --border:#dfcfd4;
+  --tint:#f7edf1; --paper:#fffcf8; --good:#096c51; --stop:#ab3526;
+  --sans:"DM Sans","Segoe UI",system-ui,sans-serif;
+  --serif:"Fraunces",Georgia,serif;
+}
+.bramble .wrap {width:min(1456px,93%)}
+.bramble .site {background:#faf6f1}
+.bramble .site .wrap {min-height:46px}
+.bramble .site a {font-size:14px}
+.bramble .site .home {font-size:16px}
+.bramble .site .home svg {width:23px;height:23px}
+.bramble .app {border:none;border-radius:0;box-shadow:none;overflow:visible}
+.bramble .app .bar {gap:8px 20px;padding:0;min-height:82px}
+.wordmark {display:flex;align-items:center;gap:11px;font:600 33px/1 var(--serif);letter-spacing:-1.45px}
+.wordmark svg {width:41px;height:41px;color:var(--strong)}
+.symbol,.bar button svg,.rent-actions svg {
+  flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;
+  stroke-linecap:round;stroke-linejoin:round;pointer-events:none
+}
+.bramble .tabs {align-self:stretch;gap:clamp(10px,2vw,34px)}
+.bramble .bar .tabs button,.tool {
+  display:flex;justify-content:center;gap:8px;align-items:center;font:600 15px/1.25 var(--sans);
+  cursor:pointer;border:0;color:var(--sub);background:transparent;padding:0 5px;
+  position:relative;min-height:44px;border-radius:0
+}
+.bramble .tabs button[aria-selected=true] {color:var(--strong)}
+.bramble .tabs button[aria-selected=true]::after {
+  content:"";position:absolute;inset:auto 0 -1px;height:3px;border-radius:3px;background:var(--strong)
+}
+.bramble .tabs button[aria-selected=true]:focus-visible {outline-color:var(--strong)}
+.bramble .tool {border-radius:12px;padding-inline:12px;font-size:14px;color:var(--text)}
+.bramble .tool[data-tour] {border:1px solid var(--line)}
+.bramble .tool:hover,.bramble .tabs button:hover {color:var(--strong);background:var(--tint)}
+.bramble #reset {color:var(--sub);padding:4px;width:44px}
+.bramble .app .tools {gap:6px;flex:none}
+#dataLabel {font-size:14px;color:var(--sub)}
+#dataLabel:not(.problem) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#dataLabel.problem {background:var(--stop-bg);color:var(--stop);padding:10px 14px}
+.browse-title {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:26px 0 18px}
+.app:has(.view:not(.flush)) .browse-title {display:none}
+.bramble .browse-title h2,.bramble .page-title {font:500 clamp(31px,3vw,46px)/1.13 var(--serif);letter-spacing:-.04em}
+.browse-title p,.page-lede {color:var(--sub);font-size:16px;margin-top:6px}
+.bramble .app .btn {font-weight:600;font-size:15px;min-height:46px;padding-inline:17px;border-radius:11px}
+.bramble .app .btn.quiet {color:var(--ink);background:white;border-color:var(--border)}
+.bramble .app .btn.quiet:hover {border-color:var(--strong);color:var(--strong)}
+.bramble .app .btn:disabled,.tool:disabled {opacity:.55;cursor:default}
+.bramble .app :is(input,select,textarea) {min-width:0}
+.bramble .app .fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+.bramble :is(.fields,.filters) label {min-width:0;align-content:end;font-size:14px}
+.bramble :is(input[type=checkbox],input[type=radio]) {accent-color:var(--strong)}
+.chapters,.bramble .fine,.bramble .after {margin:24px auto;max-width:1160px}
+.chapters summary {cursor:pointer;color:var(--strong);width:fit-content;font-weight:600}
+.bramble .fine {font-size:14px;line-height:1.65}
+
+/* Results and the linked map */
+.bramble .find {
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  grid-template-rows:auto clamp(610px,73vh,860px);
+  gap:22px clamp(16px,2vw,36px)
+}
+.bramble .filters {
+  display:grid;grid-template-columns:minmax(155px,1.12fr) minmax(155px,1fr) minmax(125px,.85fr) repeat(3,auto);
+  align-items:end;gap:16px;padding:16px 20px 19px;border:1px solid #eedbe4;border-radius:16px;background:#faf6f1
+}
+.bramble .filters select {min-width:0;width:100%}
+.bramble .filters .tickbox {min-height:44px;align-content:center;justify-self:center;margin:0 8px;white-space:nowrap}
+.bramble .filters .btn {margin:0;min-width:0;min-height:44px}
+.bramble .filters .btn[data-act=saved]:is([aria-pressed=true],:hover) {background:var(--tint);color:var(--strong)}
+.bramble .filters .btn[data-act=saved] svg {color:#ce4b55}
+.bramble .filters label:not(.tickbox) {gap:6px;font-weight:600;font-size:13px}
+.bramble .filters input::placeholder {color:#796675}
+#searchCash,#cash,#savedCash {font-variant-numeric:tabular-nums}
+.bramble .mapbox {border-radius:20px;isolation:isolate;background:#f7edf1}
+.bramble .mapin {border-radius:inherit}
+.bramble .mapin .zoom {top:14px;right:14px}
+.zoom button {display:grid;place-items:center}
+.bramble .pins .pin b {background:#fff;color:var(--ink);border-color:white;box-shadow:0 2px 9px #361e3342,0 1px 2px #361e3340}
+.bramble .pins .pin:is(:hover,.on,.linked,:focus-visible) b,.bramble .pins .work b {
+  background:var(--strong);color:white;border-color:white;box-shadow:0 2px 10px #361e3340
+}
+.bramble .pins .pin.saved:not(.linked,.on):not(:hover) b {color:#b1293a}
+.bramble .pins .work b {background:#361e33}
+.bramble .pins .work b::after {border-color:white!important}
+.bramble .panel {padding:0 12px 20px 0;border:0;scrollbar-width:thin;scrollbar-color:#dfcfd4 transparent;overscroll-behavior:auto}
+.bramble .panel .head {margin:0 0 12px;gap:10px;flex-wrap:wrap}
+.bramble .panel[data-panel=list] h2 {font:600 20px var(--sans);letter-spacing:-.6px}
+.bramble .sort {display:flex;gap:0;align-items:center;margin-left:auto;color:var(--sub);position:relative}
+.sort .symbol {width:17px;position:absolute;left:3px;top:12px}
+.bramble #sort {border:none;padding:4px 2px 4px 25px;color:var(--text);font-size:14px;font-weight:600;cursor:pointer;background:transparent}
+.bramble .homes {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px}
+.bramble .homes .listing {border:1px solid var(--line);border-radius:17px;min-width:0;box-shadow:0 2px 5px #361e3308;overflow:hidden}
+.bramble .homes .listing:is(.linked,:hover,:focus-within) {border-color:var(--strong);background:#fff;box-shadow:0 3px 12px #78244f1a}
+.bramble .listing .open {display:block;height:100%;padding:0;border-radius:16px;background:none}
+.bramble .listing .open:hover {background:none}
+.cover {position:relative;display:block;overflow:hidden;aspect-ratio:1.75;background:#f7edf1}
+.bramble .cover :is(img,.blank) {height:100%;width:100%;object-fit:cover;border-radius:0}
+.bramble .blank {background:var(--tint);color:var(--strong);align-content:center;gap:10px}
+.blank svg {width:30px;height:30px}
+.bramble .heart {display:grid;place-items:center;background:white;color:var(--text);padding:0}
+.bramble .heart[aria-pressed=true] {color:#c43b4a}
+.heart[aria-pressed=true] svg {fill:currentColor}
+.bramble .heart:hover {background:#ffefef;color:#c43b4a}
+.bramble .listing .heart {top:11px;right:11px;box-shadow:0 1px 6px #361e3326}
+.photo-tag,.flag {display:inline-flex;gap:5px;align-items:center;position:absolute;left:12px;bottom:12px;background:#361e33de;color:white;font-weight:600;font-size:13px;border-radius:7px;padding:4px 8px}
+.flag {background:#993321}
+.bramble .listing .text {display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:14px 16px 12px}
+.card-price,.total {display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:space-between;align-items:center}
+.card-price .symbol {color:var(--strong)}
+.bramble .price {font:600 24px/1.25 var(--sans);letter-spacing:-.8px}
+.bramble .price small {font:400 14px var(--sans);letter-spacing:0;color:var(--sub)}
+.bramble .listing .text>strong {font-size:16px;letter-spacing:-.25px;font-weight:600}
+.specs,.specs>span {display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.specs {gap:5px 13px;color:#645364;margin:6px 0;font-size:13px}
+.specs .symbol,.photo-tag .symbol {width:17px;height:17px}
+.total {border-top:1px solid var(--line);padding-top:11px;margin-top:2px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.positive {color:var(--good)}
+.panel[data-panel=home] .head,.panel[data-panel=compare] .head,.panel[data-panel=form] .head {position:sticky;top:0;background:white;z-index:3;border-bottom:1px solid var(--line)}
+.bramble .panel[data-panel=home] .price {font-size:28px}
+.bramble .shot {aspect-ratio:1.85}
+.bramble .cost {font-size:16px}
+.bramble .cash {background:#faf6f1;border:1px solid #eedbe4;border-radius:12px;padding:14px}
+.bramble .cash .field-issue {grid-column:1/-1}
+.bramble .panel .acts {display:flex;flex-wrap:wrap}
+.bramble .panel .acts .btn {flex:1 1 auto}
+#found {margin-top:18px}
+#app #sampleComparison {width:min(810px,100% - 24px);padding:24px}
+#app #sampleComparison .sample-costs,.sample-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#app .carry {margin-top:10px;min-height:44px;align-items:center}
+#app .compare-heading {display:flex;justify-content:flex-start;gap:12px;color:var(--text)}
+.compare-heading img {width:62px;height:52px;border-radius:8px;object-fit:cover}
+.compare-heading strong {flex:1}
+#sampleComparison .budget-row {display:flex;flex-direction:column}
+#sampleComparison [data-preview] {margin-top:auto;align-self:flex-start}
+#sampleComparison [data-preview]:disabled {opacity:.5}
+.bramble .budget-row .row {gap:6px 10px}
+.bramble .budget-row .late {margin-block:6px}
+
+@media(max-width:1120px){
+  .bramble .wrap {width:95%}
+  .bramble .tabs {gap:6px}
+  .bramble .bar .tabs button {font-size:14px}
+  .bramble .filters {gap:10px;padding:14px}
+  .bramble .filters .btn {padding-inline:11px}
+  .bramble .homes {gap:14px}
+  .bramble .listing .text {padding:12px}
+  .bramble .specs {gap:4px 8px}
+}
+@media(max-width:980px){
+  .bramble .bar .tabs {order:3;width:100%;justify-content:space-between}
+  .bramble .bar .tabs button {min-height:54px}
+  .bramble .app .bar {padding:12px 0 0;gap:2px}
+  .bramble .filters {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bramble .filters .btn {width:100%}
+  .bramble .homes {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:860px){
+  .bramble .wrap {width:calc(100% - 32px)}
+  .bramble .browse-title {gap:14px;padding:20px 0 14px}
+  .bramble .browse-title p {font-size:14px;margin-top:4px}
+  .bramble .find {display:flex;flex-direction:column;gap:0}
+  .bramble .panel {overflow:visible;padding:0}
+  .bramble .map-switch {display:grid;grid-template-columns:1fr 1fr;padding:7px 0;top:0;z-index:6;margin-bottom:6px}
+  .bramble .panel:not([data-panel=list]) .head {top:58px}
+  .bramble .mapbox {height:clamp(380px,60vh,600px);margin-top:16px}
+  .bramble .homes {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bramble .map-switch button {min-height:44px}
+  .bramble :is(.mapbox,.panel,.listing .open,.panel button) {scroll-margin-top:62px}
+  .bramble .panel .head {margin-bottom:8px}
+  .bramble .app .view:not(.flush) {padding:18px 0}
+  .bramble .rent-actions .btn {flex:1 1 auto}
+  .bramble .tabs {gap:0}
+  .bramble .wordmark {font-size:28px}
+  .wordmark svg {width:36px;height:36px}
+  .bramble .tool {padding-inline:9px}
+}
+@media(max-width:660px){
+  .bramble .homes {grid-template-columns:minmax(0,1fr)}
+  .bramble .listing .text {padding:14px}
+  .bramble .bar .tabs button {font-size:12px;flex:1;flex-direction:column;gap:5px;min-height:68px;padding:6px 1px;white-space:nowrap}
+  .bramble .bar .tabs button:nth-child(3) {flex:1.2}
+  .bramble .rent-actions {width:100%;gap:8px}
+  .bramble .rent-actions .btn {font-size:14px;padding:8px;gap:6px}
+  .bramble .browse-title h2 {font-size:clamp(26px,7.8vw,33px)}
+  .bramble .filters {padding:10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr)}
+  .bramble .filters label:not(.tickbox) {font-size:12px;gap:4px}
+  .bramble .filters input,.bramble .filters select {padding-inline:6px;font-size:16px}
+  .bramble .filters .tickbox {margin:0;gap:5px;font-size:13px}
+  .bramble .filters .btn {padding:5px 2px;font-size:13px;gap:5px;min-height:44px}
+  .bramble .filters .symbol {width:16px}
+  #app #sampleComparison {padding:12px 14px}
+  #app #sampleComparison .sample-costs {grid-template-columns:minmax(0,1fr);gap:10px;margin:6px 0 8px}
+  #sampleComparison h2 {font-size:23px;margin-bottom:8px}
+  #sampleComparison .sample-fields {gap:8px}
+  #sampleComparison .sample-fields label {font-size:13px}
+  #sampleComparison .compare-heading img {width:46px;height:38px}
+  #sampleComparison .carry {font-size:13px;margin-top:2px}
+  #sampleComparison .budget-row {padding:6px 12px 2px}
+  #sampleComparison .budget-row .row {margin:3px 0;font-size:15px}
+  #sampleComparison .cost-track {margin:9px 0;height:7px}
+  #sampleComparison .cost-track i {height:15px}
+  #sampleComparison .sub,#sampleComparison .saving-time {font-size:13px}
+}
+@media(max-width:480px){
+  .bramble .filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bramble .filters .btn {font-size:14px}
+  .bramble .filters .tickbox {justify-self:start;margin-left:8px}
+  .bramble .panel .head {gap:4px 12px}
+  .bramble .panel .head [data-act=compare] {order:3;width:100%}
+}
+@media(max-width:370px){
+  .bramble .wrap {width:calc(100% - 24px)}
+  .bramble .wordmark {font-size:23px;gap:7px}
+  .bramble .wordmark svg {width:30px;height:30px}
+  .bramble .tool {font-size:13px}
+  .bramble .bar .tabs button {white-space:normal;font-size:11.5px}
+  .bramble .rent-actions .btn {font-size:13px;padding-inline:6px}
+  .rent-actions svg {width:16px}
+  .bramble .app .fields {gap:10px}
+}
+
+/* The plan, payment check and lease all start with the renter's decision. */
+.bramble .app .view:not(.flush) {max-width:1160px;margin:auto;padding:36px 0;overflow-wrap:anywhere}
+.plan-name,.plan-shortcuts {display:flex;align-items:center;gap:18px}
+.plan-name>div {flex:1;min-width:0}
+.plan-name img {width:116px;height:86px;object-fit:cover;border-radius:14px}
+.plan-name span {color:var(--strong);font-size:14px;font-weight:600}
+.bramble .plan-name h2 {margin-top:5px}
+.figures {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:22px 0;margin:24px 0 0;
+  border-radius:16px;background:#faf6f1;border:1px solid var(--line);font-variant-numeric:tabular-nums
+}
+.figures>div {padding:0 24px}
+.figures>div+div {border-left:1px solid #eedbe4}
+.figures dt,.figures dd:last-child,.outlook {font-size:14px;color:var(--sub)}
+.figures dd:first-of-type {font:600 clamp(22px,2.4vw,34px)/1.25 var(--sans);letter-spacing:-1px;margin:4px 0}
+.outlook {margin:14px 0 4px}
+.plan-shortcuts {gap:2px 22px;flex-wrap:wrap;margin:8px 0 24px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.plan-shortcuts .link {text-decoration:none;font-weight:600}
+.plan-shortcuts .link:hover {text-decoration:underline}
+#planFields {padding:20px;border-radius:15px;border:1px solid var(--line);background:#faf6f1;scroll-margin-top:18px}
+.bramble .task {padding:4px 10px 4px 0}
+.bramble .task .due {font-size:14px}
+.bramble .task[data-on=true] {background:#f7edf1}
+#checkProgress {margin:20px 0 8px;color:var(--strong);font-size:14px;font-weight:600}
+#checkProgress progress {width:100%;height:12px;accent-color:var(--strong)}
+.pay-grid .q {padding:20px 0}
+.bramble .choice input:checked+span {background:var(--strong)}
+.bramble .see-result {display:none}
+.lease-context {margin:10px 0;font-size:16px;font-weight:600;color:var(--strong)}
+.lease-table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.lease-table th,.lease-table td {text-align:right;padding:12px 16px;border-bottom:1px solid var(--line)}
+.lease-table th:first-child {text-align:left}
+.lease-table thead {background:#faf6f1;color:var(--dim)}
+.lease-table td:last-child {font-weight:600}
+.lease-impact {margin:18px 0}
+.lease-actions {justify-content:flex-start;margin:12px 0}
+#leaseText {padding:18px;line-height:1.7}
+.bramble .mismatch {line-height:1.6}
+@media(max-width:860px){
+  .bramble .app .view:not(.flush) {padding:20px 0}
+  .bramble .pay-grid,.bramble .plan-grid {grid-template-columns:minmax(0,1fr);gap:20px}
+  .bramble .see-result {display:inline-flex;margin-top:14px}
+  .figures>div {padding:0 12px}
+  .bramble .app .tools {width:auto;justify-content:flex-end;padding:0}
+  .bramble .filters .btn {margin-left:0}
+  .bramble .panel:not([data-panel=list]) .head {position:static}
+  .bramble .panel :is(input,textarea,select,.btn,button) {scroll-margin-top:68px}
+}
+@media(max-width:660px) {
+  .plan-name {flex-wrap:wrap;gap:12px}
+  .plan-name img {width:74px;height:74px}
+  .plan-name span {font-size:13px}
+  .plan-name .page-title {font-size:26px}
+  .plan-name .btn {order:3}
+  .figures {grid-template-columns:1fr;padding:4px 14px;margin-top:10px}
+  .figures>div {padding:10px 0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 6px}
+  .figures>div+div {border:0;border-top:1px solid #eedbe4}
+  .figures dd:first-of-type {justify-self:end;font-size:20px;margin:0;letter-spacing:-.4px}
+  .figures dd:last-child {grid-column:1/-1;font-size:13px}
+  .plan-shortcuts {gap:0 12px;margin-bottom:14px}
+  #planFields {padding:14px}
+  .bramble .lease-table th,.bramble .lease-table td {padding:10px 4px;font-size:13px}
+  .lease-context,.lease-impact {font-size:14px}
+  .bramble .lease-actions {gap:4px 14px}
+  .bramble .letter {padding:14px}
+  .bramble .app .view .plan-grid .task {flex-wrap:wrap}
+  .plan-grid .task .tickbox {flex-basis:100%}
+  .bramble .task .due {margin-left:39px}
+  .bramble .task .link {margin:0}
+}
+@media(max-width:480px) {
+  .bramble .app .tools {flex:0 0 auto;width:auto}
+  .bramble .bar .tabs button {min-height:62px}
+  .bramble .browse-title {padding-top:16px}
+  .bramble .filters {grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);background:transparent;border:none;padding:0 0 6px}
+  .bramble .filters .btn {padding:4px;font-size:12.5px;gap:3px}
+  .bramble .filters .tickbox {margin:0}
+  .bramble .filters label:not(.tickbox) {font-size:11.5px}
+  .bramble .filters select,.bramble .filters input {font-size:14px;padding-inline:4px}
+  .bramble .filters input#searchCash {font-size:16px}
+  .bramble .filters input::placeholder {font-size:14px}
+  .bramble .filters [data-act=saved] svg {display:none}
+}
+@media(max-width:350px) {
+  .bramble .filters label:not(.tickbox) {font-size:10.5px}
+  .bramble .filters .btn {font-size:12px}
+  .bramble .filters .btn svg {display:none}
+  .bramble .filters input::placeholder {font-size:13px}
+  .bramble .bar .tabs button {font-size:11px}
+  .bramble .fields {gap:8px}
+}
+@media print {
+  body.bramble:has(#planSummary) :is(.site,.bar,.chapters,.fine,.after,footer,.undo,.toast,#dataLabel,.side,button,dialog,form,#taskHint,.plan-shortcuts) {display:none!important}
+  .bramble .wrap {width:100%}
+  .bramble .app .view:not(.flush) {padding:0}
+  .bramble .plan-grid {display:block}
+  .bramble .task {display:flex;break-inside:avoid;padding:0}
+  .bramble .task .tickbox {flex:1;padding:5px 0;font-size:12pt}
+  .bramble .app .view .plan-grid .task .tickbox {flex-basis:0}
+  .bramble .task::before {display:none}
+  .bramble .figures {border:1px solid #bbb;margin:12px 0;padding:10px;grid-template-columns:repeat(3,1fr)}
+  .bramble .figures>div {display:block;padding:0 10px}
+}
+
+/* The planner and local search share the same coastal illustration and berry mark. */
+.bramble .wordmark {color:#521e40;letter-spacing:-1.6px}
+.bramble .wordmark svg {color:var(--strong)}
+.bramble .app .bar {border-bottom:1px solid var(--line)}
+.bramble .bar .tabs [aria-selected=true] {background:transparent}
+.bramble .bar .tabs [aria-selected=true]::after {height:4px;border-radius:5px 5px 0 0}
+.bramble .app .btn:not(.quiet):hover {background:#591739}
+.bramble .app .btn.quiet {color:#642140}
+.bramble .homes .listing {background:white}
+.bramble .listing .total {border:0;background:#f8f0ec;padding:9px 11px;border-radius:10px;color:#5a2844}
+.bramble .listing .total:has(.positive) {background:#e8f4ec;color:#14543f}
+.bramble .listing .total:has(.late) {background:#fff0e6;color:#823c25}
+.bramble .map-switch {background:var(--paper)}
+.bramble #sampleComparison .budget-row .row:first-child {color:var(--strong)}
+.bramble .fit-count {font-size:14px;color:#543247;line-height:1.4;background:#f6ebee;border-radius:11px;padding:10px 14px;margin:0 0 14px}
+.bramble .fit-count b {color:#712451;font-weight:650}
+.bramble .budget-label input {border-color:#ad8092}
+.bramble .budget-row {background:white}
+.bramble .cost-track {background:#f1e3e7}
+.bramble .panel .head {background:var(--paper)}
+.bramble:not(.local) .browse-title {
+  margin:18px 0 14px;flex-direction:column;align-items:start;gap:17px;
+  padding:23px 30px 24px;border-radius:21px;color:#451e38;
+  background-color:#fff0df;
+  background-image:linear-gradient(90deg,#fff0df 32%,#fff0df00 67%),url(/assets/products/bramble-bay.svg);
+  background-position:right bottom;background-repeat:no-repeat;background-size:100% 100%,auto 100%
+}
+.bramble:not(.local) .browse-title p {color:#5c3e4b;margin-top:5px}
+.bramble:not(.local) .browse-title h2 {font-size:clamp(31px,3.1vw,46px)}
+.bramble:not(.local) .browse-title .rent-actions {justify-content:start}
+@media(min-width:481px){.bramble:not(.local) .app .find .filters {background:white;border:1px solid var(--line)}}
+.bramble:not(.local) .app .mapbox {border:1px solid var(--line)}
+@media(max-width:1110px) {
+  .bramble:not(.local) .browse-title {background-size:100% 100%,auto 100%;background-image:linear-gradient(90deg,#fff0df 40%,#fff0df00 76%),url(/assets/products/bramble-bay.svg)}
+}
+@media(max-width:860px) {
+  .bramble:not(.local) .browse-title {padding:18px;margin-top:12px;background-size:100% 100%,auto 100%;background-position:right bottom,calc(100% + 98px) bottom}
+  .bramble:not(.local) .browse-title p {max-width:330px}
+}
+@media(max-width:660px) {
+  .bramble:not(.local) .browse-title {
+    padding:16px 14px 14px;gap:13px;border-radius:16px;
+    background-image:linear-gradient(90deg,#fff0df 39%,#fff0dfdb 53%,#fff0df00 77%),linear-gradient(0deg,#fff0df 0%,#fff0df00 41%),url(/assets/products/bramble-bay.svg);
+    background-size:100% 124px,100% 128px,auto 124px;background-position:right top,right top,calc(100% + 24px) top
+  }
+  .bramble:not(.local) .browse-title h2 {max-width:60%;font-size:clamp(23px,6.8vw,31px);text-wrap:balance}
+  .bramble:not(.local) .browse-title p {font-size:13px;line-height:1.42;max-width:62%;margin-top:8px;text-wrap:pretty}
+  .bramble:not(.local) .browse-title .rent-actions {display:flex;flex-wrap:nowrap}
+  .bramble:not(.local) .browse-title .btn {font-size:13px;line-height:1.2;padding:8px 6px;flex:1 1 auto}
+  .bramble:not(.local) .browse-title .btn svg {width:17px}
+}
+@media(max-width:370px) {
+  .bramble:not(.local) .browse-title {padding:13px 10px 10px;background-position:right top,right top,calc(100% + 47px) top}
+  .bramble:not(.local) .browse-title .btn svg {display:none}
+}

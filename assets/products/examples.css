@@ -65,8 +65,6 @@
 .scene .example-open{display:grid;min-width:0}
 .scene .example-art{width:100%;height:100%}
 .example-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.example-bramble .example-art{background:#dfebf6}
-.example-bramble .example-art>img{height:auto;top:auto;object-fit:contain}
 .room-art{position:absolute;inset:0 0 8%;background:linear-gradient(0deg,#07142166,transparent),url(homes/duplex-kitchen.webp) center/cover;opacity:0}
 .scene button{position:absolute;top:14px;left:16px;border-radius:30px;min-height:44px;padding:10px 16px;background:#11151bf5;color:#fff;border:1px solid #fff5;box-shadow:0 4px 12px #0002;font:500 15px/1.3 var(--sans);cursor:pointer;z-index:2}
 .scene button::before{content:"▷";padding-right:9px;color:#fbd170}
@@ -98,8 +96,6 @@
 #work .example-actions{margin-top:0}
 #work .example-actions a:first-child:hover{color:var(--bg)}
 #work .example-use{padding-bottom:var(--inset)}
-#work .example-bramble .example-art>img{height:100%;object-fit:contain;object-position:bottom}
-#work .example-bramble .example-art{background:linear-gradient(#d9e5f1,#f4f6f9)}
 #work .room-art{bottom:0}
 #work .scene{container-type:inline-size}
 #work .wallet-art{align-self:center;height:49%;margin-top:8%}
@@ -118,7 +114,6 @@
  #work .example-art{aspect-ratio:1.37}
  #work .example-art .wallet-art{align-self:end;height:74%;margin-top:0}
  #work .voice-art{margin-top:12%}
- #work .example-bramble .example-art>img{object-position:bottom}
  #work .example-name h2{font-size:38px}
 }
 @media(max-width:450px){
@@ -127,7 +122,6 @@
  #work .example-art .wallet-art{height:70%}
  .scene button{left:10px;top:8px;font-size:14px}
  .protos .example-art .voice-art{margin-top:13%}
- .example-bramble .example-art{background:#e1ecf7}
 }
 
 .example-polish[data-frame="1"] .voice-art small{visibility:hidden}
@@ -185,3 +179,26 @@
 .example-links .inquiry-example :is(svg,span){flex:none}
 .example-links .inquiry-example:hover,.example-links .inquiry-example:focus-visible{color:var(--text)}
 @media(max-width:410px){.example-links .inquiry-example{font-size:15px;gap:6px}}
+/* Bramble's example compares the same two move-in totals as the planner. */
+.example-bramble .example-art,#work .example-bramble .example-art{
+  background:#fff0df url(bramble-bay.svg) no-repeat right top / auto 61%;color:#421d36
+}
+.example-bramble .example-art::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#fff0df 41%,transparent 61%)}
+.example-bramble .scene button{background:#69234a;border-color:#ffffff6b}
+.example-bramble .scene button:hover{background:#501838}
+.example-bramble .move-costs{
+  position:absolute;bottom:7%;width:min(88%,410px);display:grid;padding:clamp(11px,3.6cqw,20px);gap:clamp(6px,2cqw,12px);
+  border-radius:clamp(12px,4cqw,20px);background:#fffdfa;box-shadow:0 8px 22px #55243322;
+  font:500 clamp(13px,3.9cqw,19px)/1.28 var(--sans);text-align:left
+}
+.example-bramble .move-costs>strong{font:500 clamp(19px,5.7cqw,28px)/1.15 var(--serif);letter-spacing:-.025em;color:#53213e}
+.example-bramble .move-costs>span{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:4px;align-items:center;padding-top:clamp(5px,1.9cqw,11px);border-top:1px solid #eedfe0}
+.example-bramble .move-costs b{justify-self:end;color:#15604c}
+.example-bramble .move-costs>span:last-child b{color:#993b28}
+.example-bramble .room-art{bottom:0}
+.example-bramble .reveal-art{background:#491b37f5}
+.example-bramble[data-frame="1"] .move-costs{visibility:hidden}
+@media(max-width:450px){
+ .example-bramble .move-costs{width:91%;bottom:5%;padding:10px 12px;gap:6px;font-size:13px}
+ .example-bramble .move-costs>strong{font-size:19px}
+}
